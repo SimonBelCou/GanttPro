@@ -9,7 +9,7 @@
 - [ ] 3. Cliquez « Annuler ». → Attendu : le profil est toujours là.
 - [ ] 4. Recommencez la suppression et confirmez. → Attendu : le profil disparaît et Alice n'a plus de profil (« sans taux »).
 - [ ] 5. Regardez le focus. → Attendu : il passe sur **Ajouter un profil**.
-- [ ] 6. Cliquez **Annuler** (barre du haut). → Attendu : le profil et le profil d'Alice reviennent ensemble.
+- [ ] 6. Fermez la fenêtre (Échap), cliquez **Annuler** (barre du haut), puis rouvrez **Profils de coût…**. → Attendu : le profil et le profil d'Alice reviennent ensemble. (La barre du haut n'est pas accessible tant qu'une fenêtre est ouverte.)
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.
 
