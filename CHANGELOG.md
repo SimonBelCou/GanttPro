@@ -50,6 +50,7 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   - la fenêtre ne défile plus du tout : seul son corps défile, dans les deux sens, et la croix reste en haut à droite.
 - Correctif relevé en recette (fiche Taux 7, 7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient les
   fenêtres larges à tout l'écran et la courbe en S devenait démesurée ; seuls les tableaux élargissent désormais une fenêtre.
+  Ce correctif réduisait les graphiques à 150 px de haut (recette Taux 10) : graphiques et listes en sont exclus.
 - Précision relevée en recette (fiche Taux 8, 7 décembre 2026) : dans le tableau « Coût des ressources » de l'onglet Budget,
   une ressource valorisée en partie porte « (partiel) » sur son coût (« (sans taux) » si rien n'est valorisé), le total aussi.
 

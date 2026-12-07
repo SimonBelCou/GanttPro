@@ -368,6 +368,12 @@ def main():
         pg.click('button[data-click="openDashboard"]'); pg.click('#dtab-budget')
         dims = pg.evaluate("(() => { const d = document.querySelector('dialog[open]'); return [Math.round(d.getBoundingClientRect().width), Math.round(d.querySelector('svg.scurve').getBoundingClientRect().width)]; })()")
         check('écran 1900 px : le tableau de bord garde 900 px et la courbe en S reste lisible (pas étirée à tout l\'écran)', dims[0] <= 905 and dims[1] <= 880, dims)
+        # Recette Taux 10 (7 décembre 2026) : les graphiques ne doivent pas non plus rapetisser, ni les légendes se chevaucher.
+        geo = pg.evaluate("""(() => { const d = document.querySelector('dialog[open]'), sz = s => { const r = d.querySelector(s).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
+          const lis = [...d.querySelectorAll('.chart-legend li')].map(l => l.getBoundingClientRect());
+          return { scurve: sz('svg.scurve'), cpispi: sz('svg.cpispi'), overlap: lis.some((l, i) => i && l.top === lis[i - 1].top && l.left < lis[i - 1].right) }; })()""")
+        check('les graphiques gardent leur taille (courbe en S au moins 800 × 290, CPI / SPI au moins 400 × 330) et la légende ne se chevauche pas',
+              geo['scurve'][0] >= 800 and geo['scurve'][1] >= 290 and geo['cpispi'][0] >= 400 and geo['cpispi'][1] >= 330 and not geo['overlap'], geo)
         esc()
         pg.set_viewport_size({'width': 1500, 'height': 950})
 

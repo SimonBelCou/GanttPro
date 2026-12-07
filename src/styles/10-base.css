@@ -204,7 +204,9 @@ dialog.dialog.wide { width: fit-content; min-width: min(900px, calc(100vw - 2rem
 /* Seuls les tableaux élargissent la fenêtre : un paragraphe, une liste ou un graphique prend la largeur disponible sans la
    pousser (sinon la fenêtre prendrait la longueur d'un long paragraphe sur une seule ligne et le graphique deviendrait
    démesuré, recette Taux 7, 7 décembre 2026). Rien n'est contenu dans un tableau, dont les cellules gardent leur largeur. */
-dialog.dialog.wide .dialog-body :is(p, h3, h4, li, dt, dd, svg):not(td *, th *) { contain: inline-size; }
+dialog.dialog.wide .dialog-body :is(p, h3, h4, dt, dd):not(td *, th *) { contain: inline-size; }
+/* Ni graphique (il perdrait ses proportions : hauteur ramenée à 150 px) ni élément de liste (les légendes en ligne se
+   chevaucheraient) : recette Taux 10, 7 décembre 2026. */
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
 /* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
    les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */
