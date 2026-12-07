@@ -839,6 +839,8 @@ def main():
         check('EF-147 : la confirmation dit qu\'une ressource perdra son profil', '1 ressource perdra son profil' in sp(pg.locator('dialog[open]').last.inner_text()), sp(pg.locator('dialog[open]').last.inner_text()))
         pg.locator('dialog[open]').last.locator('button:has-text("Supprimer")').click(); pg.wait_for_timeout(120)
         check('EF-147 : après suppression, Alice n\'a plus de profil', pg.locator('#prof-win .prof-card').count() == 1)
+        pg.wait_for_timeout(150)  # le focus est replacé après le rendu suivant (focusSettled)
+        check('EF-147 : après la suppression d\'un profil utilisé, le focus est sur « Ajouter un profil », pas sur le profil restant', pg.evaluate("document.activeElement.id") == 'prof-add')
         esc()
         check('EF-147 : la fenêtre Ressources montre Alice « sans taux »', 'sans taux' in sp(pg.inner_text('#res-win')))
         esc()

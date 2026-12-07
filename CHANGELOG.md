@@ -53,6 +53,8 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   Ce correctif réduisait les graphiques à 150 px de haut (recette Taux 10) : graphiques et listes en sont exclus.
 - Précision relevée en recette (fiche Taux 8, 7 décembre 2026) : dans le tableau « Coût des ressources » de l'onglet Budget,
   une ressource valorisée en partie porte « (partiel) » sur son coût (« (sans taux) » si rien n'est valorisé), le total aussi.
+- Correctif relevé en recette (fiche Taux 13, 7 décembre 2026, Firefox) : après la suppression d'un profil, le focus partait sur
+  le nom du profil restant au lieu de « Ajouter un profil » ; il est replacé après le rendu suivant (`focusSettled()`).
 
 ## 3.0.0
 

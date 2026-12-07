@@ -241,7 +241,7 @@ action('profName', (id, el) => {
 });
 
 /**
- * Appelle : $(), commit(), Dialog.confirm(), refreshRateViews(), t()
+ * Appelle : $(), commit(), Dialog.confirm(), focusSettled(), refreshRateViews(), t()
  * Appelée par : l'événement « profDelete » (table ACTIONS)
  */
 action('profDelete', async id => {
@@ -252,7 +252,7 @@ action('profDelete', async id => {
   if (!ok) return;
   commit(p => { p.profiles = p.profiles.filter(x => x.id !== id); for (const r of p.resources) if (r.profile === id) r.profile = ''; });
   refreshRateViews();
-  const add = $('prof-add'); if (add) add.focus();
+  focusSettled($('prof-add'));
 });
 
 /* ---------- Dans la fenêtre Ressources et la fiche d'une ressource ---------- */

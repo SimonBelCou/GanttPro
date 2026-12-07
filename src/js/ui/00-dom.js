@@ -83,6 +83,20 @@ function inkOn(hex) {
   return L > 0.179 ? '#000000' : '#ffffff';
 }
 
+/**
+ * Donne le focus à un élément juste après la fermeture d'une confirmation, et le lui redonne après le rendu suivant si le
+ * navigateur l'a déplacé entre-temps. Firefox rend le focus, après la fermeture d'une fenêtre modale, à l'élément qui l'avait
+ * ouverte ; si celui-ci a disparu (bouton « Supprimer » d'un élément supprimé), il se rabat sur le premier champ de la
+ * fenêtre du dessous, et cela après notre propre placement (recette Taux 13, étape 5, 7 décembre 2026).
+ * Appelle : aucune
+ * Appelée par : action « profDelete »
+ */
+function focusSettled(el) {
+  if (!el) return;
+  el.focus();
+  requestAnimationFrame(() => setTimeout(() => { if (el.isConnected && document.activeElement !== el) el.focus(); }));
+}
+
 let liveTimer = 0;
 /**
  * Message annoncé aux lecteurs d'écran (EX-02) et affiché brièvement.

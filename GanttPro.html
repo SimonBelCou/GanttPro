@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FyiuTka0El9uLow7yAZI7zzPbPa9qtt9E4FkNBE/gyg='; style-src 'sha256-Mm46dTezBiiqQ5IUjO6t0SWoEMQ7doaRJJmtu/EaZjI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kvb1RcHL0FyuPetkobDHEu278Jgyoa3By0nBG1mHxFE='; style-src 'sha256-Mm46dTezBiiqQ5IUjO6t0SWoEMQ7doaRJJmtu/EaZjI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -5430,6 +5430,20 @@ function inkOn(hex) {
   return L > 0.179 ? '#000000' : '#ffffff';
 }
 
+/**
+ * Donne le focus à un élément juste après la fermeture d'une confirmation, et le lui redonne après le rendu suivant si le
+ * navigateur l'a déplacé entre-temps. Firefox rend le focus, après la fermeture d'une fenêtre modale, à l'élément qui l'avait
+ * ouverte ; si celui-ci a disparu (bouton « Supprimer » d'un élément supprimé), il se rabat sur le premier champ de la
+ * fenêtre du dessous, et cela après notre propre placement (recette Taux 13, étape 5, 7 décembre 2026).
+ * Appelle : aucune
+ * Appelée par : action « profDelete »
+ */
+function focusSettled(el) {
+  if (!el) return;
+  el.focus();
+  requestAnimationFrame(() => setTimeout(() => { if (el.isConnected && document.activeElement !== el) el.focus(); }));
+}
+
 let liveTimer = 0;
 /**
  * Message annoncé aux lecteurs d'écran (EX-02) et affiché brièvement.
@@ -9393,7 +9407,7 @@ action('profName', (id, el) => {
 });
 
 /**
- * Appelle : $(), commit(), Dialog.confirm(), refreshRateViews(), t()
+ * Appelle : $(), commit(), Dialog.confirm(), focusSettled(), refreshRateViews(), t()
  * Appelée par : l'événement « profDelete » (table ACTIONS)
  */
 action('profDelete', async id => {
@@ -9404,7 +9418,7 @@ action('profDelete', async id => {
   if (!ok) return;
   commit(p => { p.profiles = p.profiles.filter(x => x.id !== id); for (const r of p.resources) if (r.profile === id) r.profile = ''; });
   refreshRateViews();
-  const add = $('prof-add'); if (add) add.focus();
+  focusSettled($('prof-add'));
 });
 
 /* ---------- Dans la fenêtre Ressources et la fiche d'une ressource ---------- */
