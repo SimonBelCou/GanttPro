@@ -199,9 +199,13 @@ ul.rows input[type="number"] { width: 5.5rem; }
 
 /* Fenêtres */
 dialog.dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 1.2rem; width: min(520px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
-dialog.dialog.wide { width: min(900px, calc(100vw - 2rem)); }
+/* Fenêtre large : au moins 900 px, elle s'élargit selon son contenu (tableau à colonnes ajoutées) jusqu'à la largeur de l'écran. */
+dialog.dialog.wide { width: fit-content; min-width: min(900px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
-.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+/* Titre et croix restent en haut à droite : l'en-tête est collé en haut au défilement vertical (top négatif = marge
+   intérieure de la fenêtre) et seul le corps défile en largeur, jamais toute la fenêtre (recette Taux 2, 7 décembre 2026). */
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; position: sticky; top: -1.2rem; z-index: 2; background: var(--panel); margin: -1.2rem -1.2rem 0; padding: 1.2rem 1.2rem 0; }
+.dialog-body { overflow-x: auto; min-width: 0; }
 .dialog-head h2 { margin: 0 0 .5rem; flex: 1 1 auto; }
 button.dlg-mask { flex: 0 0 auto; min-height: 2.2rem; }
 button.dlg-mask[aria-pressed="true"] { font-weight: 700; }

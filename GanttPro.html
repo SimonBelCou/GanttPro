@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5V6Or6yjVOQa/3eJETt0j2Qfak+zHV3f4u3YAib1G8k='; style-src 'sha256-Y+h7CW0KlXdY86Tq1VqfZ+ken+f9RQVLXpLOWQkwOOM='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jde7IyZEhRPxeXMYuOYmxUpunz9KQyrNepIo7XxgDbc='; style-src 'sha256-7Rc2iaezRXbCxYxdUH2fsYks2mLK5Y01J/RWApElRxc='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -214,9 +214,13 @@ ul.rows input[type="number"] { width: 5.5rem; }
 
 /* Fenêtres */
 dialog.dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 1.2rem; width: min(520px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
-dialog.dialog.wide { width: min(900px, calc(100vw - 2rem)); }
+/* Fenêtre large : au moins 900 px, elle s'élargit selon son contenu (tableau à colonnes ajoutées) jusqu'à la largeur de l'écran. */
+dialog.dialog.wide { width: fit-content; min-width: min(900px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
-.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+/* Titre et croix restent en haut à droite : l'en-tête est collé en haut au défilement vertical (top négatif = marge
+   intérieure de la fenêtre) et seul le corps défile en largeur, jamais toute la fenêtre (recette Taux 2, 7 décembre 2026). */
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; position: sticky; top: -1.2rem; z-index: 2; background: var(--panel); margin: -1.2rem -1.2rem 0; padding: 1.2rem 1.2rem 0; }
+.dialog-body { overflow-x: auto; min-width: 0; }
 .dialog-head h2 { margin: 0 0 .5rem; flex: 1 1 auto; }
 button.dlg-mask { flex: 0 0 auto; min-height: 2.2rem; }
 button.dlg-mask[aria-pressed="true"] { font-weight: 700; }
@@ -9437,8 +9441,9 @@ function paintResourceSheet(body, id, focusSel) {
       ac ? h('td', { class: 'num' }, Money.node(ac.cents || 0), ac.unrated ? h('span', { class: 'hint', text: ` (${t('rt.noRate')})` }) : null) : null);
   });
   body.append(h('h3', { text: t('rs.tasks', { count: tasks.length }) }),
-    h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }),
-    tasks.length ? h('table', { class: 'manage' }, h('thead', {}, h('tr', {}, [t('col.id'), t('col.name'), t('rs.units'), t('dash.pStart'), t('dash.pEnd'), ...(costs ? [t('rs.pd'), t('rs.cost')] : [])].map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows)) : null);
+    h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }));
+  // Pas de tableau sans tâche : l'append natif écrirait « null » en texte (contrairement à h(), qui ignore null).
+  if (tasks.length) body.append(h('table', { class: 'manage' }, h('thead', {}, h('tr', {}, [t('col.id'), t('col.name'), t('rs.units'), t('dash.pStart'), t('dash.pEnd'), ...(costs ? [t('rs.pd'), t('rs.cost')] : [])].map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows)));
   const el = focusSel && body.querySelector(focusSel);
   if (el) el.focus();
 }
@@ -10381,7 +10386,8 @@ function evmTile(label, node, r) {
  * Appelée par : paintEvm()
  */
 function cpiSpiDiagram(res) {
-  const W = 360, H = 300, m = { l: 44, r: 16, t: 14, b: 38 }, MAX = 2;
+  // Marge haute de 30 : le titre « SPI » se place au-dessus de la graduation « 2,0 », sans la chevaucher.
+  const W = 360, H = 300, m = { l: 44, r: 16, t: 30, b: 38 }, MAX = 2;
   const px = v => m.l + (Math.min(Math.max(v, 0), MAX) / MAX) * (W - m.l - m.r);
   const py = v => H - m.b - (Math.min(Math.max(v, 0), MAX) / MAX) * (H - m.t - m.b);
   const ok = res.cpi.value != null && res.spi.value != null;
@@ -10395,7 +10401,7 @@ function cpiSpiDiagram(res) {
       svg('text', { x: px(v), y: H - m.b + 16, class: 'axis', 'text-anchor': 'middle', text: I18n.number(v, 1) }));
   }
   c.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, class: 'axis', 'text-anchor': 'middle', text: t('evm.axisCpi') }),
-    svg('text', { x: 10, y: m.t + 8, class: 'axis', text: t('evm.axisSpi') }));
+    svg('text', { x: m.l - 6, y: m.t - 12, class: 'axis', 'text-anchor': 'end', text: t('evm.axisSpi') }));
   for (const p of App.project.statusPoints) if (p.cpi != null && p.spi != null) c.append(svg('circle', { cx: px(p.cpi / 100), cy: py(p.spi / 100), r: 3.5, class: 'pt' }));
   if (ok) c.append(svg('circle', { cx: px(res.cpi.value), cy: py(res.spi.value), r: 6, class: 'now' }));
   return c;

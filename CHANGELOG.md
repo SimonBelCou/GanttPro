@@ -36,6 +36,12 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 - Revues `eco-check` et `accessibilite-check` (CLAUDE.md §13.10) : écoconception conforme ; message d'erreur du nom de
   profil désormais restitué aux lecteurs d'écran (`role="alert"`, RGAA 11.10). Exigences détaillées EF-147 à EF-150
   écrites (Specs_fonctionnelles.md, 5.22). Veille sécurité du jour dans `docs/veille-securite.md`.
+- Correctifs relevés en recette (fiches Taux 1 et 2, 7 décembre 2026), chacun avec son test :
+  - la fiche d'une ressource sans tâche affichait « null » sous la charge totale (défaut antérieur à l'étape C) ;
+  - dans le diagramme CPI / SPI, le titre « SPI » chevauchait la graduation « 2,0 » ;
+  - les fenêtres larges (Ressources avec les colonnes de taux) restaient à 900 px et défilaient en entier, croix de
+    fermeture comprise : elles s'élargissent désormais selon leur contenu jusqu'à la largeur de l'écran, seul le corps
+    défile en largeur et l'en-tête (titre, croix) reste en haut.
 
 ## 3.0.0
 

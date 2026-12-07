@@ -634,6 +634,14 @@ def main():
         check('R-81 : BAC / CPI = 400 x 190 / 220 = 345,45 €, AC + BAC − EV = 370,00 €', '345,45 €' in eac and '370,00 €' in eac, eac)
         check('R-81 : sans ETC, l\'hypothèse AC + ETC est non calculable avec sa raison', 'non calculable' in eac and 'reste à faire' in eac, eac)
         check('diagramme CPI / SPI présent, avec titre et description', pg.locator('#evm-diagram title').count() == 1 and 'CPI 1,16' in (pg.locator('#evm-diagram desc').text_content() or ''))
+        # Recette Taux 1, étape 4 (7 décembre 2026) : le titre « SPI » chevauchait la graduation « 2,0 ».
+        overlap = pg.evaluate("""() => {
+          const texts = [...document.querySelectorAll('#evm-diagram text')];
+          const spi = texts.find(x => x.textContent === 'SPI'), a = spi.getBoundingClientRect();
+          return texts.filter(x => x !== spi).map(x => [x.textContent, x.getBoundingClientRect()])
+            .filter(([, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(([s]) => s);
+        }""")
+        check('diagramme CPI / SPI : le titre « SPI » ne chevauche aucune graduation', overlap == [], overlap)
         pg.fill('#evm-label', 'Revue 1'); pg.click('#evm-add'); pg.wait_for_timeout(100)
         pts = sp(pg.inner_text('#evm-points'))
         check('R-88 : point de situation enregistré (date, libellé, indices)', '14 janv. 2026' in pts and 'Revue 1' in pts and '1,16' in pts, pts)
@@ -757,6 +765,12 @@ def main():
         check('EF-147 : le bouton « Profils de coût… » est toujours là', pg.locator('#btn-profiles').count() == 1)
         pg.click('button[data-click="openResourceSheet"]'); pg.wait_for_timeout(100)
         check('EF-147 : la fiche ressource n\'a pas de rubrique de coût sans profil ni taux', pg.locator('#rs-cost').count() == 0)
+        esc()
+        # Recette Taux 1, étape 3 (7 décembre 2026) : une ressource sans tâche affichait « null » sous la charge totale.
+        pg.click('#res-win button[data-click="resAdd"]'); pg.wait_for_timeout(100)
+        pg.click('#res-win tbody tr:last-child button[data-click="openResourceSheet"]'); pg.wait_for_timeout(100)
+        sheet = pg.locator('dialog[open]').last.inner_text()
+        check('fiche d\'une ressource sans tâche : « 0 tâche », sans texte « null »', '0 tâche' in sheet and 'null' not in sheet, sheet[-120:])
         esc(); esc()
 
         load_fx('taux-profils-base.json')
@@ -826,6 +840,15 @@ def main():
         check('EF-147 : « Aucun profil » retire le profil d\'une ressource, le focus reste sur la liste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == '' and 'sans taux' in sp(pg.inner_text('#res-win')) and pg.evaluate("document.activeElement.dataset.change") == 'resProfile')
         pg.select_option('#res-win select[data-change=resProfile] >> nth=0', 'P1'); pg.wait_for_timeout(100)
         check('retour au profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1' and '400,00 €' in sp(pg.inner_text('#res-win')))
+        # Recette Taux 2, étape 1 (7 décembre 2026) : avec les colonnes de taux, la fenêtre défilait en largeur et la croix
+        # partait avec le contenu. La fenêtre s'élargit selon son contenu ; elle ne défile jamais en largeur ; la croix reste visible.
+        for vw in (1500, 1000):
+            pg.set_viewport_size({'width': vw, 'height': 900}); pg.wait_for_timeout(100)
+            geo = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), x = d.querySelector('.dlg-x').getBoundingClientRect(), r = d.getBoundingClientRect();
+              return { over: d.scrollWidth - d.clientWidth, xIn: x.right <= r.right && x.left >= r.left, fits: d.querySelector('table').getBoundingClientRect().width <= d.querySelector('.dialog-body').clientWidth + 1 }; }""")
+            ok = geo['over'] <= 1 and geo['xIn'] and (vw < 1100 or geo['fits'])
+            check(f'fenêtre Ressources à {vw} px : pas de défilement de toute la fenêtre en largeur, croix visible' + (', tableau entier' if vw >= 1100 else ''), ok, geo)
+        pg.set_viewport_size({'width': 1500, 'height': 950})
 
         # Fiche d'une ressource : taux nominatif, jours-personne et coût.
         pg.click('#res-win button[data-click="openResourceSheet"] >> nth=0'); pg.wait_for_timeout(120)

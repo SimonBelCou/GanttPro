@@ -54,8 +54,9 @@ function paintResourceSheet(body, id, focusSel) {
       ac ? h('td', { class: 'num' }, Money.node(ac.cents || 0), ac.unrated ? h('span', { class: 'hint', text: ` (${t('rt.noRate')})` }) : null) : null);
   });
   body.append(h('h3', { text: t('rs.tasks', { count: tasks.length }) }),
-    h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }),
-    tasks.length ? h('table', { class: 'manage' }, h('thead', {}, h('tr', {}, [t('col.id'), t('col.name'), t('rs.units'), t('dash.pStart'), t('dash.pEnd'), ...(costs ? [t('rs.pd'), t('rs.cost')] : [])].map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows)) : null);
+    h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }));
+  // Pas de tableau sans tâche : l'append natif écrirait « null » en texte (contrairement à h(), qui ignore null).
+  if (tasks.length) body.append(h('table', { class: 'manage' }, h('thead', {}, h('tr', {}, [t('col.id'), t('col.name'), t('rs.units'), t('dash.pStart'), t('dash.pEnd'), ...(costs ? [t('rs.pd'), t('rs.cost')] : [])].map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows)));
   const el = focusSel && body.querySelector(focusSel);
   if (el) el.focus();
 }

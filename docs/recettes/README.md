@@ -4,8 +4,8 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 
 | Fiche | Ce qu'elle valide | Pull request | Durée | Statut |
 |---|---|---|---|---|
-| [taux-01-sans-taux.md](taux-01-sans-taux.md) | Tant qu'aucun profil de coût n'existe, l'application se comporte comme avant | #14 | 5 minutes | à faire |
-| [taux-02-profils.md](taux-02-profils.md) | Vous pouvez créer et nommer des profils de coût (un profil regroupe des lignes de taux par jour, partagées par les ressources qui l'utilisent) | #14 | 5 minutes | à faire |
+| [taux-01-sans-taux.md](taux-01-sans-taux.md) | Tant qu'aucun profil de coût n'existe, l'application se comporte comme avant | #14 | 5 minutes | faite le 7 décembre 2026 ; 2 écarts corrigés, **à revérifier** : étape 3 (« null » dans la fiche d'une ressource sans tâche), étape 4 (titre « SPI » sur la graduation 2,0 du diagramme) |
+| [taux-02-profils.md](taux-02-profils.md) | Vous pouvez créer et nommer des profils de coût (un profil regroupe des lignes de taux par jour, partagées par les ressources qui l'utilisent) | #14 | 5 minutes | en cours ; écart corrigé, **à revérifier** : étape 1 (fenêtre Ressources trop étroite, la croix défilait avec le contenu) |
 | [taux-03-lignes-de-taux.md](taux-03-lignes-de-taux.md) | Vous pouvez ajouter une ligne de taux à un profil ; les valeurs incorrectes sont refusées avec une explication | #14 | 5 minutes | à faire |
 | [taux-04-dates-des-lignes.md](taux-04-dates-des-lignes.md) | Un taux peut changer à une date donnée ; les lignes se classent par date, sans deux lignes le même jour | #14 | 7 minutes | à faire |
 | [taux-05-cout-fiches-taches.md](taux-05-cout-fiches-taches.md) | La fiche d'une tâche affiche son coût calculé à partir des taux de ses ressources | #14 | 5 minutes | à faire |

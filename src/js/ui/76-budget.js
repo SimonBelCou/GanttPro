@@ -135,7 +135,8 @@ function evmTile(label, node, r) {
  * Appelée par : paintEvm()
  */
 function cpiSpiDiagram(res) {
-  const W = 360, H = 300, m = { l: 44, r: 16, t: 14, b: 38 }, MAX = 2;
+  // Marge haute de 30 : le titre « SPI » se place au-dessus de la graduation « 2,0 », sans la chevaucher.
+  const W = 360, H = 300, m = { l: 44, r: 16, t: 30, b: 38 }, MAX = 2;
   const px = v => m.l + (Math.min(Math.max(v, 0), MAX) / MAX) * (W - m.l - m.r);
   const py = v => H - m.b - (Math.min(Math.max(v, 0), MAX) / MAX) * (H - m.t - m.b);
   const ok = res.cpi.value != null && res.spi.value != null;
@@ -149,7 +150,7 @@ function cpiSpiDiagram(res) {
       svg('text', { x: px(v), y: H - m.b + 16, class: 'axis', 'text-anchor': 'middle', text: I18n.number(v, 1) }));
   }
   c.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, class: 'axis', 'text-anchor': 'middle', text: t('evm.axisCpi') }),
-    svg('text', { x: 10, y: m.t + 8, class: 'axis', text: t('evm.axisSpi') }));
+    svg('text', { x: m.l - 6, y: m.t - 12, class: 'axis', 'text-anchor': 'end', text: t('evm.axisSpi') }));
   for (const p of App.project.statusPoints) if (p.cpi != null && p.spi != null) c.append(svg('circle', { cx: px(p.cpi / 100), cy: py(p.spi / 100), r: 3.5, class: 'pt' }));
   if (ok) c.append(svg('circle', { cx: px(res.cpi.value), cy: py(res.spi.value), r: 6, class: 'now' }));
   return c;
