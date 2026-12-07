@@ -75,6 +75,8 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   glisser partiel est respecté). Les 2 contrôles « saisie » de `tests/test_v3_budget.py` passent désormais sous
   Firefox. La CI lance aussi `tests/test_v3_budget.py` dans le job `firefox` et plafonne la durée des jobs
   (`timeout-minutes` : 25 pour `verifier`, 15 pour `firefox`). Recette : `docs/recettes/saisie-01-selection-firefox.md`.
+  Le contrôle « écran 1900 px » de la suite du budget tolère 930 px pour la fenêtre (900 px pour la courbe en S) :
+  sa largeur suit les polices du système (908 px sous Firefox Linux).
 - **Firefox en CI** : nouveau job `firefox` (bloquant) qui lance `tests/test_v3.py` et `tests/test_v3_espace.py`
   sous Firefox, contrôles axe compris, sans mesures de temps (décisions O4 et O5, Specs annexe C). Variable `BROWSER`
   dans les tests ; sous Firefox, le copier-coller passe par de vrais Ctrl + C / Ctrl + V (Firefox ignore le

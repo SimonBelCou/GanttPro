@@ -364,10 +364,13 @@ def main():
                 esc()
         # Recette Taux 7 (7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient la fenêtre à tout l'écran
         # et le graphique devenait démesuré. Sans tableau large, la fenêtre garde sa largeur de base (900 px).
+        # La fenêtre est en « fit-content » : sa largeur exacte suit les polices du système (908 px sous Firefox Linux
+        # en CI, 7 décembre 2026). Le défaut visé l'étirait vers 1900 px : une marge de 30 px suffit à le détecter.
+        # La courbe en S occupe la fenêtre moins ses marges intérieures (environ 40 px), d'où 900 px au plus.
         pg.set_viewport_size({'width': 1900, 'height': 1000})
         pg.click('button[data-click="openDashboard"]'); pg.click('#dtab-budget')
         dims = pg.evaluate("(() => { const d = document.querySelector('dialog[open]'); return [Math.round(d.getBoundingClientRect().width), Math.round(d.querySelector('svg.scurve').getBoundingClientRect().width)]; })()")
-        check('écran 1900 px : le tableau de bord garde 900 px et la courbe en S reste lisible (pas étirée à tout l\'écran)', dims[0] <= 905 and dims[1] <= 880, dims)
+        check('écran 1900 px : le tableau de bord garde 900 px et la courbe en S reste lisible (pas étirée à tout l\'écran)', dims[0] <= 930 and dims[1] <= 900, dims)
         # Recette Taux 10 (7 décembre 2026) : les graphiques ne doivent pas non plus rapetisser, ni les légendes se chevaucher.
         geo = pg.evaluate("""(() => { const d = document.querySelector('dialog[open]'), sz = s => { const r = d.querySelector(s).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
           const lis = [...d.querySelectorAll('.chart-legend li')].map(l => l.getBoundingClientRect());
