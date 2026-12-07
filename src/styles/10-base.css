@@ -38,6 +38,14 @@ button {
   background: var(--panel-2); cursor: pointer;
 }
 button:hover { border-color: var(--accent); }
+/* Bouton à bascule enfoncé (aria-pressed) : fond plein et ombre intérieure, pour que l'état se voie et pas
+   seulement s'entende (recette du 7 décembre 2026, « Masquer les montants »). La forme (ombre) double la couleur
+   (WCAG 1.4.1) ; le contraste texte / fond reprend celui des boutons principaux (accent / accent-ink). */
+button[aria-pressed="true"] {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .35);
+}
+@media (forced-colors: active) { button[aria-pressed="true"] { background: Highlight; color: HighlightText; } }
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 button.danger { color: var(--critical); border-color: var(--critical); background: transparent; }
@@ -88,6 +96,7 @@ table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .tasks td.id { font-family: 'Fira Code', monospace; }
 .tasks td.money { font-variant-numeric: tabular-nums; text-align: right; position: relative; }
 .money { font-variant-numeric: tabular-nums; }
+output.masked-field { display: block; padding: .3rem 0; }
 .tasks td.name { padding-left: calc(.45rem + var(--depth, 0) * 1.1rem); max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
 .tasks button.select { background: transparent; border: 0; padding: 0 .2rem; min-height: 28px; text-align: left; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; }
 .tasks button.toggle { background: transparent; border: 0; min-height: 26px; min-width: 26px; }
@@ -189,6 +198,7 @@ table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .warning { color: var(--warning); font-weight: 600; }
 fieldset.sub { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .7rem; padding: .4rem .6rem .6rem; }
 fieldset.sub legend { font-weight: 600; padding: 0 .3rem; }
+.prof-card h3 { margin: .8rem 0 .4rem; font-size: 1rem; }
 ul.rows { list-style: none; margin: 0 0 .4rem; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 ul.rows li { display: flex; gap: .3rem; align-items: center; flex-wrap: wrap; }
 ul.rows .who { flex: 1 1 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

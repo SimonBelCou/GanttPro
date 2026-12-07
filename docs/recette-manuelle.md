@@ -462,7 +462,8 @@ Départ : `budget-base.json` ouvert.
 
 - [ ] 1. Cliquez **Masquer les montants** (barre du haut). *Attendu :* le bouton paraît enfoncé ; la colonne
   affiche `••••` partout ; aucun chiffre de montant n'est visible.
-- [ ] 2. Ouvrez la fiche d'Etude. *Attendu :* les champs budget et coût réel sont **désactivés**.
+- [ ] 2. Ouvrez la fiche d'Etude. *Attendu :* budget et coût réel affichent `••••` et ne se modifient pas. Le détail (texte lu
+  « montant masqué », fenêtre du projet, taux) est validé par la fiche [`recettes/montants-masques-texte.md`](recettes/montants-masques-texte.md).
 - [ ] 3. Ouvrez le tableau de bord, onglet Budget. *Attendu :* tuiles, tableau des catégories et valeurs de la
   courbe sont masqués.
 - [ ] 4. Rechargez la page (F5). *Attendu :* le masquage est conservé (réglage mémorisé sur votre poste).
@@ -641,7 +642,7 @@ Départ : `valeur-acquise-passe.json`, **Projet** (clic sur le nom du projet).
 
 - [ ] 1. Dans le groupe **Valeur acquise**, mettez le seuil vert à `80` et le seuil rouge à `90`, **Enregistrer**. *Attendu :* refus avec un message (le seuil rouge ne dépasse pas le vert), le champ fautif reçoit le focus.
 - [ ] 2. Mettez vert `120`, rouge `110`, vide l'ETC, **Enregistrer**. *Attendu :* onglet Budget : CPI `1,16` passe à « ▲ à surveiller » ; la ligne AC + ETC devient « non calculable ».
-- [ ] 3. Saisissez un ETC de `50`, enregistrez. *Attendu :* AC + ETC = `240,00 €`. Avec **Masquer les montants**, le champ ETC est désactivé et affiche `••••`.
+- [ ] 3. Saisissez un ETC de `50`, enregistrez. *Attendu :* AC + ETC = `240,00 €`. Avec **Masquer les montants**, l'ETC affiche `••••` et ne se modifie pas (détail : fiche `recettes/montants-masques-texte.md`).
 - [ ] 4. Barre du haut, **Annuler**. *Attendu :* les seuils reviennent à leur valeur précédente.
 
 ### Budget 20 — Points de situation (EF-141, RG-51, R-88)

@@ -84,6 +84,26 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   `node tools/dependances.mjs --check` et deux tests de `tests/core/fichiers.test.mjs` échouaient (fichiers extraits en
   CRLF). Le dépôt était déjà entièrement en LF : la renormalisation ne change aucun fichier, `GanttPro.html` est identique.
 
+### Budget, étape C : corrections des revues numérique responsable (après la PR #14)
+- Boutons à bascule (« Masquer les montants », « Liens », « Plein écran du Gantt ») : l'état enfoncé se voit (fond plein et
+  ombre intérieure), et plus seulement pour les lecteurs d'écran (recette du 7 décembre 2026, fiche Montants masqués).
+- Accessibilité : erreur de la fenêtre Ressources restituée aux lecteurs d'écran (`role="alert"`, RGAA 11.10) ; chaque
+  carte de la fenêtre « Profils de coût » a un titre `h3` qui la nomme (RGAA 9.1) ; le champ de taux a une étiquette
+  visible « Taux par jour (€) » contenue dans son nom accessible (RGAA 11.2, WCAG 2.5.3).
+- Fiche d'une ressource : une affectation sans aucun jour avec taux affiche « sans taux » seul, plus `0,00 € (sans taux)`
+  (RG-57, CLAUDE.md §11) ; un coût partiel garde son montant suivi de « (sans taux) ».
+- Écoconception (GR491_Backend_4) : le classeur Excel ne calcule plus deux fois le coût des ressources ; la fiche d'une
+  ressource indexe ses lignes de taux une seule fois (nouvelle fonction `Rates.ofResource`). Résultats inchangés.
+- Export « sans noms de personnes » (décision du 3 novembre 2026, RG-58) : les profils de coût sont renommés « Profil 1 »,
+  « Profil 2 »… dans leur ordre, en JSON comme en Excel, avec le lien ressource → profil et leurs lignes de taux (si les
+  montants sont inclus). Aide sous le nom d'un profil : « Intitulé de fonction (ex. Chef de projet), jamais le nom d'une
+  personne ».
+- Montants masqués (décision du 3 novembre 2026, EF-125) : un champ de montant (budget et coût réel de la fiche, provision
+  et ETC du projet, taux) n'est plus un champ désactivé contenant « •••• » mais un texte « •••• » lu « montant masqué »,
+  relié à l'étiquette du champ (`Money.field`, élément `<output>`).
+- Recette : quatre fiches courtes dans `docs/recettes/` (index `README.md`), qui remplacent le parcours « Taux 11 » et les
+  passages P1 / A1 de `docs/recette-manuelle.md` ; nouveau fichier d'essai `tests/fixtures/taux-cout-partiel.json`.
+
 ## 3.0.0
 
 ### 2026-10-30
