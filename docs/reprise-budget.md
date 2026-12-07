@@ -123,10 +123,10 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
 
 - Guide de recette manuelle `docs/recette-manuelle.md` + faux projets JSON dans `tests/fixtures/` (règle 5 de `CLAUDE.md`) :
   à rédiger en commençant par le budget étape A (R-71 à R-84) ; il absorbe la fiche EX-16 (Firefox, Safari, tablette).
-- Plan d'audit RGAA EX-05 dans `docs/`.
+- [x] Plan d'audit RGAA EX-05 dans `docs/` : rédigé le 3 novembre 2026 (`docs/plan-audit-rgaa.md`). Reste à réaliser l'audit.
 - Mémorisation facultative de la mise en page, **choix et ordre des colonnes** (à proposer après l'étape A : il
   rendra la colonne « Budget » facultative), hauteur réglable de la zone.
-- Mesurer EX-15 (1000 tâches) sans `PERF_FACTOR`.
+- ~~Mesurer EX-15 (1000 tâches) sans `PERF_FACTOR`.~~ Fait le 3 novembre 2026 : 223 ms en médiane pour 500 ms de seuil (`PCA.md` §5, « Mesures de performance »). Reste le regroupement d'EX-25 (110 ms pour 100 ms).
 - **Recette par petits paquets** (demande du 4 novembre 2026, règle `CLAUDE.md` §13.6 point 7) : découper la partie B
   de `docs/recette-manuelle.md` (Budget, Colonnes, Taux) en fiches courtes de `docs/recettes/`, une par pull request,
   et créer l'index des fiches avec leur statut. À faire **après la fusion des branches en attente** (chacune ajoute son
