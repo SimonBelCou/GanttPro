@@ -10,7 +10,7 @@
 - [ ] 4. Cliquez **Ajouter une ligne de taux** (taux nominatif) et saisissez `650`. → Attendu : le coût d'Alice passe à `6 500,00 €` (le taux nominatif remplace celui du profil).
 - [ ] 5. Regardez la liste des ressources. → Attendu : « (nominatif) » est indiqué pour Alice.
 - [ ] 6. Cliquez **Supprimer le taux nominatif**. → Attendu : retour à `4 000,00 €`.
-- [ ] 7. Fermez les fenêtres, cliquez **+ Ajouter tâche**, nommez-la « Essai », mettez sa **Durée** à `1` (elle vaut 5 par défaut), affectez-lui Alice à `33` %, enregistrez. → Attendu : dans la fiche d'Alice (Ressources, Fiche), « Essai » apparaît avec `1 j` de durée.
+- [ ] 7. Fermez les fenêtres, cliquez **+ Ajouter tâche**, nommez-la « Essai », mettez sa **Durée** à `1` (elle vaut 5 par défaut), affectez-lui Alice à `33` %, enregistrez. → Attendu : dans la fiche d'Alice (Ressources, Fiche), « Essai » apparaît, avec la même date en Début prévu et en Fin prévue (un seul jour).
 - [ ] 8. Dans la fiche d'Alice, donnez-lui un taux nominatif de `123,45`. → Attendu : la ligne « Essai » affiche `0,33 j-p`.
 - [ ] 9. Regardez le coût de la ligne « Essai ». → Attendu : `40,74 €` (40,7385 arrondi au centime, une seule fois).
 - [ ] 10. Supprimez le taux nominatif et la tâche « Essai ». → Attendu : la tâche n'apparaît plus dans la liste d'Alice.
