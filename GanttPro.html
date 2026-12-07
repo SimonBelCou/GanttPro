@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vMgq3Dn/v298UuliMoyFGXVQJySYslJNuDZJMdBUxrc='; style-src 'sha256-Mm46dTezBiiqQ5IUjO6t0SWoEMQ7doaRJJmtu/EaZjI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uw/KVwOC7W7wR+JZNGXQHznLqYsEFP1ujQpgJJZZVIU='; style-src 'sha256-VOhtQokhYHlNqtSyCWEfZ/prK2UaGPwNyXmHPumB5qI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -53,6 +53,14 @@ button {
   background: var(--panel-2); cursor: pointer;
 }
 button:hover { border-color: var(--accent); }
+/* Bouton à bascule enfoncé (aria-pressed) : fond plein et ombre intérieure, pour que l'état se voie et pas
+   seulement s'entende (recette du 7 décembre 2026, « Masquer les montants »). La forme (ombre) double la couleur
+   (WCAG 1.4.1) ; le contraste texte / fond reprend celui des boutons principaux (accent / accent-ink). */
+button[aria-pressed="true"] {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .35);
+}
+@media (forced-colors: active) { button[aria-pressed="true"] { background: Highlight; color: HighlightText; } }
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 button.danger { color: var(--critical); border-color: var(--critical); background: transparent; }
@@ -103,6 +111,7 @@ table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .tasks td.id { font-family: 'Fira Code', monospace; }
 .tasks td.money { font-variant-numeric: tabular-nums; text-align: right; position: relative; }
 .money { font-variant-numeric: tabular-nums; }
+output.masked-field { display: block; padding: .3rem 0; }
 .tasks td.name { padding-left: calc(.45rem + var(--depth, 0) * 1.1rem); max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
 .tasks button.select { background: transparent; border: 0; padding: 0 .2rem; min-height: 28px; text-align: left; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; }
 .tasks button.toggle { background: transparent; border: 0; min-height: 26px; min-width: 26px; }
@@ -204,6 +213,7 @@ table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .warning { color: var(--warning); font-weight: 600; }
 fieldset.sub { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .7rem; padding: .4rem .6rem .6rem; }
 fieldset.sub legend { font-weight: 600; padding: 0 .3rem; }
+.prof-card h3 { margin: .8rem 0 .4rem; font-size: 1rem; }
 ul.rows { list-style: none; margin: 0 0 .4rem; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 ul.rows li { display: flex; gap: .3rem; align-items: center; flex-wrap: wrap; }
 ul.rows .who { flex: 1 1 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1343,8 +1353,8 @@ const Metrics = (() => {
   /**
    * RG-14. today : dn. Renvoie null pour une récapitulative sans enfant.
    * Appelle : Metrics.pctOf()
-   * Appelée par : Exchange.taskRows(), Metrics.counters(), Metrics.report(), Metrics.statusLight(), statusOf(),
-   *   Tooltip.lines(), trackingRows(), View.group(), View.passes()
+   * Appelée par : Exchange.taskRows(), listRow(), Metrics.counters(), Metrics.report(), Metrics.statusLight(),
+   *   renderGantt(), statusOf(), Tooltip.lines(), trackingRows(), View.group(), View.passes()
    */
   function status(t, sched, today) {
     const r = sched.tasks.get(t.id);
@@ -2273,7 +2283,7 @@ const Model = (() => {
   const profName = (project, id) => ((project.profiles || []).find(p => p.id === id) || { name: '' }).name;
 
   /**
-   * Écriture au format 3 (8.2). anonymize : « Ressource 1 », sans rôle (EF-51).
+   * Écriture au format 3 (8.2). anonymize : « Ressource 1 », sans rôle (EF-51) ; profils « Profil 1 »… dans leur ordre (RG-58).
    * Appelle : Model.profName(), Model.resName(), Model.stripAmounts()
    * Appelée par : action « verSave », doExport(), Exchange.mergeRows(), homeSave(), Library.put(), Model.sanitize(),
    *   pasteInternal(), Recovery.flushSync(), Recovery.wrap()
@@ -2281,6 +2291,10 @@ const Model = (() => {
   function serialize(project, { anonymize = false, withVersions = true, amounts = true } = {}) {
     const rIndex = new Map(project.resources.map((r, i) => [r.id, i]));
     const nameOf = id => (anonymize ? `Ressource ${rIndex.get(id) + 1}` : resName(project, id));
+    // Un intitulé de profil peut désigner une personne (décision du 3 novembre 2026, A.8 ligne 18) : anonymisé, il devient
+    // « Profil n » ; le lien ressource -> profil et les lignes du profil restent.
+    const pIndex = new Map((project.profiles || []).map((pf, i) => [pf.id, i]));
+    const pfName = id => (anonymize ? (pIndex.has(id) ? `Profil ${pIndex.get(id) + 1}` : '') : profName(project, id));
     const catName = id => (project.categories.find(c => c.id === id) || { name: '' }).name;
     const file = {
       format: FORMAT, id: project.id, createdAt: project.createdAt,
@@ -2294,7 +2308,7 @@ const Model = (() => {
       baselineRef: project.baselineRef || '',
       statusPoints: (project.statusPoints || []).map(s => ({ ...s })),
       ...(Array.isArray(project.columns) ? { columns: project.columns.slice() } : {}),
-      ...((project.profiles || []).length ? { profiles: project.profiles.map(pf => ({ id: pf.id, name: pf.name, rates: pf.rates.map(l => ({ from: l.from, rate: l.rate })) })) } : {}),
+      ...((project.profiles || []).length ? { profiles: project.profiles.map(pf => ({ id: pf.id, name: pfName(pf.id), rates: pf.rates.map(l => ({ from: l.from, rate: l.rate })) })) } : {}),
       tasks: project.tasks.map(t => ({
         id: t.id, name: t.name, type: t.type, parent: t.parent, dur: t.dur,
         deps: t.deps.map(d => (d.type === 'FS' && !d.lag ? d.id : { id: d.id, type: d.type, lag: d.lag })),
@@ -2309,9 +2323,9 @@ const Model = (() => {
       resources: project.resources.map((r, i) => ({
         id: r.id, name: anonymize ? `Ressource ${i + 1}` : r.name, role: anonymize ? '' : r.role, color: r.color,
         capacity: r.capacity, absences: anonymize ? [] : r.absences.map(a => ({ ...a })),
-        // Étape C : le profil (un intitulé de coût, pas une personne) reste ; le taux nominatif, lié à une personne, est vidé
-        // dans un fichier anonymisé (A.8 ligne 18).
-        ...(r.profile ? { profile: profName(project, r.profile) } : {}),
+        // Étape C : le lien vers le profil reste (renommé « Profil n » si anonymisé) ; le taux nominatif, lié à une personne,
+        // est vidé dans un fichier anonymisé (A.8 ligne 18).
+        ...(r.profile ? { profile: pfName(r.profile) } : {}),
         ...(!anonymize && (r.rates || []).length ? { rates: r.rates.map(l => ({ from: l.from, rate: l.rate })) } : {}),
       })),
       categories: project.categories.map(c => ({ id: c.id, name: c.name, color: c.color })),
@@ -2982,13 +2996,16 @@ const View = (() => {
       if (t.type === 'task') { g.dur += t.dur; g.n++; g.w += t.pct; }
     };
     const STATUS_ORDER = ['late', 'ongoing', 'notStarted', 'upcoming', 'done'];
+    // Index par identifiant plutôt qu'une recherche linéaire par tâche (EX-25).
+    const resById = new Map(project.resources.map(r => [r.id, r]));
+    const catById = new Map(project.categories.map(c => [c.id, c]));
     for (const t of project.tasks) {
       if (t.type === 'summary' || !ids.has(t.id)) continue;
       if (by === 'res') {
         if (!t.assign.length) add('', '', true, t);
-        for (const a of t.assign) { const r = project.resources.find(x => x.id === a.res); if (r) add(r.id, r.name, false, t); }
+        for (const a of t.assign) { const r = resById.get(a.res); if (r) add(r.id, r.name, false, t); }
       } else if (by === 'cat') {
-        const c = project.categories.find(x => x.id === t.cat);
+        const c = catById.get(t.cat);
         if (c) add(c.id, c.name, false, t); else add('', '', true, t);
       } else {
         const st = Metrics.status(t, sched, today) || 'upcoming';
@@ -3042,7 +3059,7 @@ const Rates = (() => {
   /**
    * Lignes de taux en vigueur pour une ressource : les siennes (nominatives) sinon celles de son profil.
    * Appelle : Rates.profileOf()
-   * Appelée par : Rates.assignment(), Rates.compute(), Rates.rateFor()
+   * Appelée par : Rates.assignment(), Rates.compute(), Rates.ofResource(), Rates.rateFor()
    */
   function linesOf(project, res) {
     if (res && (res.rates || []).length) return res.rates;
@@ -3084,7 +3101,7 @@ const Rates = (() => {
   /**
    * Lignes ramenées une fois pour toutes en index de jours ouvrés (« depuis le début » = -Infinity).
    * Appelle : Dates.parse()
-   * Appelée par : Rates.assignment(), Rates.compute()
+   * Appelée par : Rates.assignment(), Rates.compute(), Rates.ofResource()
    */
   const indexed = (lines, cal) => lines.map(l => ({ i: l.from === '' ? -Infinity : cal.ceil(Dates.parse(l.from)), rate: l.rate }));
 
@@ -3093,7 +3110,7 @@ const Rates = (() => {
    * estimé), unrated (jours sans taux) }. Le taux est sommé par tranche entre deux lignes (pas de boucle jour par jour),
    * puis multiplié par le taux d'occupation et arrondi une seule fois, moitié vers le haut (BigInt au-delà de 2^53).
    * Appelle : Evm.divRound()
-   * Appelée par : Rates.assignment(), Rates.compute()
+   * Appelée par : Rates.assignment(), Rates.compute(), Rates.ofResource()
    */
   function costOf(lines, st, units, pct) {
     const days = Math.max(0, st.e - st.s + 1);
@@ -3124,11 +3141,28 @@ const Rates = (() => {
   /**
    * Coût d'une affectation d'une tâche (fiche de ressource).
    * Appelle : Rates.costOf(), Rates.indexed(), Rates.linesOf()
-   * Appelée par : paintResourceSheet(), Rates.ofTask()
+   * Appelée par : Rates.ofTask()
    */
   function assignment(project, sched, task, a) {
     const res = project.resources.find(r => r.id === a.res);
     return costOf(indexed(linesOf(project, res), sched.cal), sched.tasks.get(task.id), a.units, task.pct);
+  }
+
+  /**
+   * Coûts d'une ressource sur chacune de ses tâches (fiche de ressource) : le même résultat que Rates.assignment() tâche
+   * par tâche, mais ses lignes de taux ne sont indexées qu'une fois (GR491_Backend_4).
+   * @returns {Map<string,object>} identifiant de tâche -> coût de l'affectation, dans l'ordre des tâches du projet
+   * Appelle : Rates.costOf(), Rates.indexed(), Rates.linesOf()
+   * Appelée par : paintResourceSheet()
+   */
+  function ofResource(project, sched, resId) {
+    const lines = indexed(linesOf(project, project.resources.find(r => r.id === resId)), sched.cal);
+    const out = new Map();
+    for (const t of project.tasks) {
+      const a = (t.assign || []).find(z => z.res === resId);
+      if (a) out.set(t.id, costOf(lines, sched.tasks.get(t.id), a.units, t.pct));
+    }
+    return out;
   }
 
   /**
@@ -3203,7 +3237,7 @@ const Rates = (() => {
     return { ok: true, lines: lines.map(l => ({ from: l.from, rate: l.rate })).sort(byFrom) };
   }
 
-  return { profileOf, linesOf, sourceOf, rateOn, rateFor, assignment, ofTask, compute, hasRates, inUse, normalize };
+  return { profileOf, linesOf, sourceOf, rateOn, rateFor, assignment, ofResource, ofTask, compute, hasRates, inUse, normalize };
 })();
 
 // ── js/core/50-i18n.js ──
@@ -3389,6 +3423,7 @@ const I18n = (() => {
     'rt.addLine': 'Ajouter une ligne de taux', 'rt.removeLine': 'Supprimer la ligne de taux {name}',
     'rt.errDup': 'Deux lignes de taux ne peuvent pas commencer le même jour.', 'rt.errMax': 'Au plus {max} lignes de taux.',
     'rt.errDate': 'Date de début : saisir une date valide.',
+    'rt.nameHint': "Intitulé de fonction (ex. Chef de projet), jamais le nom d'une personne",
     'rt.maskedLines': 'Les montants sont masqués : désactivez « Masquer les montants » pour modifier les taux.',
     'rt.own.hint': 'Facultatif, réservé à un prestataire externe : ces lignes remplacent le taux du profil.',
     'rt.own.clear': 'Supprimer le taux nominatif',
@@ -3519,7 +3554,7 @@ const I18n = (() => {
     'hol.mlk': 'Jour de Martin Luther King', 'hol.presidents': 'Jour de Washington (Presidents’ Day)', 'hol.memorial': 'Memorial Day',
     'hol.juneteenth': 'Juneteenth', 'hol.independence': "Fête de l'Indépendance", 'hol.laborDay': 'Fête du Travail (Labor Day)',
     'hol.columbus': 'Columbus Day', 'hol.veterans': 'Veterans Day', 'hol.thanksgiving': 'Thanksgiving', 'hol.swissNational': 'Fête nationale suisse',
-    'init.project': 'Nouveau projet', 'init.task': 'Renommer cette tâche…', 'init.resource': 'Ressource', 'init.category': 'Général',
+    'init.project': 'Nouveau projet', 'init.task': 'Renommer cette tâche…', 'init.resource': 'Ressource', 'init.profile': 'Profil', 'init.category': 'Général',
     'top.leveling': 'Charge des ressources', 'lvl.level': 'Nivellement automatique', 'lvl.smooth': 'Lissage dans la marge', 'lvl.off': 'Sans nivellement',
     'top.resolve': 'Résoudre…',
     'rsv.title': 'Résoudre les conflits', 'rsv.none': 'Aucun conflit : rien à résoudre.',
@@ -3853,6 +3888,7 @@ const I18n = (() => {
     'rt.addLine': 'Add a rate line', 'rt.removeLine': 'Remove rate line {name}',
     'rt.errDup': 'Two rate lines cannot start on the same day.', 'rt.errMax': 'At most {max} rate lines.',
     'rt.errDate': 'Start date: enter a valid date.',
+    'rt.nameHint': "Job title (e.g. Project manager), never a person's name",
     'rt.maskedLines': 'Amounts are hidden: turn off “Hide amounts” to edit the rates.',
     'rt.own.hint': 'Optional, for an external contractor: these lines replace the profile rate.',
     'rt.own.clear': 'Remove the personal rate',
@@ -4183,7 +4219,7 @@ const I18n = (() => {
     'list.shift': '{count} d shift ({res}: {why})', 'why.overload': 'overload', 'why.absence': 'absence',
     'edit.shift': { one: 'Shifted by {count} working day by levelling ({res}: {why}). Without it, it would start on {date}.', other: 'Shifted by {count} working days by levelling ({res}: {why}). Without it, it would start on {date}.' },
     'alert.smooth': '{task} does not fit in its slack: the overload of {res} is not smoothed',
-    'init.project': 'New project', 'init.task': 'Rename this task…', 'init.resource': 'Resource', 'init.category': 'General',
+    'init.project': 'New project', 'init.task': 'Rename this task…', 'init.resource': 'Resource', 'init.profile': 'Profile', 'init.category': 'General',
     'legend.label': 'Legend', 'legend.critical': 'Critical task (●)', 'legend.forced': 'Fixed date (📌)', 'legend.milestone': 'Milestone (◆)', 'legend.baseline': 'Baseline (thin bar)', 'legend.today': 'Today', 'legend.conflict': 'In conflict (⚠)', 'legend.resources': 'Resources', 'legend.statuses': 'Statuses',
   };
 
@@ -4251,7 +4287,7 @@ const I18n = (() => {
   /**
    * Date longue : « lun. 05 janv. 2026 » / « Mon 05 Jan 2026 » (RG-32).
    * Appelle : Dates.weekday(), Dates.ymd()
-   * Appelée par : 21 fonctions (usage général)
+   * Appelée par : 22 fonctions (usage général)
    */
   function date(dn) {
     if (dn == null) return '';
@@ -4272,7 +4308,7 @@ const I18n = (() => {
   const numDateCache = new Map(); // un grand projet affiche des milliers de fois les mêmes jours (EX-25)
   /**
    * Appelle : Dates.ymd()
-   * Appelée par : buildPrintGantt(), renderList()
+   * Appelée par : buildPrintGantt(), listRow()
    */
   function numDate(dn, short = false) {
     if (dn == null) return '';
@@ -4859,15 +4895,16 @@ const Exchange = (() => {
    *   Exchange.t(), Metrics.pctOf(), Metrics.status(), Rates.compute(), Rates.hasRates()
    * Appelée par : Exchange.csv(), Exchange.xlsx()
    */
-  function taskRows(project, sched, today, { anonymize = false, amounts = false } = {}) {
+  function taskRows(project, sched, today, { anonymize = false, amounts = false, costs = null } = {}) {
     const rIndex = new Map(project.resources.map((r, i) => [r.id, i]));
     const resName = id => (anonymize ? `${t('init.resource')} ${rIndex.get(id) + 1}` : (project.resources.find(r => r.id === id) || { name: '' }).name);
     const cat = id => (project.categories.find(c => c.id === id) || { name: '' }).name;
     const num = outline(project);
     // Étape C (EF-150) : coût des ressources par tâche, avec les montants et sans anonymisation (un coût par tâche trahirait
-    // un taux nominatif). Une récapitulative donne la somme de ses enfants.
+    // un taux nominatif). Une récapitulative donne la somme de ses enfants. costs : résultat de Rates.compute() déjà calculé
+    // par l'appelant (classeur), pour ne pas refaire le calcul (GR491_Backend_4).
     const ratesOn = amounts && !anonymize && Rates.hasRates(project);
-    const rc = ratesOn ? Rates.compute(project, sched) : null;
+    const rc = ratesOn ? costs || Rates.compute(project, sched) : null;
     const head = ['xp.outline', 'xp.id', 'xp.name', 'xp.type', 'xp.parent', 'xp.dur', 'xp.start', 'xp.end', 'xp.deps', 'xp.res', 'xp.cat', 'xp.pct',
       'xp.status', 'xp.critical', 'xp.slack', 'xp.realStart', 'xp.realEnd', 'xp.forced', 'xp.notBefore', 'xp.deadline', 'xp.tags', 'xp.notes',
       ...(amounts ? ['xp.budget', 'xp.actual'] : []), ...(ratesOn ? ['xp.resCost'] : [])].map(k => t(k));
@@ -4907,16 +4944,19 @@ const Exchange = (() => {
     const rName = (r, i) => (anonymize ? `${t('init.resource')} ${i + 1}` : r.name);
     const loadOf = r => project.tasks.reduce((a, x) => a + x.assign.filter(z => z.res === r.id).reduce((b, z) => b + x.dur * z.units / 100, 0), 0);
     const cal = project.calendar;
-    // Étape C (EF-150) : le profil est un intitulé, il reste ; taux et coûts exigent les montants et les noms (RG-58).
+    // Étape C (EF-150) : le profil reste, renommé « Profil n » sans noms de personnes (un intitulé peut désigner une
+    // personne, décision du 3 novembre 2026) ; taux nominatifs et coûts exigent les montants et les noms (RG-58).
     const profOn = Rates.inUse(project), ratesOn = amounts && !anonymize && Rates.hasRates(project);
     const rc = ratesOn ? Rates.compute(project, sched) : null;
-    const profName = r => (Rates.profileOf(project, r) || { name: '' }).name;
+    const profiles = project.profiles || [];
+    const pfLabel = (pf, i) => (anonymize ? `${t('init.profile')} ${i + 1}` : pf.name);
+    const profName = r => { const pf = Rates.profileOf(project, r); return pf ? pfLabel(pf, profiles.indexOf(pf)) : ''; };
     const rateOf = r => { const c = Rates.rateFor(project, r, today); return c == null ? '' : money(c); };
     const rateSheet = amounts && Rates.hasRates(project) ? [{ name: t('xp.sheet.rates'), rows: [[t('xp.rateOwner'), t('xp.kind'), t('rt.from'), t('rt.rate')],
-      ...(project.profiles || []).flatMap(p => p.rates.map(l => [p.name, t('rt.kindProfile'), l.from, money(l.rate)])),
+      ...profiles.flatMap((p, i) => p.rates.map(l => [pfLabel(p, i), t('rt.kindProfile'), l.from, money(l.rate)])),
       ...(anonymize ? [] : project.resources.flatMap(r => (r.rates || []).map(l => [r.name, t('rt.kindOwn'), l.from, money(l.rate)])))] }] : [];
     return Xlsx.build([
-      { name: t('xp.sheet.tasks'), rows: taskRows(project, sched, today, { anonymize, amounts }) },
+      { name: t('xp.sheet.tasks'), rows: taskRows(project, sched, today, { anonymize, amounts, costs: rc }) },
       { name: t('xp.sheet.resources'), rows: [[t('res.name'), t('res.role'), t('res.capacity'), t('xp.loadPd'), ...(profOn ? [t('rt.profile')] : []), ...(ratesOn ? [t('rt.rateCol'), t('rt.colCost'), t('rt.colEst')] : [])],
         ...project.resources.map((r, i) => [rName(r, i), anonymize ? '' : r.role, r.capacity, Math.round(loadOf(r) * 10) / 10,
           ...(profOn ? [profName(r)] : []),
@@ -5361,7 +5401,7 @@ const URL_ATTR = /^(href|src|action|xlink:href)$/i;
  * h('button', {class:'x', data:{click:'save'}, aria:{label:'…'}, css:{left:'4px'}, text:'OK'}, enfants…)
  * Les enfants sont des nœuds ou des chaînes (insérées comme texte).
  * Appelle : append()
- * Appelée par : 85 fonctions (usage général)
+ * Appelée par : 88 fonctions (usage général)
  */
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -6020,7 +6060,7 @@ function descendants(id, tasks = App.project.tasks) {
 /**
  * Appelle : RenderIndex.active(), RenderIndex.get()
  * Appelée par : action « addTask », depthOk(), Editor.eligiblePreds(), Editor.validate(), ganttPng(),
- *   hierarchyChange(), linkError(), renderList(), topSelected(), visibleTasks()
+ *   hierarchyChange(), linkError(), listRow(), topSelected(), visibleTasks()
  */
 function ancestorsOf(id, tasks = App.project.tasks) {
   const out = [];
@@ -6100,7 +6140,7 @@ const Money = (() => {
    * Nœud d'un montant. Masqué : « •••• » visible, « montant masqué » pour les lecteurs d'écran. Compact : le texte
    * abrégé est visible et le lecteur d'écran lit ce texte puis le montant complet entre parenthèses (RG-43).
    * Appelle : Budget.format(), Budget.formatCompact(), h(), I18n.t(), Money.masked(), Money.opts()
-   * Appelée par : 13 fonctions (usage général)
+   * Appelée par : 14 fonctions (usage général)
    */
   function node(cents, { compact = false, cls = '' } = {}) {
     if (masked()) return h('span', { class: ['money', 'masked', cls] }, h('span', { aria: { hidden: 'true' }, text: DOTS }), h('span', { class: 'sr-only', text: I18n.t('amt.masked') }));
@@ -6109,7 +6149,20 @@ const Money = (() => {
     return h('span', { class: ['money', 'compact', cls] }, shown, h('span', { class: 'sr-only', text: ` (${Budget.format(cents, opts())})` }));
   }
 
-  return { DOTS, symbol, masked, text, plain, node };
+  /**
+   * Champ de montant pendant le masquage (EF-125, décision du 3 novembre 2026) : un texte « •••• » lu « montant masqué »,
+   * même rendu que Money.node(), à la place d'un champ désactivé qui contiendrait « •••• ». <output> est un élément
+   * « étiquetable » : le <label for> du champ reste relié et nomme la valeur. Il n'est pas focalisable, comme le champ
+   * désactivé qu'il remplace. aria-live="off" : <output> est une région « status », rien n'est annoncé quand la fenêtre
+   * est redessinée. attrs : id, aria (label, describedby).
+   * Appelle : h(), Money.node()
+   * Appelée par : Editor.budgetEditor(), editProjectWindow(), rateLinesEditor()
+   */
+  function field(attrs = {}) {
+    return h('output', { ...attrs, class: 'masked-field', aria: { ...(attrs.aria || {}), live: 'off' } }, node(0));
+  }
+
+  return { symbol, masked, text, plain, node, field };
 })();
 
 /**
@@ -6135,12 +6188,12 @@ action('toggleMask', (arg, el) => {
  * Affichage : barre du haut, chiffres, alertes, liste, grille, légende.
  * Tout est reconstruit à chaque modification (déterministe, < 100 ms pour 1 000 tâches).
  * Appelle : I18n.t()
- * Appelée par : 177 fonctions (usage général)
+ * Appelée par : 180 fonctions (usage général)
  */
 const t = (k, p) => I18n.t(k, p);
 /**
  * Appelle : Dates.todayDn()
- * Appelée par : renderGantt(), statusOf()
+ * Appelée par : listContext(), renderGantt(), statusOf()
  */
 const today = () => Dates.todayDn();
 
@@ -6160,7 +6213,7 @@ function applyStaticTexts() {
 
 /**
  * Appelle : t()
- * Appelée par : buildPrintGantt(), renderGantt(), renderList(), Tooltip.lines()
+ * Appelée par : buildPrintGantt(), renderGantt(), Tooltip.lines()
  */
 function durText(task, r) {
   if (task.type === 'milestone') return t('dur.milestone');
@@ -6169,14 +6222,14 @@ function durText(task, r) {
 }
 /**
  * Appelle : t()
- * Appelée par : buildPrintGantt(), clipboardTsv(), renderList(), Tooltip.lines()
+ * Appelée par : buildPrintGantt(), clipboardTsv(), listRow(), Tooltip.lines()
  */
 function depsText(task) {
   return task.deps.map(d => d.id + (d.type !== 'FS' || d.lag ? ' ' + t('link.short.' + d.type) + (d.lag ? (d.lag > 0 ? '+' : '') + d.lag : '') : '')).join(', ');
 }
 /**
  * Appelle : resById()
- * Appelée par : buildPrintGantt(), renderList(), Tooltip.lines()
+ * Appelée par : buildPrintGantt(), listRow(), Tooltip.lines()
  */
 function resText(task) {
   return task.assign.map(a => { const r = resById(a.res); return r ? r.name + (a.units !== 100 ? ' ' + a.units + ' %' : '') : ''; }).filter(Boolean).join(', ');
@@ -6237,7 +6290,7 @@ function renderTopbar() {
 /**
  * « 3 j de décalage (Alice : surcharge) » pour une tâche décalée par le nivellement (EF-106).
  * Appelle : resById(), t()
- * Appelée par : renderGantt(), renderList(), Tooltip.lines()
+ * Appelée par : listRow(), renderGantt(), Tooltip.lines()
  */
 function shiftText(r) {
   if (!r || !r.shift) return '';
@@ -6319,7 +6372,7 @@ function renderAlerts() {
 
 /**
  * Appelle : Metrics.status(), today()
- * Appelée par : buildPrintGantt(), renderGantt(), renderList()
+ * Appelée par : buildPrintGantt()
  */
 function statusOf(task) {
   if (!App.sched) return null;
@@ -6339,7 +6392,7 @@ function groupLabel(g) {
 /**
  * Cellule de tableau en texte seul (textContent, jamais innerHTML).
  * Appelle : aucune
- * Appelée par : renderList()
+ * Appelée par : listRow()
  */
 function textCell(text, cls) {
   const td = document.createElement('td');
@@ -6351,7 +6404,7 @@ function textCell(text, cls) {
 /**
  * Cellule « Budget » ou « Coût réel » (EF-115, EF-127, EF-128) : forme compacte ; vide pour un jalon.
  * Appelle : Money.node()
- * Appelée par : renderList()
+ * Appelée par : listRow()
  */
 function moneyCell(task, amts, key) {
   const td = document.createElement('td');
@@ -6381,7 +6434,126 @@ function renderListHead() {
 }
 
 /**
- * Appelle : 20 fonctions
+ * Mémoïsation bornée à un affichage : une Map par appel, jetée avec le rendu (EX-25).
+ * @param {(k:any) => any} f  @returns {(k:any) => any} f mémorisée
+ * Appelle : aucune
+ * Appelée par : listContext(), renderGantt()
+ */
+function memoOf(f) { const m = new Map(); return k => { let v = m.get(k); if (v === undefined) { v = f(k); m.set(k, v); } return v; }; }
+
+/**
+ * Valeurs communes à toutes les lignes d'un affichage de la liste, calculées une fois (EX-15, EX-25) :
+ * date du jour, libellés fixes, tâches dont l'échéance est dépassée, textes de durée et de statut déjà traduits.
+ * @returns {object} contexte passé à listRow()
+ * Appelle : memoOf(), t(), today()
+ * Appelée par : renderList()
+ */
+function listContext(fl, amts, noRes) {
+  return {
+    fl, amts, noRes,
+    today: today(),
+    draggable: !App.view.groupBy,
+    showTags: !!App.view.showTags,
+    lbl: { critical: t('list.critical'), conflict: t('list.conflict'), warning: t('list.warning'), late: t('list.deadlineLate'), notes: t('list.notes'), mark: t('sel.mark') + ' ' },
+    // Un ensemble plutôt qu'un parcours des avertissements à chaque ligne (motif quadratique évité).
+    deadlineLate: new Set(App.sched ? App.sched.warnings.filter(w => w.kind === 'deadline').map(w => w.task) : []),
+    statusText: memoOf(st => t('status.' + st)),
+    daysText: memoOf(d => t('dur.days', { count: d })),
+    msText: t('dur.milestone'),
+  };
+}
+
+/**
+ * Élément simple créé directement (createElement, textContent) : même sûreté que h(), sans son coût générique,
+ * pour les milliers de nœuds d'un grand projet (EX-25).
+ * Appelle : aucune
+ * Appelée par : listRow()
+ */
+function elt(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/**
+ * Ligne de tâche de la liste. Même DOM qu'auparavant (classes, attributs, textes, ordre des cellules) ;
+ * les nœuds fréquents sont créés directement et les textes répétés viennent du contexte (EX-25).
+ * @param {{task, flat?, dim?, hit?}} it  @param {string[]} cols colonnes affichées  @param {object} ctx listContext()
+ * @returns {HTMLTableRowElement}
+ * Appelle : 15 fonctions
+ * Appelée par : renderList()
+ */
+function listRow(it, cols, ctx) {
+  const { fl, lbl } = ctx;
+  const task = it.task, id = task.id;
+  const r = App.sched && App.sched.tasks.get(id);
+  const depth = it.flat ? 0 : ancestorsOf(id).length;
+  const crit = r && r.critical && task.type !== 'summary';
+  const st = App.sched ? Metrics.status(task, App.sched, ctx.today) : null;
+  const conflict = fl.conflict.has(id), warn = fl.warn.has(id);
+  const marks = [];
+  if (crit) marks.push(lbl.critical);
+  if (conflict) marks.push(lbl.conflict);
+  if (warn) marks.push(lbl.warning);
+  if (r && r.shift) marks.push(shiftText(r));
+  const late = task.deadline && warn && ctx.deadlineLate.has(id);
+  if (late) marks.push(lbl.late);
+  const nameCell = elt('td', 'name');
+  nameCell.style.setProperty('--depth', String(depth));
+  if (task.type === 'summary' && !it.flat) {
+    nameCell.append(h('button', { type: 'button', class: 'toggle icon', data: { click: 'toggleCollapse', arg: id },
+      aria: { expanded: String(!task.collapsed), label: task.name } }, task.collapsed ? '▸' : '▾'));
+  }
+  const sel = document.createElement('button');
+  sel.type = 'button';
+  sel.className = 'select';
+  sel.dataset.click = 'selectTask';
+  sel.dataset.arg = id;
+  if (App.selected === id) sel.setAttribute('aria-current', 'true');
+  if (App.multi.has(id)) sel.append(elt('span', 'sr-only', lbl.mark));
+  sel.append((task.type === 'milestone' ? '◆ ' : '') + task.name + (task.forcedStart ? ' 📌' : '') + (task.notBefore && !task.forcedStart ? ' ⏳' : ''));
+  nameCell.append(sel);
+  if (task.deadline) {
+    const dl = Dates.parse(task.deadline);
+    nameCell.append(' ', h('span', { class: ['flag', late && 'late'], title: t('list.deadline', { date: I18n.shortDate(dl) }) },
+      '🚩', h('span', { class: 'sr-only', text: ' ' + t('list.deadline', { date: I18n.date(dl) }) })));
+  }
+  if (task.notes || task.comments.length) nameCell.append(' ', h('span', { title: lbl.notes }, '📝', h('span', { class: 'sr-only', text: ' ' + lbl.notes })));
+  if (ctx.showTags && task.tags.length) { nameCell.append(' '); for (const tg of task.tags) nameCell.append(elt('span', 'tag-pill', tg), ' '); }
+  if (marks.length) nameCell.append(' ', elt('span', 'marks' + (!crit && !conflict && !warn ? ' info' : ''), (conflict || warn ? '⚠ ' : '') + marks.join(', ')));
+  const tr = document.createElement('tr');
+  if (ctx.draggable) tr.setAttribute('draggable', 'true');
+  tr.className = [task.type, crit && 'critical', isSelected(id) && 'selected', conflict && 'conflict', it.dim && 'dim', it.hit && 'hit'].filter(Boolean).join(' ');
+  tr.dataset.id = id;
+  // Une cellule par colonne affichée, dans l'ordre choisi ; chaque cellule n'est construite que si sa colonne l'est.
+  for (const k of cols) {
+    let c;
+    switch (k) {
+      case 'id':
+        c = textCell(id, 'id');
+        if (crit) { const dot = elt('span', 'crit-dot', '● '); dot.setAttribute('aria-hidden', 'true'); c.prepend(dot); }
+        break;
+      case 'name': c = nameCell; break;
+      case 'dur': c = textCell(task.type === 'milestone' ? ctx.msText : ctx.daysText(task.type === 'summary' ? (r && !r.empty ? r.d : 0) : task.dur)); break;
+      case 'start': c = textCell(r && !r.empty ? I18n.numDate(r.startDn) : '', 'date'); break;
+      case 'end': c = textCell(r && !r.empty ? I18n.numDate(r.endDn) : '', 'date'); break;
+      case 'rstart': { const d = Dates.parse(task.realStart); c = textCell(d != null ? I18n.numDate(d) : '', 'date'); break; }
+      case 'rend': { const d = Dates.parse(task.realEnd); c = textCell(d != null ? I18n.numDate(d) : '', 'date'); break; }
+      case 'deps': c = textCell(depsText(task)); break;
+      case 'res': c = textCell(task.type === 'task' ? (resText(task) || ctx.noRes) : ''); break;
+      case 'status': c = textCell(st ? ctx.statusText(st) : '', 'status ' + (st || '')); break;
+      case 'budget': case 'actual': c = moneyCell(task, ctx.amts, k); break;
+      default: continue;
+    }
+    tr.append(c);
+  }
+  return tr;
+}
+
+/**
+ * Appelle : $(), Budget.amounts(), clear(), groupLabel(), h(), I18n.date(), listContext(), listRow(),
+ *   renderListHead(), t()
  * Appelée par : renderAll()
  */
 function renderList(items, fl) {
@@ -6391,6 +6563,7 @@ function renderList(items, fl) {
   const frag = document.createDocumentFragment();
   const amts = Budget.amounts(App.project); // budget et coût réel de chaque ligne (RG-36)
   const cols = renderListHead(); // colonnes affichées, dans l'ordre du projet (EF-143)
+  const ctx = listContext(fl, amts, noRes);
   const auto = (key, dn) => h('tr', { class: 'auto-ms' },
     h('td', { text: '◆' }), h('td', { text: `${t(key)} — ${dn != null ? I18n.date(dn) : ''}` }), cols.slice(2).map(() => h('td')));
   frag.append(auto('list.msStart', s ? s.cal.dnOf(0) : null));
@@ -6403,51 +6576,7 @@ function renderList(items, fl) {
           open ? '▾ ' : '▸ ', h('strong', { text: name }), ` — ${totals}`))));
       continue;
     }
-    const task = it.task;
-    const r = s && s.tasks.get(task.id);
-    const depth = it.flat ? 0 : ancestorsOf(task.id).length;
-    const crit = r && r.critical && task.type !== 'summary';
-    const st = statusOf(task);
-    const marks = [];
-    if (crit) marks.push(t('list.critical'));
-    if (fl.conflict.has(task.id)) marks.push(t('list.conflict'));
-    if (fl.warn.has(task.id)) marks.push(t('list.warning'));
-    if (r && r.shift) marks.push(shiftText(r));
-    const late = task.deadline && fl.warn.has(task.id) && App.sched && App.sched.warnings.some(w => w.kind === 'deadline' && w.task === task.id);
-    if (late) marks.push(t('list.deadlineLate'));
-    const nameCell = h('td', { class: 'name' });
-    nameCell.style.setProperty('--depth', String(depth));
-    if (task.type === 'summary' && !it.flat) {
-      nameCell.append(h('button', { type: 'button', class: 'toggle icon', data: { click: 'toggleCollapse', arg: task.id },
-        aria: { expanded: String(!task.collapsed), label: task.name } }, task.collapsed ? '▸' : '▾'));
-    }
-    nameCell.append(h('button', { type: 'button', class: 'select', data: { click: 'selectTask', arg: task.id },
-      aria: { current: App.selected === task.id ? 'true' : undefined } }, App.multi.has(task.id) ? h('span', { class: 'sr-only', text: t('sel.mark') + ' ' }) : null,
-      task.type === 'milestone' ? '◆ ' : '', task.name, task.forcedStart ? ' 📌' : '', task.notBefore && !task.forcedStart ? ' ⏳' : ''));
-    if (task.deadline) nameCell.append(' ', h('span', { class: ['flag', late && 'late'], title: t('list.deadline', { date: I18n.shortDate(Dates.parse(task.deadline)) }) },
-      '🚩', h('span', { class: 'sr-only', text: ' ' + t('list.deadline', { date: I18n.date(Dates.parse(task.deadline)) }) })));
-    if (task.notes || task.comments.length) nameCell.append(' ', h('span', { title: t('list.notes') }, '📝', h('span', { class: 'sr-only', text: ' ' + t('list.notes') })));
-    if (App.view.showTags && task.tags.length) nameCell.append(' ', ...task.tags.flatMap(tg => [h('span', { class: 'tag-pill', text: tg }), ' ']));
-    if (marks.length) nameCell.append(' ', h('span', { class: ['marks', !crit && !fl.conflict.has(task.id) && !fl.warn.has(task.id) && 'info'], text: (fl.conflict.has(task.id) || fl.warn.has(task.id) ? '⚠ ' : '') + marks.join(', ') }));
-    // Cellules de texte créées directement (textContent) : même sûreté que h(), plus rapide sur 1 000 lignes (EX-25).
-    const tr = document.createElement('tr');
-    if (!App.view.groupBy) tr.setAttribute('draggable', 'true');
-    tr.className = [task.type, crit && 'critical', isSelected(task.id) && 'selected', fl.conflict.has(task.id) && 'conflict', it.dim && 'dim', it.hit && 'hit'].filter(Boolean).join(' ');
-    tr.dataset.id = task.id;
-    const idCell = textCell(task.id, 'id');
-    if (crit) idCell.prepend(h('span', { class: 'crit-dot', aria: { hidden: 'true' }, text: '● ' }));
-    const rs = Dates.parse(task.realStart), re = Dates.parse(task.realEnd);
-    // Une cellule par colonne affichée, dans l'ordre choisi ; chaque cellule n'est construite que si sa colonne l'est.
-    const cell = {
-      id: () => idCell, name: () => nameCell, dur: () => textCell(durText(task, r)),
-      start: () => textCell(r && !r.empty ? I18n.numDate(r.startDn) : '', 'date'), end: () => textCell(r && !r.empty ? I18n.numDate(r.endDn) : '', 'date'),
-      rstart: () => textCell(rs != null ? I18n.numDate(rs) : '', 'date'), rend: () => textCell(re != null ? I18n.numDate(re) : '', 'date'),
-      deps: () => textCell(depsText(task)), res: () => textCell(task.type === 'task' ? (resText(task) || noRes) : ''),
-      status: () => textCell(st ? t('status.' + st) : '', 'status ' + (st || '')),
-      budget: () => moneyCell(task, amts, 'budget'), actual: () => moneyCell(task, amts, 'actual'),
-    };
-    tr.append(...cols.map(k => cell[k]()));
-    frag.append(tr);
+    frag.append(listRow(it, cols, ctx));
   }
   frag.append(auto('list.msEnd', s ? s.projectEndDn : null));
   body.append(frag);
@@ -6487,7 +6616,7 @@ function baselineTexts(taskId) {
 }
 
 /**
- * Appelle : 26 fonctions
+ * Appelle : 27 fonctions
  * Appelée par : renderAll()
  */
 function renderGantt(items, fl) {
@@ -6561,7 +6690,18 @@ function renderGantt(items, fl) {
 
   const bls = shownBaselines();
   body.classList.toggle('with-bl', bls.length > 0);
-  const row = (...children) => h('div', { class: 'g-row' }, children);
+  // Ligne de la grille créée directement (enfants : nœuds, tableaux de nœuds ou null), même DOM que h() (EX-25).
+  const row = (...children) => {
+    const g = document.createElement('div');
+    g.className = 'g-row';
+    for (const c of children.flat()) if (c) g.append(c);
+    return g;
+  };
+  // Textes répétés d'une barre à l'autre, calculés une fois par affichage (EX-25).
+  const dateText = memoOf(dn => I18n.date(dn));
+  const statusText = memoOf(st => t('status.' + st));
+  const inkOf = memoOf(c => inkOn(c));
+  const lbl = { critical: t('list.critical'), conflict: t('list.conflict'), forced: t('gantt.forced') };
   const rowOf = new Map(); // id → index de ligne visible, pour les flèches
   items.forEach((it, i) => { if (it.task && !rowOf.has(it.task.id)) rowOf.set(it.task.id, i + 1); });
   const msAuto = (dn, cls) => { const m = h('div', { class: 'ms auto ' + cls, aria: { hidden: 'true' } }); m.style.setProperty('left', x(dn + 0.5) + 'px'); return row(m); };
@@ -6583,7 +6723,7 @@ function renderGantt(items, fl) {
     const task = it.task;
     const r = s.tasks.get(task.id);
     if (!r || r.empty) { body.append(row()); continue; }
-    const st = statusOf(task);
+    const st = Metrics.status(task, s, td);
     const cat = catById(task.cat);
     const color = safeColor(cat && cat.color);
     const pct = Metrics.pctOf(task, s);
@@ -6600,15 +6740,28 @@ function renderGantt(items, fl) {
       el.style.setProperty('left', x(r.startDn) + 'px');
       el.style.setProperty('width', Math.max(4, (r.endDn - r.startDn + 1) * dayW) + 'px');
     } else {
-      const extra = [r.critical && t('list.critical'), fl.conflict.has(task.id) && t('list.conflict'), task.forcedStart && t('gantt.forced'), shiftText(r)].filter(Boolean);
-      el = h('div', { ...common, class: ['bar', r.critical && 'critical', fl.conflict.has(task.id) && 'conflict', isSelected(task.id) && 'selected'],
-        aria: { label: t('gantt.bar', { id: task.id, name: task.name, start: I18n.date(r.startDn), end: I18n.date(r.endDn), dur: durText(task, r), pct, status: t('status.' + st) }) + (extra.length ? ', ' + extra.join(', ') : '') } },
-        h('span', { class: 'done', aria: { hidden: 'true' } }),
-        h('span', { class: 'bar-label', aria: { hidden: 'true' }, text: (fl.conflict.has(task.id) ? '⚠ ' : '') + task.id + (task.forcedStart ? ' 📌' : task.notBefore ? ' ⏳' : '') }));
+      const conflict = fl.conflict.has(task.id);
+      const extra = [r.critical && lbl.critical, conflict && lbl.conflict, task.forcedStart && lbl.forced, shiftText(r)].filter(Boolean);
+      // Barre créée directement (createElement) : même DOM que h(), plus rapide sur 1 000 tâches (EX-25).
+      el = document.createElement('div');
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.dataset.click = 'selectTask';
+      el.dataset.arg = task.id;
+      el.className = ['bar', r.critical && 'critical', conflict && 'conflict', isSelected(task.id) && 'selected'].filter(Boolean).join(' ');
+      el.setAttribute('aria-label', t('gantt.bar', { id: task.id, name: task.name, start: dateText(r.startDn), end: dateText(r.endDn), dur: durText(task, r), pct, status: statusText(st) }) + (extra.length ? ', ' + extra.join(', ') : ''));
+      const done = document.createElement('span');
+      done.className = 'done';
+      done.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'bar-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = (conflict ? '⚠ ' : '') + task.id + (task.forcedStart ? ' 📌' : task.notBefore ? ' ⏳' : '');
+      el.append(done, label);
       el.style.setProperty('left', x(r.startDn) + 'px');
       el.style.setProperty('width', Math.max(4, (r.endDn - r.startDn + 1) * dayW) + 'px');
       el.style.setProperty('--c', color);
-      el.style.setProperty('--ink', inkOn(color));
+      el.style.setProperty('--ink', inkOf(color));
       el.firstChild.style.setProperty('width', pct + '%');
       // Poignées des gestes (EF-74 à EF-77) : créées au survol, au toucher ou au focus (ensureHandles), pour
       // garder un affichage rapide sur 1 000 tâches (EX-15) ; le clavier a ses équivalents (EF-78).
@@ -6627,7 +6780,7 @@ function renderGantt(items, fl) {
         realBand.style.setProperty('background', safeColor(res0 && res0.color, '#8a94a6'));
       }
     }
-    const blText = baselineTexts(task.id);
+    const blText = bls.length ? baselineTexts(task.id) : [];
     if (blText.length) el.setAttribute('aria-label', el.getAttribute('aria-label') + ', ' + blText.join(', '));
     // Fines barres de baseline, empilées sous la barre (EF-34).
     const minis = bls.map((b, k) => {
@@ -7226,15 +7379,16 @@ const Editor = (() => {
 
   /**
    * Groupe « Budget » de la fiche d'une tâche (EF-113) : budget et coût réel cumulé, en unités (EF-112).
-   * Appelle : Budget.toInput(), Editor.field(), Editor.input(), h(), I18n.getLang(), Money.masked(), Money.symbol(),
-   *   t()
+   * Appelle : Budget.toInput(), Editor.field(), Editor.input(), h(), I18n.getLang(), Money.field(), Money.masked(),
+   *   Money.symbol(), t()
    * Appelée par : Editor.build()
    */
   function budgetEditor() {
     const lang = I18n.getLang(), masked = Money.masked();
     const box = h('fieldset', { class: 'sub', id: 'budget-box' }, h('legend', { text: t('f.budgetGroup') }));
     const mk = (name, label, cents, raw, hint) => {
-      const inp = input('text', masked ? Money.DOTS : (raw ?? Budget.toInput(cents || 0, lang)), { inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', disabled: masked, maxlength: 20 });
+      // Masqué : un texte « •••• » (Money.field), l'étiquette restant reliée ; sinon le champ de saisie.
+      const inp = masked ? Money.field() : input('text', raw ?? Budget.toInput(cents || 0, lang), { inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', maxlength: 20 });
       return field(name, `${label} (${Money.symbol()})`, inp, hint);
     };
     if (masked) box.append(h('p', { class: 'note', text: t('f.maskedFields') }));
@@ -7349,8 +7503,9 @@ const Editor = (() => {
     if (f.pct) d.pctRaw = val('pct');
     if (f.reached) d.pct = f.reached.checked ? 100 : 0;
     for (const k of ['forcedStart', 'notBefore', 'deadline', 'realStart', 'realEnd']) if (f[k]) d[k] = val(k);
-    if (f.budget && !f.budget.disabled) d.budgetRaw = val('budget');
-    if (f.actual && !f.actual.disabled) d.actualRaw = val('actual');
+    // Un montant masqué est un <output> (Money.field) : sa valeur n'est pas une saisie.
+    if (f.budget && f.budget.tagName === 'INPUT') d.budgetRaw = val('budget');
+    if (f.actual && f.actual.tagName === 'INPUT') d.actualRaw = val('actual');
     d.tagsRaw = val('tags') || '';
     d.notes = val('notes') || '';
   }
@@ -7720,7 +7875,7 @@ function topSelected() {
 const visibleOrder = () => [...document.querySelectorAll('#task-rows tr[data-id]')].map(tr => tr.dataset.id).filter((v, i, a) => a.indexOf(v) === i);
 /**
  * Appelle : aucune
- * Appelée par : renderGantt(), renderList()
+ * Appelée par : listRow(), renderGantt()
  */
 const isSelected = id => App.multi.has(id) || App.selected === id;
 
@@ -8732,7 +8887,7 @@ function initLayout() {
 
 /**
  * Appelle : $(), Budget.format(), Budget.parse(), Budget.toInput(), commit(), Dialog.open(), h(), I18n.getLang(),
- *   Money.masked(), t()
+ *   Money.field(), Money.masked(), t()
  * Appelée par : action « editProject »
  */
 async function editProjectWindow() {
@@ -8746,7 +8901,9 @@ async function editProjectWindow() {
   // Budget (EF-114) : symbole de la devise, unique pour le projet et sans conversion, et provision globale.
   const masked = Money.masked();
   const currency = h('input', { type: 'text', id: 'p-currency', value: p.currency || '€', maxlength: Model.LIMITS.currency, autocomplete: 'off', aria: { describedby: 'p-currency-err' } });
-  const provision = h('input', { type: 'text', id: 'p-provision', value: masked ? Money.DOTS : Budget.toInput(p.provision || 0, I18n.getLang()), inputmode: 'decimal', autocomplete: 'off', disabled: masked, aria: { describedby: 'p-provision-err' } });
+  // Masqué : un texte « •••• » (Money.field) relié à son étiquette, à la place du champ (EF-125).
+  const provision = masked ? Money.field({ id: 'p-provision' })
+    : h('input', { type: 'text', id: 'p-provision', value: Budget.toInput(p.provision || 0, I18n.getLang()), inputmode: 'decimal', autocomplete: 'off', aria: { describedby: 'p-provision-err' } });
   const budgetBox = h('fieldset', { class: 'sub' }, h('legend', { text: t('f.budgetGroup') }),
     h('p', { class: 'hint', text: t('proj.budgetNote') }),
     h('div', { class: 'field' }, h('label', { for: 'p-currency', text: t('proj.currency') }), currency, h('p', { class: 'field-error', id: 'p-currency-err', hidden: true })),
@@ -8755,7 +8912,8 @@ async function editProjectWindow() {
   // Valeur acquise : seuils des voyants CPI / SPI (en %) et reste à faire estimé (ETC), propres au projet.
   const evmGreen = h('input', { type: 'text', id: 'p-evmgreen', value: String(p.evmGreen), inputmode: 'numeric', autocomplete: 'off', aria: { describedby: 'p-evm-err' } });
   const evmRed = h('input', { type: 'text', id: 'p-evmred', value: String(p.evmRed), inputmode: 'numeric', autocomplete: 'off', aria: { describedby: 'p-evm-err' } });
-  const etc = h('input', { type: 'text', id: 'p-etc', value: masked ? Money.DOTS : (p.etc == null ? '' : Budget.toInput(p.etc, I18n.getLang())), inputmode: 'decimal', autocomplete: 'off', disabled: masked, aria: { describedby: 'p-etc-err' } });
+  const etc = masked ? Money.field({ id: 'p-etc' })
+    : h('input', { type: 'text', id: 'p-etc', value: p.etc == null ? '' : Budget.toInput(p.etc, I18n.getLang()), inputmode: 'decimal', autocomplete: 'off', aria: { describedby: 'p-etc-err' } });
   const evmBox = h('fieldset', { class: 'sub' }, h('legend', { text: t('proj.evmGroup') }),
     h('p', { class: 'hint', text: t('proj.evmNote') }),
     h('div', { class: 'field' }, h('label', { for: 'p-evmgreen', text: t('proj.evmGreen') }), evmGreen),
@@ -8859,7 +9017,7 @@ function resourcesWindow() {
         Model.PALETTE.map((c, i) => h('option', { value: c, selected: c === r.color }, t('color.pick', { n: i + 1 }))));
       const sw = h('span', { class: 'swatch', aria: { hidden: 'true' } }); sw.style.setProperty('background', safeColor(r.color));
       tb.append(h('tr', {},
-        h('td', {}, nameIn, h('p', { class: 'field-error', id: 'rerr-' + r.id, hidden: true })),
+        h('td', {}, nameIn, h('p', { class: 'field-error', id: 'rerr-' + r.id, role: 'alert', hidden: true })),
         h('td', {}, roleIn), h('td', {}, capIn), h('td', {}, sw, color),
         showRates ? h('td', {}, profileSelect(r)) : null, showRates ? h('td', {}, rateTodayNode(r)) : null,
         h('td', { text: t('res.tasks', { count: used }) }),
@@ -9221,8 +9379,8 @@ function rateOwner(kind, id) {
 /**
  * Éditeur des lignes de taux d'un propriétaire (EF-148). La ligne sans date vaut « depuis le début » ; les autres
  * s'appliquent à partir de leur date. Saisie désactivée quand les montants sont masqués.
- * Appelle : Budget.toInput(), Dates.parse(), h(), I18n.date(), I18n.getLang(), Money.masked(), Money.symbol(),
- *   rateOwner(), t()
+ * Appelle : Budget.toInput(), Dates.parse(), h(), I18n.date(), I18n.getLang(), Money.field(), Money.masked(),
+ *   Money.symbol(), rateOwner(), t()
  * Appelée par : profilesWindow(), resourceCostSection()
  */
 function rateLinesEditor(kind, id, label) {
@@ -9238,9 +9396,15 @@ function rateLinesEditor(kind, id, label) {
       : h('span', { class: 'who' }, h('label', { for: `rl-${key}-from-${i}`, text: t('rt.from') + ' ' }),
         h('input', { type: 'date', id: `rl-${key}-from-${i}`, value: l.from, min: '1970-01-01', max: '2199-12-31', disabled: masked,
           aria: { label: `${t('rt.from')} (${label})`, describedby: 'rl-err-' + key }, data: { change: 'rlField', arg: arg('from') } }));
-    const rate = h('input', { type: 'text', id: `rl-${key}-rate-${i}`, inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', maxlength: 20, disabled: masked,
-      value: masked ? Money.DOTS : Budget.toInput(l.rate, lang), aria: { label: `${t('rt.rate')} (${label}, ${when}) (${Money.symbol()})`, describedby: 'rl-err-' + key }, data: { change: 'rlField', arg: arg('rate') } });
-    list.append(h('li', {}, from, rate,
+    // Étiquette visible reliée par for (RGAA 11.2) ; le nom accessible commence par ce texte visible (WCAG 2.5.3) et le
+    // complète du propriétaire et de la date, qui distinguent les lignes pour un lecteur d'écran.
+    const rateText = `${t('rt.rate')} (${Money.symbol()})`;
+    // Masqué : un texte « •••• » (Money.field) qui garde son étiquette et son nom, à la place du champ (EF-125).
+    const rateAria = { label: `${rateText} (${label}, ${when})` };
+    const rate = masked ? Money.field({ id: `rl-${key}-rate-${i}`, aria: rateAria })
+      : h('input', { type: 'text', id: `rl-${key}-rate-${i}`, inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', maxlength: 20,
+        value: Budget.toInput(l.rate, lang), aria: { ...rateAria, describedby: 'rl-err-' + key }, data: { change: 'rlField', arg: arg('rate') } });
+    list.append(h('li', {}, from, h('label', { for: `rl-${key}-rate-${i}`, text: rateText }), rate,
       h('button', { type: 'button', class: 'icon', disabled: masked, data: { click: 'rlRemove', arg: `${kind}:${id}:${i}` }, aria: { label: t('rt.removeLine', { name: `${label}, ${when}` }) } }, '✕')));
   });
   box.append(list, h('p', { class: 'field-error', id: 'rl-err-' + key, role: 'alert', hidden: true }));
@@ -9353,9 +9517,12 @@ function profilesWindow() {
     const profiles = App.project.profiles || [];
     profiles.forEach(pf => {
       const used = App.project.resources.filter(r => r.profile === pf.id).length;
-      const nameIn = h('input', { type: 'text', id: 'prof-name-' + pf.id, value: pf.name, maxlength: 100, aria: { label: `${t('rt.name')} (${pf.name})`, describedby: 'perr-' + pf.id }, data: { change: 'profName', arg: pf.id } });
-      body.append(h('section', { class: 'prof-card', aria: { label: pf.name } },
-        h('div', { class: 'field' }, h('label', { for: 'prof-name-' + pf.id, text: t('rt.name') }), nameIn, h('p', { class: 'field-error', id: 'perr-' + pf.id, role: 'alert', hidden: true })),
+      const nameIn = h('input', { type: 'text', id: 'prof-name-' + pf.id, value: pf.name, maxlength: 100, aria: { label: `${t('rt.name')} (${pf.name})`, describedby: `prof-hint-${pf.id} perr-${pf.id}` }, data: { change: 'profName', arg: pf.id } });
+      // Chaque carte a son titre (RGAA 9.1) : h3, sous le titre h2 de la fenêtre (Dialog.open).
+      body.append(h('section', { class: 'prof-card', aria: { labelledby: 'prof-h-' + pf.id } },
+        h('h3', { id: 'prof-h-' + pf.id, text: pf.name }),
+        h('div', { class: 'field' }, h('label', { for: 'prof-name-' + pf.id, text: t('rt.name') }), nameIn,
+          h('p', { class: 'hint', id: 'prof-hint-' + pf.id, text: t('rt.nameHint') }), h('p', { class: 'field-error', id: 'perr-' + pf.id, role: 'alert', hidden: true })),
         rateLinesEditor('p', pf.id, pf.name),
         h('p', { class: 'hint', text: t('rt.usedBy', { count: used }) }),
         h('button', { type: 'button', class: 'danger', data: { click: 'profDelete', arg: pf.id } }, t('rt.delete', { name: pf.name }))));
@@ -9487,6 +9654,17 @@ function resourceCostSection(r, c) {
 const initials = name => name.split(/[\s'-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 
 /**
+ * Cellule « Coût prévu » d'une affectation (RG-57) : aucun jour avec taux, « sans taux » seul (jamais un 0 sans
+ * explication, CLAUDE.md §11, même condition que la fiche de tâche) ; coût partiel, le montant suivi de « (sans taux) ».
+ * Appelle : h(), Money.node(), t()
+ * Appelée par : paintResourceSheet()
+ */
+function costCell(ac) {
+  if (ac.unrated && !ac.cents) return h('td', { class: 'num hint', text: t('rt.noRate') });
+  return h('td', { class: 'num' }, Money.node(ac.cents || 0), ac.unrated ? h('span', { class: 'hint', text: ` (${t('rt.noRate')})` }) : null);
+}
+
+/**
  * Appelle : 16 fonctions
  * Appelée par : action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity », refreshRateViews(),
  *   resourceSheet()
@@ -9505,8 +9683,11 @@ function paintResourceSheet(body, id, focusSel) {
 
   // Étape C : coût de chacune de ses tâches, seulement si le projet utilise des profils ou des taux (EF-147).
   const tasks = App.project.tasks.filter(x => x.assign.some(a => a.res === id));
-  const costs = Rates.inUse(App.project) && App.sched ? tasks.map(x => Rates.assignment(App.project, App.sched, x, x.assign.find(a => a.res === id))) : null;
-  if (costs) body.append(resourceCostSection(r, { cents: costs.reduce((s, c) => s + (c.cents || 0), 0), unrated: costs.filter(c => c.unrated).length }));
+  const costs = Rates.inUse(App.project) && App.sched ? Rates.ofResource(App.project, App.sched, id) : null;
+  if (costs) {
+    const all = [...costs.values()];
+    body.append(resourceCostSection(r, { cents: all.reduce((s, c) => s + (c.cents || 0), 0), unrated: all.filter(c => c.unrated).length }));
+  }
 
   const abs = [...r.absences].map((a, i) => ({ ...a, i })).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   const absBox = h('fieldset', { class: 'sub' }, h('legend', { text: t('rs.absences') }));
@@ -9524,14 +9705,14 @@ function paintResourceSheet(body, id, focusSel) {
   body.append(absBox);
 
   let load = 0;
-  const rows = tasks.map((x, k) => {
+  const rows = tasks.map(x => {
     const a = x.assign.find(z => z.res === id), sr = App.sched && App.sched.tasks.get(x.id);
     load += x.dur * a.units / 100;
-    const ac = costs && costs[k];
+    const ac = costs && costs.get(x.id);
     return h('tr', {}, h('td', { class: 'id', text: x.id }), h('td', { text: x.name }), h('td', { text: `${a.units} %` }),
       h('td', { text: sr ? I18n.shortDate(sr.startDn) : '' }), h('td', { text: sr ? I18n.shortDate(sr.endDn) : '' }),
       ac ? h('td', { class: 'num', text: pdText(ac.pd) }) : null,
-      ac ? h('td', { class: 'num' }, Money.node(ac.cents || 0), ac.unrated ? h('span', { class: 'hint', text: ` (${t('rt.noRate')})` }) : null) : null);
+      ac ? costCell(ac) : null);
   });
   body.append(h('h3', { text: t('rs.tasks', { count: tasks.length }) }),
     h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }));

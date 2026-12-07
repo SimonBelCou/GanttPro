@@ -61,6 +61,19 @@ def main():
         pg.goto(HTML.as_uri())
         pg.wait_for_selector('#task-rows tr')
 
+        def masked_field(sel, label):
+            """EF-125 (3 novembre 2026) : un montant masqué est un texte « •••• » lu « montant masqué », relié à son étiquette,
+            hors de l'ordre de tabulation comme l'ancien champ désactivé ; plus aucun champ ne contient « •••• »."""
+            return pg.evaluate("""([sel, label]) => {
+                const el = document.querySelector(sel);
+                if (!el || el.tagName !== 'OUTPUT' || el.tabIndex >= 0) return 'pas un texte hors tabulation : ' + (el && el.outerHTML);
+                const lab = [...el.labels].map(l => l.textContent.trim());
+                if (!lab.includes(label)) return 'étiquette ' + JSON.stringify(lab);
+                const dots = el.querySelector('[aria-hidden="true"]'), sr = el.querySelector('.sr-only');
+                if (!dots || dots.textContent !== '••••' || !sr || sr.textContent !== 'montant masqué') return 'rendu ' + el.innerHTML;
+                if ([...document.querySelectorAll('input')].some(i => i.value === '••••')) return 'un champ contient encore ••••';
+                return 'ok'; }""", [sel, label])
+
         def btn(label, scope='dialog[open]'):
             pg.locator(scope).last.locator(f'button:has-text("{label}")').first.click()
             pg.wait_for_timeout(80)
@@ -182,13 +195,32 @@ def main():
         pg.click('#btn-undo')
 
         # ── R-78 : masquage ──────────────────────────────────────────────────────────────────
-        pg.click('#btn-mask')
+        look = "(() => { const c = getComputedStyle(document.getElementById('btn-mask')); return [c.backgroundColor, c.boxShadow]; })()"
+        look_off = pg.evaluate(look)
+        pg.click('#btn-mask'); pg.mouse.move(0, 0)
         check('masquage : bouton à bascule enfoncé', pg.get_attribute('#btn-mask', 'aria-pressed') == 'true')
+        # Recette du 7 décembre 2026 (fiche Montants masqués, étape 1) : l'état enfoncé doit aussi se voir.
+        look_on = pg.evaluate(look)
+        check('masquage : le bouton enfoncé se voit (fond et ombre intérieure)', look_on[0] != look_off[0] and 'inset' in look_on[1], f'{look_off} → {look_on}')
         check('masquage : « •••• » dans la colonne, sans montant', '••••' in cell('T1') and '100' not in cell('T1'), cell('T1'))
         check('masquage : nom accessible « montant masqué »', 'montant masqué' in pg.evaluate("document.querySelector('#task-rows tr[data-id=\"T1\"] td.money').textContent"))
         open_task('T1')
-        check('masquage : champs de la fiche désactivés', pg.is_disabled('#f-budget') and pg.is_disabled('#f-actual'))
+        for sel, label in [('#f-budget', 'Budget (€)'), ('#f-actual', 'Coût réel cumulé (€)')]:
+            r = masked_field(sel, label)
+            check(f'EF-125 : {label} masqué, texte « •••• » lu « montant masqué » avec son étiquette, hors tabulation', r == 'ok', r)
+        check('EF-125 : la fiche reste enregistrable, les montants masqués ne sont pas modifiés',
+              pg.evaluate("document.querySelector('#f-budget').name") == 'budget')
         axe_check(pg, 'fiche de tâche, montants masqués')
+        pg.fill('#f-name', 'T1 renommée'); pg.click('#edit-form button[type=submit]'); pg.wait_for_timeout(120)
+        pg.click('#btn-mask'); pg.wait_for_timeout(80)
+        check('EF-125 : enregistrer la fiche pendant le masquage garde le budget et le coût réel',
+              '100,00 € / 90,00 €' in cell('T1') and 'T1 renommée' in sp(pg.inner_text('#task-rows tr[data-id="T1"]')), cell('T1'))
+        pg.click('#btn-mask'); pg.wait_for_timeout(80)
+        pg.click('#project-label'); pg.wait_for_selector('#p-provision')
+        for sel, label in [('#p-provision', 'Provision globale (€)'), ('#p-etc', 'Reste à faire estimé, ETC (€)')]:
+            r = masked_field(sel, label)
+            check(f'EF-125 : fenêtre du projet, {label} masqué en texte relié à son étiquette', r == 'ok', r)
+        axe_check(pg, 'fenêtre du projet, montants masqués')
         esc()
         pg.click('button[data-click="openDashboard"]'); pg.click('#dtab-budget')
         check('masquage : onglet Budget masqué', '€' not in sp(pg.inner_text('#bud-tiles')) and '••••' in pg.inner_text('#bud-tiles'))
@@ -802,17 +834,28 @@ def main():
         # Fenêtre des profils : ajouter, renommer, lignes de taux, doublon refusé, supprimer.
         pg.click('#btn-profiles'); pg.wait_for_timeout(120)
         check('EF-147 : la fenêtre des profils liste les deux profils', pg.locator('#prof-win .prof-card').count() == 2)
+        check('RGAA 9.1 : chaque carte de profil a son titre h3 (sous le h2 de la fenêtre), qui nomme la section',
+              pg.evaluate("""[...document.querySelectorAll('#prof-win .prof-card')].map(s => {
+                const hd = document.getElementById(s.getAttribute('aria-labelledby'));
+                return hd && hd.tagName === 'H3' && s.firstElementChild === hd ? hd.textContent : null; })""") == ['Analyste', 'Développeur']
+              and pg.evaluate("document.querySelector('dialog[open] .dialog-head h2') !== null"))
+        check('RG-58 : aide sous le nom du profil, « Intitulé de fonction (ex. Chef de projet), jamais le nom d\'une personne », liée au champ',
+              sp(pg.inner_text('#prof-hint-P1')) == "Intitulé de fonction (ex. Chef de projet), jamais le nom d'une personne"
+              and 'prof-hint-P1' in pg.get_attribute('#prof-name-P1', 'aria-describedby').split())
         axe_check(pg, 'fenêtre des profils de coût')
         pg.click('#prof-add'); pg.wait_for_timeout(100)
         check('EF-147 : un profil ajouté a le focus sur son nom', pg.evaluate("document.activeElement.id") == 'prof-name-P3')
         pg.fill('#prof-name-P3', 'Chef de projet'); pg.press('#prof-name-P3', 'Tab'); pg.wait_for_timeout(100)
-        check('EF-147 : renommer un profil', pg.input_value('#prof-name-P3') == 'Chef de projet' and 'Chef de projet' in sp(pg.inner_text('#prof-win')))
+        check('EF-147 : renommer un profil', pg.input_value('#prof-name-P3') == 'Chef de projet' and sp(pg.inner_text('#prof-h-P3')) == 'Chef de projet')
         pg.fill('#prof-name-P3', 'analyste'); pg.press('#prof-name-P3', 'Tab'); pg.wait_for_timeout(100)
         check('EF-147 : un nom de profil déjà pris (casse ignorée) est refusé, message près du champ', not pg.locator('#perr-P3').is_hidden() and pg.get_attribute('#prof-name-P3', 'aria-invalid') == 'true')
         check('RGAA 11.10 : le message d\'erreur du nom de profil est restitué (role="alert")', pg.get_attribute('#perr-P3', 'role') == 'alert')
         pg.fill('#prof-name-P3', 'Chef de projet'); pg.press('#prof-name-P3', 'Tab'); pg.wait_for_timeout(100)
         pg.click('#rl-pP3-add'); pg.wait_for_timeout(100)
         check('EF-148 : première ligne « Depuis le début », focus sur son taux', 'Depuis le début' in sp(pg.inner_text('#rl-pP3')) and pg.evaluate("document.activeElement.id") == 'rl-pP3-rate-0')
+        check('RGAA 11.2 : le taux a une étiquette visible « Taux par jour (€) », reliée par for, contenue dans son nom accessible',
+              sp(pg.inner_text('label[for="rl-pP3-rate-0"]')) == 'Taux par jour (€)'
+              and pg.get_attribute('#rl-pP3-rate-0', 'aria-label').startswith('Taux par jour (€) ('), pg.get_attribute('#rl-pP3-rate-0', 'aria-label'))
         pg.fill('#rl-pP3-rate-0', '600'); pg.press('#rl-pP3-rate-0', 'Tab'); pg.wait_for_timeout(100)
         check('EF-148 : « 600 » est gardé et relu tel quel (60 000 centimes)', pg.input_value('#rl-pP3-rate-0') == '600' and pg.locator('#rl-err-pP3').is_hidden())
         pg.fill('#rl-pP3-rate-0', '12abc'); pg.press('#rl-pP3-rate-0', 'Tab'); pg.wait_for_timeout(100)
@@ -836,7 +879,7 @@ def main():
         pg.click('#prof-win button:has-text("Supprimer le profil Chef de projet")'); pg.wait_for_timeout(100)
         check('EF-147 : la confirmation nomme le profil et « Annuler » a le focus', 'Chef de projet' in sp(pg.locator('dialog[open]').last.inner_text()) and pg.evaluate("document.activeElement.textContent.trim()") == 'Annuler')
         pg.locator('dialog[open]').last.locator('button:has-text("Supprimer")').click(); pg.wait_for_timeout(120)
-        check('EF-147 : profil supprimé après confirmation, le focus passe sur « Ajouter un profil »', pg.locator('#prof-win .prof-card').count() == 2 and 'Chef de projet' not in sp(pg.inner_text('#prof-win')) and pg.evaluate("document.activeElement.id") == 'prof-add')
+        check('EF-147 : profil supprimé après confirmation, le focus passe sur « Ajouter un profil »', pg.locator('#prof-win .prof-card').count() == 2 and 'Chef de projet' not in pg.eval_on_selector_all('#prof-win .prof-card h3', 'els => els.map(e => e.textContent)') and pg.evaluate("document.activeElement.id") == 'prof-add')
         # Un profil utilisé : la confirmation dit combien de ressources le perdent, et Annuler rend tout d'un coup.
         pg.click('#prof-win button:has-text("Supprimer le profil Analyste")'); pg.wait_for_timeout(100)
         check('EF-147 : la confirmation dit qu\'une ressource perdra son profil', '1 ressource perdra son profil' in sp(pg.locator('dialog[open]').last.inner_text()), sp(pg.locator('dialog[open]').last.inner_text()))
@@ -936,7 +979,9 @@ def main():
         pg.click('button[data-click="openResources"]'); pg.wait_for_timeout(100)
         check('RG-41 : taux masqués dans la fenêtre Ressources', '400,00' not in sp(pg.inner_text('#res-win')) and '••••' in pg.inner_text('#res-win'))
         pg.click('#btn-profiles'); pg.wait_for_timeout(100)
-        check('RG-41 : lignes de taux désactivées et expliquées quand les montants sont masqués', pg.locator('#prof-win input[id^="rl-"]:not([disabled])').count() == 0 and 'masqués' in pg.inner_text('#prof-win'))
+        check('RG-41 : lignes de taux non modifiables et expliquées quand les montants sont masqués', pg.locator('#prof-win input[id^="rl-"]:not([disabled])').count() == 0 and 'masqués' in pg.inner_text('#prof-win'))
+        r = masked_field('#rl-pP1-rate-0', 'Taux par jour (€)')
+        check('EF-125 : un taux masqué est un texte « •••• » lu « montant masqué », étiquette « Taux par jour (€) » conservée', r == 'ok', r)
         axe_check(pg, 'fenêtre des profils, montants masqués')
         esc(); esc()
         pg.click('button[data-click="openDashboard"]'); pg.click('#dtab-budget'); pg.wait_for_timeout(100)
@@ -967,6 +1012,9 @@ def main():
               and j_full['resources'][1]['rates'] == [{'from': '', 'rate': 70000}] and j_full['resources'][0]['profile'] == 'Analyste', json.dumps(j_full['profiles']))
         j_anon = export_c(True, anon=True)
         check('RG-58 : fichier anonymisé avec montants : plus de taux nominatif, le taux du profil reste, aucun nom', '70000' not in j_anon and '40000' in j_anon and 'Dave' not in j_anon and 'Alice' not in j_anon, j_anon[:500])
+        ja = json.loads(j_anon)
+        check('RG-58 (3 novembre 2026) : anonymisé, le profil devient « Profil 1 », lien de la ressource conservé, intitulé d\'origine absent',
+              ja['profiles'][0]['name'] == 'Profil 1' and ja['resources'][0]['profile'] == 'Profil 1' and 'Analyste' not in j_anon, json.dumps(ja['profiles']))
 
         # Révision de taux, taux nominatif d'un prestataire, ressource sans taux.
         load_fx('taux-historique.json')
@@ -986,6 +1034,24 @@ def main():
               '(sans taux)' in marks.get('Bob', '') and '(sans taux)' in marks.get('Camille', '') and '(partiel)' in marks.get('Total', '') and '(' not in marks.get('Alice', '('), marks)
         axe_check(pg, 'onglet Budget avec un total partiel')
         esc()
+        # RG-57 dans la fiche d'une ressource : aucun jour avec taux, « sans taux » seul ; coût partiel, montant + « (sans taux) ».
+        pg.click('button[data-click="openResources"]'); pg.wait_for_timeout(100)
+        pg.click('#res-win button[data-click="openResourceSheet"] >> nth=1'); pg.wait_for_timeout(120)
+        cell = sp(pg.inner_text('#rs-win table.manage tbody td:last-child'))
+        check('RG-57 : Bob n\'a aucun jour avec taux, sa colonne Coût dit « sans taux » sans 0,00 €', cell == 'sans taux', cell)
+        esc()
+        # Profil « Sans taux encore » : une seule ligne, à partir du mercredi 7 janvier (2 jours sur les 4 de la tâche B).
+        pg.click('#btn-profiles'); pg.wait_for_timeout(120)
+        pg.click('#rl-pP2-add'); pg.wait_for_timeout(100)
+        pg.fill('#rl-pP2-rate-0', '500'); pg.press('#rl-pP2-rate-0', 'Tab'); pg.wait_for_timeout(100)
+        pg.click('#rl-pP2-add'); pg.wait_for_timeout(100)
+        pg.fill('#rl-pP2-from-1', '2026-01-07'); pg.press('#rl-pP2-from-1', 'Tab'); pg.wait_for_timeout(100)
+        pg.click('#rl-pP2 button.icon >> nth=0'); pg.wait_for_timeout(100)
+        esc()
+        pg.click('#res-win button[data-click="openResourceSheet"] >> nth=1'); pg.wait_for_timeout(120)
+        cell = sp(pg.inner_text('#rs-win table.manage tbody td:last-child'))
+        check('RG-57 : coût partiel de Bob, 2 j x 500,00 € = 1 000,00 € suivi de « (sans taux) »', cell == '1 000,00 € (sans taux)', cell)
+        esc(); esc()
 
         # Fichiers refusés.
         for name, needle in [('refus-taux-negatif.json', 'Profil n° 1'), ('refus-taux-profil-inconnu.json', 'Directeur')]:
