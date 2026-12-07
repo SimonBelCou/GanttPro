@@ -34,6 +34,8 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 - **Numérique responsable** : règles d'écoconception et d'accessibilité de l'INR (`skill-nr` 1.0.0, CC BY-SA 4.0) copiées
   dans `.claude/regles-nr/` et importées par `CLAUDE.md` §13.10 ; sous-agents de revue `eco-check` et
   `accessibilite-check` dans `.claude/agents/`. Aucun changement de code.
+- `Specs_fonctionnelles.md` : exigences détaillées EF-131 à EF-146 (valeur acquise de l'étape B en 5.23, colonnes de la
+  liste en 5.24), écrites d'après le code, jusque-là décrites seulement par EX-39 et EX-40. Aucun changement de code.
 
 ### Performances
 - **Regroupement de 1 000 tâches sous 100 ms (EX-25, décision X1 du 3 novembre 2026)** : liste et Gantt construits sans le
