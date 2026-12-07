@@ -22,7 +22,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   Budget 14 ; thème clair par défaut, raccourcis au survol, icône d'onglet intégrée. Cahier des charges : EX-29 à EX-38.
   Reste à valider par l'utilisateur : G15 (mobile).
 - **Étape C (taux de ressource)**, développée sur la branche `budget-etape-c-taux-ressources` (PR en attente de la recette
-  manuelle « Taux 1 à 10 ») : voir le § 3 bis. Moteur `src/js/core/46-rates.js`, interface `src/js/ui/71-rates.js`, tests
+  par fiches « Taux 1 à 15 », `docs/recettes/`) : voir le § 3 bis. Moteur `src/js/core/46-rates.js`, interface `src/js/ui/71-rates.js`, tests
   `tests/core/taux.test.mjs` (R-92 à R-100) et la fin de `tests/test_v3_budget.py`.
 - Reste à faire : nouvelle tâche « versionnement » ; chantier D (dette, voir la demande du 30 octobre) ; et, en réserve, les
   suites de l'étape C listées au § 3 bis.
@@ -147,10 +147,10 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
 ## 7. Autres restes à faire (hors budget)
 
 - Guide de recette manuelle `docs/recette-manuelle.md` + faux projets JSON dans `tests/fixtures/` (règle 5 de `CLAUDE.md`) :
-  fait (parties A et B, jusqu'à Taux 10) ; il absorbe la fiche EX-16 (Firefox, Safari, tablette).
-- Plan d'audit RGAA EX-05 dans `docs/`.
+  fait (parties A et B, jusqu'aux fiches Taux, dans `docs/recettes/`) ; il absorbe la fiche EX-16 (Firefox, Safari, tablette).
+- [x] Plan d'audit RGAA EX-05 dans `docs/` : rédigé le 3 novembre 2026 (`docs/plan-audit-rgaa.md`). Reste à réaliser l'audit.
 - Mémorisation facultative de la mise en page et hauteur réglable de la zone (le choix et l'ordre des colonnes sont faits, PR #13).
-- Mesurer EX-15 (1000 tâches) sans `PERF_FACTOR`.
+- ~~Mesurer EX-15 (1000 tâches) sans `PERF_FACTOR`.~~ Fait le 3 novembre 2026 : 223 ms en médiane pour 500 ms de seuil (`PCA.md` §5, « Mesures de performance »). Reste le regroupement d'EX-25 (110 ms pour 100 ms).
 - **Légende fixée en bas de la fenêtre** (demande du propriétaire du produit, 3 novembre 2026) : la zone du Gantt prend
   toute la hauteur disponible et la légende (types de tâches, ressources, statuts) reste visible en bas, sans défiler
   avec le diagramme. À vérifier : petits écrans, zoom 200 %, impression, mode « Plein écran du Gantt ».
@@ -165,3 +165,5 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
   - la barre de sélection (Modifier en masse, Dupliquer, Supprimer…) apparaît entre la barre de la liste et la liste.
   Livrables attendus : proposition de regroupement (maquette), exigences et arbitrage dans `Specs_fonctionnelles.md`,
   parcours de recette (CLAUDE.md §13.6) ; ordre de tabulation et accessibilité inchangés ou améliorés (§13.8).
+- [x] **Recette par petits paquets** (demande du 4 novembre 2026, règle `CLAUDE.md` §13.6 point 7) : fiches courtes dans
+  `docs/recettes/` avec leur index ; recette de l'étape C (Taux 1 à 15, Fenêtres 1) faite le 7 décembre 2026.

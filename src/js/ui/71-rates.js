@@ -199,7 +199,7 @@ function profilesWindow() {
   };
   profilesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('rt.title'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('rt.title'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => {
       profilesWindow.paint = null;
       if (resourcesWindow.paint) { resourcesWindow.paint(); const b = $('btn-profiles'); if (b) b.focus(); } // le bouton a été redessiné : le focus lui revient
@@ -241,7 +241,7 @@ action('profName', (id, el) => {
 });
 
 /**
- * Appelle : $(), commit(), Dialog.confirm(), refreshRateViews(), t()
+ * Appelle : $(), commit(), Dialog.confirm(), focusSettled(), refreshRateViews(), t()
  * Appelée par : l'événement « profDelete » (table ACTIONS)
  */
 action('profDelete', async id => {
@@ -252,7 +252,7 @@ action('profDelete', async id => {
   if (!ok) return;
   commit(p => { p.profiles = p.profiles.filter(x => x.id !== id); for (const r of p.resources) if (r.profile === id) r.profile = ''; });
   refreshRateViews();
-  const add = $('prof-add'); if (add) add.focus();
+  focusSettled($('prof-add'));
 });
 
 /* ---------- Dans la fenêtre Ressources et la fiche d'une ressource ---------- */
