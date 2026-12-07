@@ -13,7 +13,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_v3 import HTML, axe_check, check, results  # noqa: E402
+from test_v3 import HTML, axe_check, check, launch, results  # noqa: E402
 
 
 def sp(s):
@@ -51,7 +51,7 @@ def main():
     write('sheet.csv', 'Nom;Durée;Budget;Coût réel\nUn;3;1 234,56;10\nDeux;2;abc;\nTrois;4;250,5;99,999\n')
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=['--no-sandbox'])
+        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox)
         ctx = browser.new_context(viewport={'width': 1500, 'height': 950}, locale='fr-FR', accept_downloads=True)
         pg = ctx.new_page()
         errors = []
