@@ -13,6 +13,8 @@ permissions:
 jobs:
   verifier:
     runs-on: ubuntu-latest
+    # Plafond de durée : un test bloqué (navigateur qui ne répond plus) arrête le job au lieu de l'attendre six heures.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,11 +79,13 @@ jobs:
           PERF_FACTOR=2 python3 tests/test_v3_recette_manuelle.py
 
   # Firefox (décisions O4 et O5 du 3 novembre 2026, Specs_fonctionnelles.md annexe C) : parcours et accessibilité
-  # de test_v3.py et test_v3_espace.py, sans les mesures de temps (test_v3_recette.py reste propre à Chromium).
+  # de test_v3.py, test_v3_espace.py et test_v3_budget.py (qui n'a aucune mesure de temps, donc pas de PERF_FACTOR),
+  # sans les mesures de temps (test_v3_recette.py reste propre à Chromium).
   # Étape bloquante, en parallèle du job « verifier » ; GanttPro.html est testé tel qu'il est committé (sa fraîcheur
   # est contrôlée par « verifier »).
   firefox:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -103,3 +107,4 @@ jobs:
           npm install --no-save axe-core@4.14.0
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
+          python3 tests/test_v3_budget.py
