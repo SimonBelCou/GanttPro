@@ -142,7 +142,7 @@ function resourcesWindow() {
   };
   resourcesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('dlg.resources'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('dlg.resources'), body: [body], size: 'wide', live: paint, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { resourcesWindow.paint = null; });
 }
 
@@ -236,7 +236,7 @@ function categoriesWindow() {
   };
   categoriesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('dlg.categories'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('dlg.categories'), body: [body], size: 'wide', live: paint, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { categoriesWindow.paint = null; });
 }
 
@@ -398,7 +398,7 @@ function tagsWindow() {
   };
   tagsWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('tags.title'), body: [body], actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
+  return Dialog.open({ title: t('tags.title'), body: [body], live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
 }
 /**
  * Appelle : tagsWindow()
