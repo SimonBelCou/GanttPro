@@ -15,11 +15,11 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [taux-09-sans-taux-signale.md](taux-09-sans-taux-signale.md) | Une ressource sans taux n'est jamais valorisée en silence : elle est signalée « sans taux » et le total est annoncé partiel | #14 | 7 minutes | faite le 7 décembre 2026 |
 | [taux-10-masquer-export-json.md](taux-10-masquer-export-json.md) | Les montants peuvent être masqués, et l'export JSON n'emporte les taux que si vous le demandez | #14 | 12 minutes | faite le 7 décembre 2026 (écart corrigé : graphiques du tableau de bord trop petits) |
 | [taux-11-export-tableur.md](taux-11-export-tableur.md) | Les exports Excel et CSV portent le coût des ressources seulement si vous incluez les montants ; MS Project n'en reçoit jamais | #14 | 12 minutes | faite le 7 décembre 2026 |
-| [taux-12-fichiers-refuses.md](taux-12-fichiers-refuses.md) | Un fichier dont les profils ou taux sont invalides est refusé en entier, sans toucher au projet ouvert | #14 | 5 minutes | en cours |
-| [taux-13-supprimer-profil.md](taux-13-supprimer-profil.md) | Supprimer un profil demande confirmation et peut être annulé, profil des ressources compris | #14 | 5 minutes | faite le 7 décembre 2026 ; écart corrigé, **à revérifier sous Firefox** : étape 5 (le focus partait sur le profil Développeur) |
-| [taux-14-clavier.md](taux-14-clavier.md) | Les profils et les taux s'utilisent au clavier, avec des champs nommés pour un lecteur d'écran, y compris en thème sombre | #14 | 10 minutes | en cours |
-| [taux-15-controle-final.md](taux-15-controle-final.md) | Dernière vérification avant de valider la mise à jour de l'étape C | #14 | 3 minutes | à faire |
-| [fenetres-01-annuler-et-croix.md](fenetres-01-annuler-et-croix.md) | Ctrl + Z marche sans fermer une fenêtre ; la croix reste en haut à droite quel que soit le défilement | #14 | 6 minutes | à faire |
+| [taux-12-fichiers-refuses.md](taux-12-fichiers-refuses.md) | Un fichier dont les profils ou taux sont invalides est refusé en entier, sans toucher au projet ouvert | #14 | 5 minutes | faite le 7 décembre 2026 |
+| [taux-13-supprimer-profil.md](taux-13-supprimer-profil.md) | Supprimer un profil demande confirmation et peut être annulé, profil des ressources compris | #14 | 5 minutes | faite le 7 décembre 2026 (étape 5 : focus corrigé sous Firefox, revérifié) |
+| [taux-14-clavier.md](taux-14-clavier.md) | Les profils et les taux s'utilisent au clavier, avec des champs nommés pour un lecteur d'écran, y compris en thème sombre | #14 | 10 minutes | faite le 7 décembre 2026 |
+| [taux-15-controle-final.md](taux-15-controle-final.md) | Dernière vérification avant de valider la mise à jour de l'étape C | #14 | 3 minutes | faite le 7 décembre 2026 |
+| [fenetres-01-annuler-et-croix.md](fenetres-01-annuler-et-croix.md) | Ctrl + Z marche sans fermer une fenêtre ; la croix reste en haut à droite quel que soit le défilement | #14 | 6 minutes | faite le 7 décembre 2026 |
 
 ## Ordre conseillé
 
