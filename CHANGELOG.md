@@ -9,7 +9,19 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 
 ## Non publié
 
+### Tests
+- **Fuseaux horaires et changements d'heure** : `tests/core/fuseaux.test.mjs` (6 tests) et une étape de CI qui lance toute la suite
+  du moteur sous 5 fuseaux (UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Aucun défaut du
+  moteur trouvé ; aucun changement de code livré.
+
 ### Documentation et organisation
+- **Premier test de restauration du PCA** (contrôle sur clone neuf, Windows) et **mesure d'EX-15 sans `PERF_FACTOR`** : résultats, écarts et corrections proposées dans `PCA.md` §5 ; ligne n° 5 de l'annexe C.2 mise à jour. Aucun code ni seuil modifié.
+- **Plan d'audit RGAA 4.1** (`docs/plan-audit-rgaa.md`, EX-05, écart C.2 n° 4) : périmètre et échantillon de 24 écrans avec
+  fichiers d'essai, méthode par thématique (axe-core / manuel / non applicable), protocole manuel (NVDA, clavier, zoom,
+  contraste…), points de vigilance, grille de résultats, format de la déclaration, rôles et durée. Aucun audit réalisé ;
+  aucun changement de code.
+- Recette manuelle **par petits paquets** : une fiche courte par pull request dans `docs/recettes/` (10 étapes et
+  15 minutes au plus), index des fiches dans `docs/recette-manuelle.md` (`CLAUDE.md` §13.6, point 7).
 - `CLAUDE.md` remplacé par le texte générique de développement (§0 à §12), avec les spécificités de GanttPro au §13.
 - Nouveaux documents : `Specs_fonctionnelles.md` (source unique des spécifications, copie du cahier des charges avec
   une annexe C : journal des arbitrages et écarts connus), `Architecture.md`, `PCA.md`, `docs/veille-securite.md` et ce
@@ -55,6 +67,20 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   une ressource valorisée en partie porte « (partiel) » sur son coût (« (sans taux) » si rien n'est valorisé), le total aussi.
 - Correctif relevé en recette (fiche Taux 13, 7 décembre 2026, Firefox) : après la suppression d'un profil, le focus partait sur
   le nom du profil restant au lieu de « Ajouter un profil » ; il est replacé après le rendu suivant (`focusSettled()`).
+
+### Outillage et CI
+- **Firefox en CI** : nouveau job `firefox` (bloquant) qui lance `tests/test_v3.py` et `tests/test_v3_espace.py`
+  sous Firefox, contrôles axe compris, sans mesures de temps (décisions O4 et O5, Specs annexe C). Variable `BROWSER`
+  dans les tests ; sous Firefox, le copier-coller passe par de vrais Ctrl + C / Ctrl + V (Firefox ignore le
+  `clipboardData` d'un `ClipboardEvent` simulé) et les messages « Content-Security-Policy » sont reconnus comme
+  violations CSP. Aucun défaut de GanttPro constaté sous Firefox.
+- **Actions GitHub épinglées** sur le SHA complet du commit de leur étiquette, version en commentaire (`checkout` v7.0.1,
+  `setup-python` v7.1.0, `setup-node` v7.1.0, `gitleaks-action` v3.0.0) : une étiquette déplacée ne peut plus changer le
+  code exécuté par la CI. Aucun changement de version ; Dependabot continue de proposer les mises à jour.
+- **Playwright épinglé** en 1.64.1 dans la CI et dans les commandes de `CLAUDE.md`, `README.md` et `PCA.md`.
+- **Fins de ligne LF** imposées par un nouveau `.gitattributes` : sous Windows avec `core.autocrlf=true`,
+  `node tools/dependances.mjs --check` et deux tests de `tests/core/fichiers.test.mjs` échouaient (fichiers extraits en
+  CRLF). Le dépôt était déjà entièrement en LF : la renormalisation ne change aucun fichier, `GanttPro.html` est identique.
 
 ## 3.0.0
 
