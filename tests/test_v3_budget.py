@@ -969,6 +969,10 @@ def main():
         t3 = sp(pg.inner_text('#bud-rates'))
         check('R-95 : deux affectations sans taux, total partiel annoncé (Bob : profil sans taux ; Camille : aucun profil)', '2 affectations' in t3 and 'Total partiel' in t3 and '2 000,00 €' in t3, t3)
         check('R-95 : une ressource sans taux est dite « sans taux », jamais valorisée à 0 en silence', t3.count('sans taux') >= 2, t3)
+        # Recette Taux 8, étape 7 (7 décembre 2026) : le montant d'une ressource partiellement valorisée est marqué sur sa ligne.
+        marks = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#bud-rates-table tbody tr, #bud-rates-table tfoot tr')].map(r => [r.querySelector('th').textContent, r.cells[4].textContent]))")
+        check('RG-57 : le coût de Bob et de Camille porte « (sans taux) », le total « (partiel) », celui de Alice (complète) : rien',
+              '(sans taux)' in marks.get('Bob', '') and '(sans taux)' in marks.get('Camille', '') and '(partiel)' in marks.get('Total', '') and '(' not in marks.get('Alice', '('), marks)
         axe_check(pg, 'onglet Budget avec un total partiel')
         esc()
 

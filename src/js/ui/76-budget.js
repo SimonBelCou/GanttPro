@@ -29,6 +29,13 @@ const budgetTile = (label, ...value) => h('div', { class: 'tile' }, h('dt', { te
  * Appelée par : paintBudget(), paintRatesCost()
  */
 const amountCell = cents => h('td', { class: 'num' }, Money.node(cents));
+/**
+ * Coût des ressources d'une ligne : quand une de ses affectations a des jours sans taux (RG-57), « (partiel) », ou
+ * « (sans taux) » si rien n'a pu être valorisé ; le montant n'est jamais pris pour complet (CLAUDE.md §11).
+ * Appelle : h(), Money.node(), t()
+ * Appelée par : paintRatesCost()
+ */
+const rateCostCell = c => h('td', { class: 'num' }, Money.node(c.cents), c.unrated ? h('span', { class: 'hint', text: ` (${t(c.cents ? 'rt.partialRow' : 'rt.noRate')})` }) : null);
 
 /**
  * Appelle : 17 fonctions
@@ -77,7 +84,8 @@ function paintBudget(panel) {
 /**
  * Coût des ressources (étape C, EF-149, RG-55 à RG-58) : tableau par ressource, comparé au budget saisi des tâches, qui reste
  * la référence du BAC (A.8 ligne 18). Le total est dit PARTIEL quand une affectation n'a pas de taux pour tous ses jours.
- * Appelle : amountCell(), budgetTile(), h(), Money.node(), pdText(), Rates.compute(), rateTodayNode(), t()
+ * Appelle : amountCell(), budgetTile(), h(), Money.node(), pdText(), rateCostCell(), Rates.compute(),
+ *   rateTodayNode(), t()
  * Appelée par : paintBudget()
  */
 function paintRatesCost(panel, tot) {
@@ -86,7 +94,7 @@ function paintRatesCost(panel, tot) {
   const rows = P.resources.filter(r => costs.byRes.get(r.id).assignments > 0).map(r => {
     const c = costs.byRes.get(r.id), pf = (P.profiles || []).find(x => x.id === r.profile);
     return h('tr', {}, h('th', { scope: 'row', text: r.name }), h('td', { text: pf ? pf.name : '' }), h('td', { class: 'num', text: pdText(c.pd) }),
-      h('td', { class: 'num' }, rateTodayNode(r)), amountCell(c.cents), amountCell(c.est));
+      h('td', { class: 'num' }, rateTodayNode(r)), rateCostCell(c), amountCell(c.est));
   });
   const tt = costs.total;
   panel.append(h('section', { class: 'dash-section', id: 'bud-rates', aria: { labelledby: 'bud-rates-h' } },
@@ -99,7 +107,7 @@ function paintRatesCost(panel, tot) {
       h('caption', { class: 'sr-only', text: t('rt.tab') }),
       h('thead', {}, h('tr', {}, [t('rt.colRes'), t('rt.colProfile'), t('rt.colPd'), t('rt.colRate'), t('rt.colCost'), t('rt.colEst')].map(x => h('th', { scope: 'col', text: x })))),
       h('tbody', {}, rows),
-      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), h('td'), h('td', { class: 'num', text: pdText(tt.pd) }), h('td'), amountCell(tt.cents), amountCell(tt.est))))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), h('td'), h('td', { class: 'num', text: pdText(tt.pd) }), h('td'), rateCostCell(tt), amountCell(tt.est))))),
     h('p', { class: 'hint', text: t('rt.estNote') })));
 }
 

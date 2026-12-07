@@ -10,7 +10,7 @@
 - [ ] 4. Cliquez **Profils de coût…**, profil Analyste : mettez la date de la deuxième ligne au `09/01/2026`. → Attendu : Alice `2 020,00 €` (4 jours à 400,00 €, 1 jour à 420,00 €).
 - [ ] 5. Regardez le total. → Attendu : `3 420,00 €`.
 - [ ] 6. Mettez la date de cette ligne au `06/01/2026`. → Attendu : Alice `2 080,00 €` (1 jour à 400,00 €, 4 jours à 420,00 €).
-- [ ] 7. Supprimez la ligne « Depuis le début » du profil. → Attendu : les jours avant la première date n'ont plus de taux ; Alice est « partielle » (voir la fiche Taux 9).
+- [ ] 7. Supprimez la ligne « Depuis le début » du profil. → Attendu : au-dessus du tableau, « Total partiel : 1 affectation n'a pas de taux pour tous ses jours » ; dans le tableau, le coût d'Alice `1 680,00 €` (4 jours à 420,00 € ; le 05/01, sans taux, ne compte pas) et le total portent « (partiel) ».
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.
 
