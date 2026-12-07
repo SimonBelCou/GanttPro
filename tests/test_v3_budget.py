@@ -13,7 +13,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_v3 import HTML, axe_check, check, results  # noqa: E402
+from test_v3 import HTML, axe_check, check, launch, results  # noqa: E402
 
 
 def sp(s):
@@ -51,7 +51,7 @@ def main():
     write('sheet.csv', 'Nom;Durée;Budget;Coût réel\nUn;3;1 234,56;10\nDeux;2;abc;\nTrois;4;250,5;99,999\n')
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=['--no-sandbox'])
+        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox)
         ctx = browser.new_context(viewport={'width': 1500, 'height': 950}, locale='fr-FR', accept_downloads=True)
         pg = ctx.new_page()
         errors = []
@@ -389,6 +389,19 @@ def main():
                 bad = pg.evaluate(OVERFLOW)
                 check(f'EX-04 : onglet Budget sans débordement ({fx_name}, {width} px)', not bad, bad)
                 esc()
+        # Recette Taux 7 (7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient la fenêtre à tout l'écran
+        # et le graphique devenait démesuré. Sans tableau large, la fenêtre garde sa largeur de base (900 px).
+        pg.set_viewport_size({'width': 1900, 'height': 1000})
+        pg.click('button[data-click="openDashboard"]'); pg.click('#dtab-budget')
+        dims = pg.evaluate("(() => { const d = document.querySelector('dialog[open]'); return [Math.round(d.getBoundingClientRect().width), Math.round(d.querySelector('svg.scurve').getBoundingClientRect().width)]; })()")
+        check('écran 1900 px : le tableau de bord garde 900 px et la courbe en S reste lisible (pas étirée à tout l\'écran)', dims[0] <= 905 and dims[1] <= 880, dims)
+        # Recette Taux 10 (7 décembre 2026) : les graphiques ne doivent pas non plus rapetisser, ni les légendes se chevaucher.
+        geo = pg.evaluate("""(() => { const d = document.querySelector('dialog[open]'), sz = s => { const r = d.querySelector(s).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
+          const lis = [...d.querySelectorAll('.chart-legend li')].map(l => l.getBoundingClientRect());
+          return { scurve: sz('svg.scurve'), cpispi: sz('svg.cpispi'), overlap: lis.some((l, i) => i && l.top === lis[i - 1].top && l.left < lis[i - 1].right) }; })()""")
+        check('les graphiques gardent leur taille (courbe en S au moins 800 × 290, CPI / SPI au moins 400 × 330) et la légende ne se chevauche pas',
+              geo['scurve'][0] >= 800 and geo['scurve'][1] >= 290 and geo['cpispi'][0] >= 400 and geo['cpispi'][1] >= 330 and not geo['overlap'], geo)
+        esc()
         pg.set_viewport_size({'width': 1500, 'height': 950})
 
         # EX-29 : barres de défilement horizontales toujours visibles, défilement vertical commun.
@@ -661,6 +674,14 @@ def main():
         check('R-81 : BAC / CPI = 400 x 190 / 220 = 345,45 €, AC + BAC − EV = 370,00 €', '345,45 €' in eac and '370,00 €' in eac, eac)
         check('R-81 : sans ETC, l\'hypothèse AC + ETC est non calculable avec sa raison', 'non calculable' in eac and 'reste à faire' in eac, eac)
         check('diagramme CPI / SPI présent, avec titre et description', pg.locator('#evm-diagram title').count() == 1 and 'CPI 1,16' in (pg.locator('#evm-diagram desc').text_content() or ''))
+        # Recette Taux 1, étape 4 (7 décembre 2026) : le titre « SPI » chevauchait la graduation « 2,0 ».
+        overlap = pg.evaluate("""() => {
+          const texts = [...document.querySelectorAll('#evm-diagram text')];
+          const spi = texts.find(x => x.textContent === 'SPI'), a = spi.getBoundingClientRect();
+          return texts.filter(x => x !== spi).map(x => [x.textContent, x.getBoundingClientRect()])
+            .filter(([, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(([s]) => s);
+        }""")
+        check('diagramme CPI / SPI : le titre « SPI » ne chevauche aucune graduation', overlap == [], overlap)
         pg.fill('#evm-label', 'Revue 1'); pg.click('#evm-add'); pg.wait_for_timeout(100)
         pts = sp(pg.inner_text('#evm-points'))
         check('R-88 : point de situation enregistré (date, libellé, indices)', '14 janv. 2026' in pts and 'Revue 1' in pts and '1,16' in pts, pts)
@@ -784,6 +805,12 @@ def main():
         check('EF-147 : le bouton « Profils de coût… » est toujours là', pg.locator('#btn-profiles').count() == 1)
         pg.click('button[data-click="openResourceSheet"]'); pg.wait_for_timeout(100)
         check('EF-147 : la fiche ressource n\'a pas de rubrique de coût sans profil ni taux', pg.locator('#rs-cost').count() == 0)
+        esc()
+        # Recette Taux 1, étape 3 (7 décembre 2026) : une ressource sans tâche affichait « null » sous la charge totale.
+        pg.click('#res-win button[data-click="resAdd"]'); pg.wait_for_timeout(100)
+        pg.click('#res-win tbody tr:last-child button[data-click="openResourceSheet"]'); pg.wait_for_timeout(100)
+        sheet = pg.locator('dialog[open]').last.inner_text()
+        check('fiche d\'une ressource sans tâche : « 0 tâche », sans texte « null »', '0 tâche' in sheet and 'null' not in sheet, sheet[-120:])
         esc(); esc()
 
         load_fx('taux-profils-base.json')
@@ -850,6 +877,8 @@ def main():
         check('EF-147 : la confirmation dit qu\'une ressource perdra son profil', '1 ressource perdra son profil' in sp(pg.locator('dialog[open]').last.inner_text()), sp(pg.locator('dialog[open]').last.inner_text()))
         pg.locator('dialog[open]').last.locator('button:has-text("Supprimer")').click(); pg.wait_for_timeout(120)
         check('EF-147 : après suppression, Alice n\'a plus de profil', pg.locator('#prof-win .prof-card').count() == 1)
+        pg.wait_for_timeout(150)  # le focus est replacé après le rendu suivant (focusSettled)
+        check('EF-147 : après la suppression d\'un profil utilisé, le focus est sur « Ajouter un profil », pas sur le profil restant', pg.evaluate("document.activeElement.id") == 'prof-add')
         esc()
         check('EF-147 : la fenêtre Ressources montre Alice « sans taux »', 'sans taux' in sp(pg.inner_text('#res-win')))
         esc()
@@ -864,6 +893,40 @@ def main():
         check('EF-147 : « Aucun profil » retire le profil d\'une ressource, le focus reste sur la liste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == '' and 'sans taux' in sp(pg.inner_text('#res-win')) and pg.evaluate("document.activeElement.dataset.change") == 'resProfile')
         pg.select_option('#res-win select[data-change=resProfile] >> nth=0', 'P1'); pg.wait_for_timeout(100)
         check('retour au profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1' and '400,00 €' in sp(pg.inner_text('#res-win')))
+        # Recette Taux 4, étape 6 (7 décembre 2026) : annuler depuis une fenêtre, sans la fermer. Le focus est sur la liste.
+        pg.keyboard.press('Control+z'); pg.wait_for_timeout(120)
+        check('Ctrl + Z dans la fenêtre Ressources : le profil d\'Alice est retiré, la fenêtre reste ouverte et redessinée',
+              pg.locator('#res-win').count() == 1 and pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == '' and 'sans taux' in sp(pg.inner_text('#res-win')))
+        check('après Ctrl + Z, le focus reste sur la même liste', pg.evaluate("document.activeElement.dataset.change") == 'resProfile' and pg.evaluate("document.activeElement.dataset.arg") == 'R1')
+        check('l\'annulation est annoncée dans la fenêtre (la région de la page est inerte)', 'annul' in pg.evaluate("[...document.querySelectorAll('dialog[open]')].pop().querySelector('.dlg-live').textContent").lower())
+        pg.keyboard.press('Control+y'); pg.wait_for_timeout(120)
+        check('Ctrl + Y dans la fenêtre rétablit le profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1' and '400,00 €' in sp(pg.inner_text('#res-win')))
+        # Une confirmation ouverte au-dessus (fenêtre non vivante) bloque l'annulation : rien ne change sous elle.
+        pg.click('#res-win button[data-click="resDelete"] >> nth=0'); pg.wait_for_timeout(100)
+        pg.keyboard.press('Control+z'); pg.wait_for_timeout(120)
+        esc()
+        check('une confirmation ouverte bloque Ctrl + Z : Alice garde le profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1')
+        # Recette Taux 2, étape 1 (7 décembre 2026) : avec les colonnes de taux, la fenêtre défilait en largeur et la croix
+        # partait avec le contenu. La fenêtre s'élargit selon son contenu ; elle ne défile jamais en largeur ; la croix reste visible.
+        for vw in (1500, 1000):
+            pg.set_viewport_size({'width': vw, 'height': 900}); pg.wait_for_timeout(100)
+            geo = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), x = d.querySelector('.dlg-x').getBoundingClientRect(), r = d.getBoundingClientRect();
+              return { over: d.scrollWidth - d.clientWidth, xIn: x.right <= r.right && x.left >= r.left, fits: d.querySelector('table').getBoundingClientRect().width <= d.querySelector('.dialog-body').clientWidth + 1 }; }""")
+            ok = geo['over'] <= 1 and geo['xIn'] and (vw < 1100 or geo['fits'])
+            check(f'fenêtre Ressources à {vw} px : pas de défilement de toute la fenêtre en largeur, croix visible' + (', tableau entier' if vw >= 1100 else ''), ok, geo)
+        # Croix fixe en haut à droite quel que soit l'axe de défilement : seul le corps défile, jamais la fenêtre.
+        pg.set_viewport_size({'width': 800, 'height': 360}); pg.wait_for_timeout(100)
+        geo = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), b = d.querySelector('.dialog-body'), x = () => d.querySelector('.dlg-x').getBoundingClientRect();
+          const before = x(); b.scrollTop = 9999; b.scrollLeft = 9999; const after = x(), r = d.getBoundingClientRect();
+          return { scrolls: b.scrollTop > 0 && b.scrollLeft > 0, dlgScroll: d.scrollHeight - d.clientHeight + d.scrollWidth - d.clientWidth,
+                   same: Math.abs(before.top - after.top) < 1 && Math.abs(before.left - after.left) < 1, xIn: after.right <= r.right && after.top >= r.top }; }""")
+        check('écran 800 × 360 : le corps défile dans les deux sens, la fenêtre jamais, et la croix ne bouge pas (en haut à droite)',
+              geo['scrolls'] and geo['dlgScroll'] <= 1 and geo['same'] and geo['xIn'], geo)
+        # Écran très bas (fort zoom) : toute la fenêtre défile, le corps garde sa hauteur (contenu atteignable).
+        pg.set_viewport_size({'width': 800, 'height': 280}); pg.wait_for_timeout(100)
+        low = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return { dlg: d.scrollHeight - d.clientHeight, body: d.querySelector('.dialog-body').clientHeight }; })()")
+        check("écran 800 × 280 : toute la fenêtre défile et le corps n'est pas écrasé", low['dlg'] > 0 and low['body'] > 150, low)
+        pg.set_viewport_size({'width': 1500, 'height': 950})
 
         # Fiche d'une ressource : taux nominatif, jours-personne et coût.
         pg.click('#res-win button[data-click="openResourceSheet"] >> nth=0'); pg.wait_for_timeout(120)
@@ -957,6 +1020,10 @@ def main():
         t3 = sp(pg.inner_text('#bud-rates'))
         check('R-95 : deux affectations sans taux, total partiel annoncé (Bob : profil sans taux ; Camille : aucun profil)', '2 affectations' in t3 and 'Total partiel' in t3 and '2 000,00 €' in t3, t3)
         check('R-95 : une ressource sans taux est dite « sans taux », jamais valorisée à 0 en silence', t3.count('sans taux') >= 2, t3)
+        # Recette Taux 8, étape 7 (7 décembre 2026) : le montant d'une ressource partiellement valorisée est marqué sur sa ligne.
+        marks = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#bud-rates-table tbody tr, #bud-rates-table tfoot tr')].map(r => [r.querySelector('th').textContent, r.cells[4].textContent]))")
+        check('RG-57 : le coût de Bob et de Camille porte « (sans taux) », le total « (partiel) », celui de Alice (complète) : rien',
+              '(sans taux)' in marks.get('Bob', '') and '(sans taux)' in marks.get('Camille', '') and '(partiel)' in marks.get('Total', '') and '(' not in marks.get('Alice', '('), marks)
         axe_check(pg, 'onglet Budget avec un total partiel')
         esc()
         # RG-57 dans la fiche d'une ressource : aucun jour avec taux, « sans taux » seul ; coût partiel, montant + « (sans taux) ».
