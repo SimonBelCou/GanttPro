@@ -19,28 +19,47 @@ function costScale(curve) {
 }
 
 /**
- * Appelle : 13 fonctions
+ * Tuile d'indicateur (titre, valeur) et cellule de montant, communes aux sections de l'onglet Budget.
+ * Appelle : h()
+ * Appelée par : paintBudget(), paintRatesCost()
+ */
+const budgetTile = (label, ...value) => h('div', { class: 'tile' }, h('dt', { text: label }), h('dd', {}, value));
+/**
+ * Appelle : h(), Money.node()
+ * Appelée par : paintBudget(), paintRatesCost()
+ */
+const amountCell = cents => h('td', { class: 'num' }, Money.node(cents));
+/**
+ * Coût des ressources d'une ligne : quand une de ses affectations a des jours sans taux (RG-57), « (partiel) », ou
+ * « (sans taux) » si rien n'a pu être valorisé ; le montant n'est jamais pris pour complet (CLAUDE.md §11).
+ * Appelle : h(), Money.node(), t()
+ * Appelée par : paintRatesCost()
+ */
+const rateCostCell = c => h('td', { class: 'num' }, Money.node(c.cents), c.unrated ? h('span', { class: 'hint', text: ` (${t(c.cents ? 'rt.partialRow' : 'rt.noRate')})` }) : null);
+
+/**
+ * Appelle : 17 fonctions
  * Appelée par : paintDashboard()
  */
 function paintBudget(panel) {
   const P = App.project, tot = Budget.totals(P);
-  const tile = (label, ...value) => h('div', { class: 'tile' }, h('dt', { text: label }), h('dd', {}, value));
   const remaining = tot.remaining < 0
     ? [t('bud.overrun') + ' ', Money.node(-tot.remaining)]
     : [Money.node(tot.remaining)];
   panel.append(h('dl', { class: 'tiles amounts', id: 'bud-tiles' },
-    tile(t('bud.bac'), Money.node(tot.bac)), tile(t('bud.provision'), Money.node(tot.provision)), tile(t('bud.total'), Money.node(tot.total)),
-    tile(t('bud.actual'), Money.node(tot.actual)), tile(t('bud.remaining'), ...remaining)));
+    budgetTile(t('bud.bac'), Money.node(tot.bac)), budgetTile(t('bud.provision'), Money.node(tot.provision)), budgetTile(t('bud.total'), Money.node(tot.total)),
+    budgetTile(t('bud.actual'), Money.node(tot.actual)), budgetTile(t('bud.remaining'), ...remaining)));
 
   // Tableau par catégorie (RG-40).
   const cats = Budget.byCategory(P);
-  const num = c => h('td', { class: 'num' }, Money.node(c));
   panel.append(h('section', { class: 'dash-section', aria: { labelledby: 'bud-cat-h' } },
     h('h3', { id: 'bud-cat-h', text: t('bud.byCat') }),
     h('div', { class: 'table-scroll' }, h('table', { class: 'manage', id: 'bud-cats' },
       h('thead', {}, h('tr', {}, [t('bud.cat'), t('f.budget'), t('f.actual'), t('bud.gap')].map(x => h('th', { scope: 'col', text: x })))),
-      h('tbody', {}, cats.rows.map(r => h('tr', {}, h('th', { scope: 'row', text: r.id ? r.name : t('view.noCat') }), num(r.budget), num(r.actual), num(r.gap)))),
-      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), num(cats.total.budget), num(cats.total.actual), num(cats.total.gap)))))));
+      h('tbody', {}, cats.rows.map(r => h('tr', {}, h('th', { scope: 'row', text: r.id ? r.name : t('view.noCat') }), amountCell(r.budget), amountCell(r.actual), amountCell(r.gap)))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), amountCell(cats.total.budget), amountCell(cats.total.actual), amountCell(cats.total.gap)))))));
+
+  if (Rates.hasRates(P)) paintRatesCost(panel, tot);
 
   // Courbe en S des coûts (RG-38, RG-39).
   const curve = Budget.costCurve(P, App.sched, Dates.todayDn(), Dash.unit, { ongoing: Dash.ongoing });
@@ -60,6 +79,36 @@ function paintBudget(panel) {
     curveLegend(), sCurveChart(curve, opts), h('p', { class: 'hint', text: t(Dash.ongoing ? 'bud.noteOngoing' : 'bud.note') }),
     Dash.showCostValues ? curveTable(curve, v => h('td', { class: 'num' }, Money.node(v)), 'bud-values', 'bud.valuesCaption') : null));
   paintEvm(panel);
+}
+
+/**
+ * Coût des ressources (étape C, EF-149, RG-55 à RG-58) : tableau par ressource, comparé au budget saisi des tâches, qui reste
+ * la référence du BAC (A.8 ligne 18). Le total est dit PARTIEL quand une affectation n'a pas de taux pour tous ses jours.
+ * Appelle : amountCell(), budgetTile(), h(), Money.node(), pdText(), rateCostCell(), Rates.compute(),
+ *   rateTodayNode(), t()
+ * Appelée par : paintBudget()
+ */
+function paintRatesCost(panel, tot) {
+  const P = App.project, costs = Rates.compute(P, App.sched);
+  const gap = tot.bac - costs.total.cents;
+  const rows = P.resources.filter(r => costs.byRes.get(r.id).assignments > 0).map(r => {
+    const c = costs.byRes.get(r.id), pf = (P.profiles || []).find(x => x.id === r.profile);
+    return h('tr', {}, h('th', { scope: 'row', text: r.name }), h('td', { text: pf ? pf.name : '' }), h('td', { class: 'num', text: pdText(c.pd) }),
+      h('td', { class: 'num' }, rateTodayNode(r)), rateCostCell(c), amountCell(c.est));
+  });
+  const tt = costs.total;
+  panel.append(h('section', { class: 'dash-section', id: 'bud-rates', aria: { labelledby: 'bud-rates-h' } },
+    h('h3', { id: 'bud-rates-h', text: t('rt.tab') }),
+    h('p', { class: 'hint', text: t('rt.tabIntro') }),
+    h('dl', { class: 'tiles amounts', id: 'bud-rates-tiles' }, budgetTile(t('bud.bac'), Money.node(tot.bac)), budgetTile(t('rt.costTotal'), Money.node(tt.cents)),
+      budgetTile(t('rt.gap'), gap < 0 ? [t('bud.overrun') + ' ', Money.node(-gap)] : [Money.node(gap)])),
+    tt.unrated ? h('p', { class: 'note', id: 'bud-rates-partial', role: 'status', text: t('rt.partial', { count: tt.unrated }) }) : null,
+    h('div', { class: 'table-scroll' }, h('table', { class: 'manage', id: 'bud-rates-table' },
+      h('caption', { class: 'sr-only', text: t('rt.tab') }),
+      h('thead', {}, h('tr', {}, [t('rt.colRes'), t('rt.colProfile'), t('rt.colPd'), t('rt.colRate'), t('rt.colCost'), t('rt.colEst')].map(x => h('th', { scope: 'col', text: x })))),
+      h('tbody', {}, rows),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), h('td'), h('td', { class: 'num', text: pdText(tt.pd) }), h('td'), rateCostCell(tt), amountCell(tt.est))))),
+    h('p', { class: 'hint', text: t('rt.estNote') })));
 }
 
 /* Valeur acquise (EF-131 et suivantes) : indicateurs à la date du jour, diagramme CPI / SPI, prévisions à terminaison,
@@ -94,7 +143,8 @@ function evmTile(label, node, r) {
  * Appelée par : paintEvm()
  */
 function cpiSpiDiagram(res) {
-  const W = 360, H = 300, m = { l: 44, r: 16, t: 14, b: 38 }, MAX = 2;
+  // Marge haute de 30 : le titre « SPI » se place au-dessus de la graduation « 2,0 », sans la chevaucher.
+  const W = 360, H = 300, m = { l: 44, r: 16, t: 30, b: 38 }, MAX = 2;
   const px = v => m.l + (Math.min(Math.max(v, 0), MAX) / MAX) * (W - m.l - m.r);
   const py = v => H - m.b - (Math.min(Math.max(v, 0), MAX) / MAX) * (H - m.t - m.b);
   const ok = res.cpi.value != null && res.spi.value != null;
@@ -108,7 +158,7 @@ function cpiSpiDiagram(res) {
       svg('text', { x: px(v), y: H - m.b + 16, class: 'axis', 'text-anchor': 'middle', text: I18n.number(v, 1) }));
   }
   c.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, class: 'axis', 'text-anchor': 'middle', text: t('evm.axisCpi') }),
-    svg('text', { x: 10, y: m.t + 8, class: 'axis', text: t('evm.axisSpi') }));
+    svg('text', { x: m.l - 6, y: m.t - 12, class: 'axis', 'text-anchor': 'end', text: t('evm.axisSpi') }));
   for (const p of App.project.statusPoints) if (p.cpi != null && p.spi != null) c.append(svg('circle', { cx: px(p.cpi / 100), cy: py(p.spi / 100), r: 3.5, class: 'pt' }));
   if (ok) c.append(svg('circle', { cx: px(res.cpi.value), cy: py(res.spi.value), r: 6, class: 'now' }));
   return c;

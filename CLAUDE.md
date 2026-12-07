@@ -290,7 +290,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 |---|---|
 | Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
 | Outils de test (une fois) | `pip install playwright==1.64.1` · `python3 -m playwright install chromium firefox` · `npm install --no-save axe-core@4.14.0 acorn@8.19.0` (**une seule commande** : npm retire sinon l'outil installé avant) |
-| Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour) |
+| Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
 | Dépendances entre fonctions | `node tools/dependances.mjs` (écrit les commentaires et le graphe) · `--check` (CI) · test : `node --test tests/test_dependances.mjs` |

@@ -207,7 +207,7 @@ function applyTheme() {
 }
 
 /**
- * Appelle : $(), Editor.close(), Editor.isOpen(), saveToLibrary()
+ * Appelle : $(), Dialog.canUndo(), Editor.close(), Editor.isOpen(), saveToLibrary()
  * Appelée par : init()
  */
 function initKeyboard() {
@@ -219,7 +219,10 @@ function initKeyboard() {
       if (!document.querySelector('dialog[open]')) saveToLibrary();
       return;
     }
-    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !inField && !document.querySelector('dialog[open]')) {
+    // Annuler / rétablir : aussi dans une fenêtre vivante (Dialog.canUndo). Un champ de saisie de texte garde son
+    // annulation native ; une liste, une case ou un bouton n'en ont pas : le raccourci y annule le dernier changement.
+    const inText = ev.target.closest && ev.target.closest('textarea, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=color]):not([type=range])');
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !inText && Dialog.canUndo()) {
       const k = ev.key.toLowerCase();
       if (k === 'z' && !ev.shiftKey) { ev.preventDefault(); ACTIONS.undo(); }
       else if (k === 'y' || (k === 'z' && ev.shiftKey)) { ev.preventDefault(); ACTIONS.redo(); }

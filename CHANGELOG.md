@@ -35,6 +35,39 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   dans `.claude/regles-nr/` et importées par `CLAUDE.md` §13.10 ; sous-agents de revue `eco-check` et
   `accessibilite-check` dans `.claude/agents/`. Aucun changement de code.
 
+### Budget, étape C (PR #14, recette par fiches `docs/recettes/` (Taux 1 à 15, Fenêtres 1) faite le 7 décembre 2026)
+- Profils de coût et taux datés des ressources (par jour ouvré), coût des ressources par tâche, par ressource et face au
+  budget saisi, signalement des ressources sans taux, exports avec ou sans taux (EF-147 à EF-150, RG-54 à RG-58, R-92 à R-100).
+  Nouveau module `src/js/core/46-rates.js`, fenêtre `src/js/ui/71-rates.js`. Nouveaux codes d'erreur : `imp.dupProfile`,
+  `imp.unknownProfile`, `rule.rateOrder`.
+- Correctif de mise en page : texte des tuiles de l'onglet Budget un peu plus petit (8,5 cqi au lieu de 9,5), pour que le plus grand
+  montant garde environ 9 % de marge. Le contrôle EX-04 échouait en CI (marge de 2 % seulement, police de repli différente).
+- Correctif de l'outil `tools/build.py` : sous Windows, il écrivait les en-têtes de fichiers avec « \ » et le fichier en
+  fins de ligne CRLF, si bien que `--check` échouait sur toute branche. En-têtes en « / » et fichier en LF sur tout poste ;
+  nouveau test `tests/test_build.py`, lancé en CI. Le contenu de `GanttPro.html` ne change pas.
+- Revues `eco-check` et `accessibilite-check` (CLAUDE.md §13.10) : écoconception conforme ; message d'erreur du nom de
+  profil désormais restitué aux lecteurs d'écran (`role="alert"`, RGAA 11.10). Exigences détaillées EF-147 à EF-150
+  écrites (Specs_fonctionnelles.md, 5.22). Veille sécurité du jour dans `docs/veille-securite.md`.
+- Correctifs relevés en recette (fiches Taux 1 et 2, 7 décembre 2026), chacun avec son test :
+  - la fiche d'une ressource sans tâche affichait « null » sous la charge totale (défaut antérieur à l'étape C) ;
+  - dans le diagramme CPI / SPI, le titre « SPI » chevauchait la graduation « 2,0 » ;
+  - les fenêtres larges (Ressources avec les colonnes de taux) restaient à 900 px et défilaient en entier, croix de
+    fermeture comprise : elles s'élargissent désormais selon leur contenu jusqu'à la largeur de l'écran, seul le corps
+    défile en largeur et l'en-tête (titre, croix) reste en haut.
+- Demandes relevées en recette (fiches Taux 2 et 4, 7 décembre 2026) :
+  - Ctrl + Z et Ctrl + Y marchent dans les fenêtres qui modifient le projet (Ressources, Profils de coût, fiche d'une
+    ressource, Catégories, Étiquettes, Baselines, Colonnes, Versions, Tableau de bord, Rapport), qui se redessinent sans se fermer ;
+    sans effet sous une confirmation ou dans une fenêtre à brouillon. Les annonces faites pendant qu'une fenêtre est
+    ouverte passent par une région propre à la fenêtre (celle de la page est inerte) ;
+  - la fenêtre ne défile plus du tout : seul son corps défile, dans les deux sens, et la croix reste en haut à droite.
+- Correctif relevé en recette (fiche Taux 7, 7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient les
+  fenêtres larges à tout l'écran et la courbe en S devenait démesurée ; seuls les tableaux élargissent désormais une fenêtre.
+  Ce correctif réduisait les graphiques à 150 px de haut (recette Taux 10) : graphiques et listes en sont exclus.
+- Précision relevée en recette (fiche Taux 8, 7 décembre 2026) : dans le tableau « Coût des ressources » de l'onglet Budget,
+  une ressource valorisée en partie porte « (partiel) » sur son coût (« (sans taux) » si rien n'est valorisé), le total aussi.
+- Correctif relevé en recette (fiche Taux 13, 7 décembre 2026, Firefox) : après la suppression d'un profil, le focus partait sur
+  le nom du profil restant au lieu de « Ajouter un profil » ; il est replacé après le rendu suivant (`focusSettled()`).
+
 ### Outillage et CI
 - **Firefox en CI** : nouveau job `firefox` (bloquant) qui lance `tests/test_v3.py` et `tests/test_v3_espace.py`
   sous Firefox, contrôles axe compris, sans mesures de temps (décisions O4 et O5, Specs annexe C). Variable `BROWSER`

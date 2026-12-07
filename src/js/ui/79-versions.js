@@ -24,7 +24,7 @@ function versionsWindow() {
   };
   versionsWindow.paint = paint;
   paint('#ver-name');
-  return Dialog.open({ title: t('top.versions'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { versionsWindow.paint = null; });
+  return Dialog.open({ title: t('top.versions'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { versionsWindow.paint = null; });
 }
 /**
  * Appelle : versionsWindow()

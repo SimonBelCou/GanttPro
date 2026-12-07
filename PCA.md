@@ -73,7 +73,7 @@ correctif, fusion après recette, mention dans `CHANGELOG.md`.
 
 ### Contrôle après restauration
 ```bash
-python3 tools/build.py --check
+python3 tools/build.py --check && python3 tests/test_build.py
 node --test tests/core/*.test.mjs
 pip install playwright==1.64.1 && python3 -m playwright install chromium firefox
 npm install --no-save axe-core@4.14.0 acorn@8.19.0
@@ -123,6 +123,7 @@ Constat : EX-15 est tenu sans facteur, avec une marge d'un facteur 2 ; seul le r
 | Symptôme | Cause | Correctif |
 |---|---|---|
 | La CI échoue : « GanttPro.html n'est pas à jour » | Une source de `src/` a changé sans réassembler le fichier livré | `python3 tools/build.py`, puis recommiter `GanttPro.html` |
+| Sous Windows, `python tools/build.py --check` dit « GanttPro.html n'est pas à jour » sur toute branche, main comprise (constaté le 2 novembre 2026) | `build.py` écrivait les en-têtes de fichiers avec « \ » et le fichier en CRLF : contenu et CSP différents de ceux de la CI | Corrigé dans la PR #14 (en-têtes en « / », écriture en LF) ; `python3 tests/test_build.py` le contrôle |
 | Le navigateur affiche une ancienne version | Fichier en cache | Rechargement forcé (Ctrl + F5) ou rouvrir le fichier |
 | Après un réglage manuel des largeurs de colonnes, seules les premières colonnes restent visibles (signalé sous Firefox, 30 octobre 2026) | Largeurs mémorisées incohérentes avec la mise en page à largeur fixe | Bouton « Largeurs par défaut ». Corrigé dans la PR #13 ; la recette Colonnes 1 (étape 12b) le contrôle sous Firefox |
 | L'onglet Budget disparaît après un export sans montants puis une réimportation | Onglet conditionné aux seuls montants | Corrigé (Specs_fonctionnelles.md, A.8 ligne 16) : l'onglet reste visible avec des points de situation |
@@ -133,6 +134,7 @@ Constat : EX-15 est tenu sans facteur, avec une marge d'un facteur 2 ; seul le r
 | Les tests automatiques ne couvrent pas Safari ; sous Firefox, ils ne mesurent pas les temps de réponse | La CI exécute Chromium (toutes les suites) et Firefox (`test_v3.py`, `test_v3_espace.py`) depuis le 3 novembre 2026 ; Playwright n'a pas de Safari sous Linux | Recette manuelle (`docs/recette-manuelle.md`) pour Safari |
 | Sous Windows, Playwright ne lance pas Firefox : « spawn UNKNOWN », et le journal Windows indique « Assembly dépendant mozglue introuvable » (constaté le 3 novembre 2026) | Le fichier `firefox.exe` du dossier `ms-playwright` refuse de démarrer à cet emplacement (même une réinstallation `--force` ne change rien), alors qu'une copie du même dossier ailleurs démarre ; cause exacte non établie | Copier `%LOCALAPPDATA%\ms-playwrightirefox-*` dans un autre dossier et lancer les tests avec `PLAYWRIGHT_BROWSERS_PATH=<ce dossier>` ; la CI (Linux) n'est pas concernée |
 | Sous Windows, `node tools/dependances.mjs --check` annonce des « Dépendances périmées » dans tous les fichiers et deux tests de `tests/core/fichiers.test.mjs` échouent (constaté les 2 et 3 novembre 2026) | Avec `core.autocrlf=true`, Git extrayait les fichiers en fins de ligne CRLF ; l'outil et les tests comparent au contenu LF | Résolu par `.gitattributes` (`* text=auto eol=lf`) : fichiers extraits en LF quel que soit le réglage du poste. Copie de travail plus ancienne : `git rm --cached -r . && git reset --hard` (après avoir committé son travail) |
+| Après une confirmation (suppression), le focus part sur le premier champ de la fenêtre sous Firefox | Firefox rend le focus, après la fermeture d'une fenêtre modale, à l'élément qui l'avait ouverte, puis au premier champ s'il a disparu, après le placement du focus par le code | `focusSettled()` (`src/js/ui/00-dom.js`) replace le focus après le rendu suivant ; corrigé pour la suppression d'un profil (recette Taux 13) |
 | `gh pr create` échoue depuis l'environnement de l'assistant | L'interface GraphQL de GitHub n'est pas joignable | `gh api repos/SimonBelCou/GanttPro/pulls` (interface REST) |
 | « Le stockage du navigateur n'est pas disponible » | Navigation privée ou réglage du navigateur | Exporter le projet ; voir `store.off` |
 | Un fichier protégé ne s'ouvre pas | Mot de passe faux, ou fichier altéré (le message est volontairement le même) | Aucun moyen de récupération : GanttPro ne conserve jamais le mot de passe |
@@ -169,6 +171,8 @@ Codes de validation et de saisie les plus fréquents (extraits du catalogue fran
 | `imp.dupResource` | Deux ressources portent le nom {name}. |
 | `imp.dupCategory` | Deux catégories portent le nom {name}. |
 | `imp.dupAssign` | Tâche n° {n} : la ressource {name} est affectée deux fois. |
+| `imp.dupProfile` | Deux profils de coût portent le nom {name}. |
+| `imp.unknownProfile` | Ressource n° {n} : le profil {name} n'existe pas. |
 | `imp.overCapacity` | Tâche n° {n} : le taux de {units} % dépasse la capacité de {capacity} % de {name}. |
 | `imp.milestoneRes` | Tâche n° {n} : un jalon n'a pas de ressource. |
 | `imp.summaryField` | Tâche n° {n} : une récapitulative n'a ni lien, ni affectation, ni date imposée, ni contrainte. |
