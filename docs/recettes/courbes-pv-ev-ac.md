@@ -1,7 +1,7 @@
 # Courbes PV / EV / AC dans l'onglet Budget
 
 **Ce qui change** : l'onglet Budget du tableau de bord montre l'évolution de la valeur planifiée (PV), de la valeur acquise (EV) et du coût réel (AC).
-**Fichier à ouvrir** : `tests/fixtures/valeur-acquise-courbes.json` (projet fictif), puis `tests/fixtures/valeur-acquise-passe.json` à l'étape 8.
+**Fichier à ouvrir** : `tests/fixtures/valeur-acquise-courbes.json` (projet fictif), puis `tests/fixtures/valeur-acquise-passe.json` à l'étape 9.
 **Durée** : 10 minutes.
 
 Départ : ouvrez le premier fichier avec **Importer**, puis **Tableau de bord**, onglet **Budget**. Descendez jusqu'à la
