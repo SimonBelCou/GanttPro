@@ -201,6 +201,10 @@ ul.rows input[type="number"] { width: 5.5rem; }
 dialog.dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 1.2rem; width: min(520px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: hidden; }
 /* Fenêtre large : au moins 900 px, elle s'élargit selon son contenu (tableau à colonnes ajoutées) jusqu'à la largeur de l'écran. */
 dialog.dialog.wide { width: fit-content; min-width: min(900px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
+/* Seuls les tableaux élargissent la fenêtre : un paragraphe, une liste ou un graphique prend la largeur disponible sans la
+   pousser (sinon la fenêtre prendrait la longueur d'un long paragraphe sur une seule ligne et le graphique deviendrait
+   démesuré, recette Taux 7, 7 décembre 2026). Rien n'est contenu dans un tableau, dont les cellules gardent leur largeur. */
+dialog.dialog.wide .dialog-body :is(p, h3, h4, li, dt, dd, svg):not(td *, th *) { contain: inline-size; }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
 /* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
    les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */

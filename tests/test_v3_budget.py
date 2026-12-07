@@ -362,6 +362,13 @@ def main():
                 bad = pg.evaluate(OVERFLOW)
                 check(f'EX-04 : onglet Budget sans débordement ({fx_name}, {width} px)', not bad, bad)
                 esc()
+        # Recette Taux 7 (7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient la fenêtre à tout l'écran
+        # et le graphique devenait démesuré. Sans tableau large, la fenêtre garde sa largeur de base (900 px).
+        pg.set_viewport_size({'width': 1900, 'height': 1000})
+        pg.click('button[data-click="openDashboard"]'); pg.click('#dtab-budget')
+        dims = pg.evaluate("(() => { const d = document.querySelector('dialog[open]'); return [Math.round(d.getBoundingClientRect().width), Math.round(d.querySelector('svg.scurve').getBoundingClientRect().width)]; })()")
+        check('écran 1900 px : le tableau de bord garde 900 px et la courbe en S reste lisible (pas étirée à tout l\'écran)', dims[0] <= 905 and dims[1] <= 880, dims)
+        esc()
         pg.set_viewport_size({'width': 1500, 'height': 950})
 
         # EX-29 : barres de défilement horizontales toujours visibles, défilement vertical commun.

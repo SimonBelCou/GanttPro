@@ -48,6 +48,8 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
     sans effet sous une confirmation ou dans une fenêtre à brouillon. Les annonces faites pendant qu'une fenêtre est
     ouverte passent par une région propre à la fenêtre (celle de la page est inerte) ;
   - la fenêtre ne défile plus du tout : seul son corps défile, dans les deux sens, et la croix reste en haut à droite.
+- Correctif relevé en recette (fiche Taux 7, 7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient les
+  fenêtres larges à tout l'écran et la courbe en S devenait démesurée ; seuls les tableaux élargissent désormais une fenêtre.
 
 ## 3.0.0
 

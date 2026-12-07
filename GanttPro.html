@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HcK+y8DHs2bL2g0k1CORrxJ4Gw1oA3qMjkgToYj3AVs='; style-src 'sha256-+3aDBcVGhz6KW4ghz2pr3LIn1BagP+m/mnWJQIJ1pMc='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HcK+y8DHs2bL2g0k1CORrxJ4Gw1oA3qMjkgToYj3AVs='; style-src 'sha256-Cw9wtsHxcQOBrIQdxPg73aeX/PW38rV4+N8ZVj0RaIw='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -216,6 +216,10 @@ ul.rows input[type="number"] { width: 5.5rem; }
 dialog.dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 1.2rem; width: min(520px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: hidden; }
 /* Fenêtre large : au moins 900 px, elle s'élargit selon son contenu (tableau à colonnes ajoutées) jusqu'à la largeur de l'écran. */
 dialog.dialog.wide { width: fit-content; min-width: min(900px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
+/* Seuls les tableaux élargissent la fenêtre : un paragraphe, une liste ou un graphique prend la largeur disponible sans la
+   pousser (sinon la fenêtre prendrait la longueur d'un long paragraphe sur une seule ligne et le graphique deviendrait
+   démesuré, recette Taux 7, 7 décembre 2026). Rien n'est contenu dans un tableau, dont les cellules gardent leur largeur. */
+dialog.dialog.wide .dialog-body :is(p, h3, h4, li, dt, dd, svg):not(td *, th *) { contain: inline-size; }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
 /* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
    les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */
