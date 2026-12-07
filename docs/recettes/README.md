@@ -24,6 +24,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [taux-fiche-ressource-sans-taux.md](taux-fiche-ressource-sans-taux.md) | « sans taux » au lieu de 0,00 € dans la fiche d'une ressource, coût partiel, export inchangé | #26 | 8 min | faite le 7 décembre 2026 |
 | [taux-export-anonyme-profils.md](taux-export-anonyme-profils.md) | Profils renommés « Profil 1… » dans un export sans noms de personnes, aide sous le nom du profil | #26 | 12 min | faite le 7 décembre 2026 |
 | [montants-masques-texte.md](montants-masques-texte.md) | Montants masqués affichés en texte « •••• » lu « montant masqué » | #26 | 10 min | faite le 7 décembre 2026 (1 écart corrigé : bouton enfoncé visible) |
+| [perf-01-regroupement.md](perf-01-regroupement.md) | Regrouper 1 000 tâches est plus rapide ; la liste et le Gantt s'affichent exactement comme avant | #28 | 7 minutes | faite le 7 décembre 2026 |
 
 ## Ordre conseillé
 
