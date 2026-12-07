@@ -6,7 +6,7 @@
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.
 
-- [ ] 1. Cliquez **Masquer les montants** (barre du haut). → Attendu : le bouton paraît enfoncé et la colonne « Budget / Réel » affiche `••••`.
+- [ ] 1. Cliquez **Masquer les montants** (barre du haut). → Attendu : le bouton paraît enfoncé et les colonnes « Budget » et « Coût réel » affichent `••••`.
 - [ ] 2. Cliquez sur le nom de la tâche A « Analyse ». → Attendu : sous les étiquettes « Budget (€) » et « Coût réel cumulé (€) », le texte `••••` (plus de cadre de champ), et la phrase « Les montants sont masqués : désactivez « Masquer les montants » pour les modifier. »
 - [ ] 3. Avec le lecteur d'écran, lisez la rubrique Budget de la fiche. → Attendu : il lit « Budget (€) », puis « montant masqué », puis « Coût réel cumulé (€) », puis « montant masqué » (jamais « point point point point »).
 - [ ] 4. Appuyez plusieurs fois sur **Tab** dans la fiche. → Attendu : le curseur ne s'arrête jamais sur ces deux textes `••••`. Fermez la fiche par Échap.
