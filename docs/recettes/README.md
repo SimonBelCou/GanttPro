@@ -23,7 +23,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [taux-profils-accessibilite.md](taux-profils-accessibilite.md) | Titres des profils de coût, étiquette visible des taux, erreur de la fenêtre Ressources lue | #26 | 10 min | faite le 7 décembre 2026 |
 | [taux-fiche-ressource-sans-taux.md](taux-fiche-ressource-sans-taux.md) | « sans taux » au lieu de 0,00 € dans la fiche d'une ressource, coût partiel, export inchangé | #26 | 8 min | faite le 7 décembre 2026 |
 | [taux-export-anonyme-profils.md](taux-export-anonyme-profils.md) | Profils renommés « Profil 1… » dans un export sans noms de personnes, aide sous le nom du profil | #26 | 12 min | faite le 7 décembre 2026 |
-| [montants-masques-texte.md](montants-masques-texte.md) | Montants masqués affichés en texte « •••• » lu « montant masqué » | #26 | 10 min | à faire |
+| [montants-masques-texte.md](montants-masques-texte.md) | Montants masqués affichés en texte « •••• » lu « montant masqué » | #26 | 10 min | faite le 7 décembre 2026 (1 écart corrigé : bouton enfoncé visible) |
 
 ## Ordre conseillé
 
