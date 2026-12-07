@@ -180,8 +180,57 @@ def main():
             ptop: Math.round(p.top), pw: Math.round(p.width) }; }"""
         leg = pg.evaluate(LEG)
         check('EF-151 : légende en bas de la fenêtre, page sans défilement', abs(leg['bottom'] - leg['vh']) <= 1 and leg['scroll'] <= 1, leg)
-        check("EF-151 : le planning occupe la hauteur jusqu'à la légende", 0 <= leg['gap'] <= 2, leg)
+        check("EF-151 : le planning occupe la hauteur jusqu'à la légende (seule la barre réglable les sépare)", 0 <= leg['gap'] <= 12, leg)
         check('EF-151 : vue normale, légende dépliée et sans bouton de repli', leg['body'] and not leg['btn'], leg)
+        # Barre réglable entre le planning et la légende (EF-153, A.9 ligne 6).
+        HB = """() => { const l = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('planner').getBoundingClientRect();
+          const s = document.getElementById('legend-splitter'), r = s.getBoundingClientRect(), b = document.getElementById('legend-body');
+          return { leg: Math.round(l.height), lb: Math.round(l.bottom), ph: Math.round(p.height), vh: innerHeight,
+            page: document.documentElement.scrollHeight - innerHeight, shown: s.getClientRects().length > 0,
+            between: r.top >= p.bottom - 1 && r.bottom <= l.top + 1, now: Number(s.getAttribute('aria-valuenow')),
+            min: Number(s.getAttribute('aria-valuemin')), max: Number(s.getAttribute('aria-valuemax')),
+            over: b.scrollHeight > b.clientHeight + 1, tab: b.hasAttribute('tabindex'), sized: document.getElementById('legend').classList.contains('legend-sized') }; }"""
+        def drag_y(sel, dy):
+            # Arrivée bornée à la fenêtre : Firefox piloté par Playwright ne transmet pas un pointeur hors de la page.
+            bx = pg.locator(sel).bounding_box(); x = bx['x'] + min(bx['width'] / 2, 300); y = bx['y'] + bx['height'] / 2
+            y1 = max(2, min(pg.evaluate('innerHeight') - 2, y + dy))
+            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y1, steps=6); pg.mouse.up()
+        sep = pg.locator('#legend-splitter')
+        check('EF-153 : barre horizontale nommée (role=separator, aria-orientation, aria-controls)',
+              sep.get_attribute('role') == 'separator' and sep.get_attribute('aria-orientation') == 'horizontal'
+              and sep.get_attribute('aria-controls') == 'legend' and 'légende' in (sep.get_attribute('aria-label') or '').lower(), sep.get_attribute('aria-label'))
+        h0 = pg.evaluate(HB)
+        check('EF-153 : la barre est entre le planning et la légende', h0['shown'] and h0['between'] and not h0['sized'], h0)
+        drag_y('#legend-splitter', -100)
+        h1 = pg.evaluate(HB)
+        check('EF-153 : tirer la barre vers le haut agrandit la légende de 100 px, toujours en bas, sans défilement de page',
+              abs(h1['leg'] - h0['leg'] - 100) <= 2 and abs(h1['lb'] - h1['vh']) <= 1 and h1['page'] <= 1 and h1['sized'], (h0, h1))
+        sep.focus(); pg.keyboard.press('ArrowDown')
+        h2 = pg.evaluate(HB)
+        check('EF-153 : flèche bas réduit la légende de 20 px, valeur annoncée à jour', abs(h2['leg'] - (h1['leg'] - 20)) <= 1 and abs(h2['now'] - h2['leg']) <= 1, h2)
+        check('EF-153 : la valeur annoncée porte son unité (aria-valuetext « … pixels »)', sep.get_attribute('aria-valuetext') == f"{h2['now']} pixels", sep.get_attribute('aria-valuetext'))
+        pg.keyboard.press('Shift+ArrowUp')
+        check('EF-153 : Maj + flèche haut agrandit de 100 px', abs(pg.evaluate(HB)['leg'] - (h2['leg'] + 100)) <= 1)
+        pg.keyboard.press('Home')
+        h3 = pg.evaluate(HB)
+        check('EF-153 : Début rétablit la hauteur automatique', abs(h3['leg'] - h0['leg']) <= 1 and not h3['sized'], h3)
+        drag_y('#legend-splitter', -3000)
+        h4 = pg.evaluate(HB)
+        check('EF-153 : garde-fou haut, le planning garde au moins 200 px', 199 <= h4['ph'] <= 202 and h4['page'] <= 1 and abs(h4['now'] - h4['max']) <= 1, h4)
+        drag_y('#legend-splitter', 3000); pg.wait_for_timeout(50)
+        sep.focus(); h5 = pg.evaluate(HB)
+        check('EF-153 : garde-fou bas, la légende garde une ligne et défile dans sa zone, atteignable au clavier',
+              h5['leg'] == h5['min'] and 30 <= h5['leg'] <= 60 and h5['over'] and h5['tab'] and abs(h5['lb'] - h5['vh']) <= 1, h5)
+        axe_check(pg, 'vue principale, barre planning / légende réglée')
+        drag_y('#legend-splitter', -20); hsz = pg.evaluate(HB); hs = hsz['leg']
+        pg.click('#btn-full'); pg.wait_for_timeout(50)
+        hf = pg.evaluate(HB)
+        check('EF-153 : en plein écran, la barre est masquée et la légende suit EF-151 (hauteur de son contenu)', hsz['over'] and not hf['shown'] and not hf['over'] and hf['leg'] > hs, (hsz, hf))
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
+        check('EF-153 : à la sortie du plein écran, la hauteur choisie est rendue (réglage de la session)', abs(pg.evaluate(HB)['leg'] - hs) <= 1)
+        pg.dblclick('#legend-splitter')
+        h6 = pg.evaluate(HB)
+        check('EF-153 : double-clic rétablit la hauteur automatique', abs(h6['leg'] - h0['leg']) <= 1 and not h6['sized'], h6)
         # Trois barres par thème (EF-152) : groupes nommés, ordre du DOM = ordre visuel, listes dépliantes au clavier.
         groups = pg.evaluate("""() => [...document.querySelectorAll('header.topbar [role=group], #viewbar [role=group]')].map(g => {
           const r = g.getBoundingClientRect(), lb = g.getAttribute('aria-labelledby');

@@ -417,8 +417,15 @@ def main():
             inner: b.scrollHeight > b.clientHeight, tab: b.tabIndex, ph: Math.round(document.getElementById('planner').getBoundingClientRect().height),
             leg: Math.round(l.height) }; }""")
         check('EF-151 : 1280 × 720, légende chargée en bas de la fenêtre, page sans défilement', abs(g['bottom'] - g['vh']) <= 1 and g['page'] <= 1, g)
-        check('EF-151 : la légende longue défile dans sa zone, atteignable au clavier', g['inner'] and g['tab'] == 0 and g['leg'] <= 180, g)
-        check('EF-151 : le planning garde au moins 12 rem de haut', g['ph'] >= 190, g)
+        check('EF-151 / EF-153 : la légende longue défile dans sa zone, atteignable au clavier', g['inner'] and g['tab'] == 0, g)
+        check('EF-153 : sans plafond automatique, la légende prend la place libre et le planning garde 200 px', 199 <= g['ph'] <= 202 and g['leg'] > 144, g)
+        # EF-153 : la barre rend la place au Gantt ; la légende garde une ligne, défile et reste atteignable.
+        bx = p4.locator('#legend-splitter').bounding_box(); x = bx['x'] + 300; y = bx['y'] + bx['height'] / 2
+        p4.mouse.move(x, y); p4.mouse.down(); p4.mouse.move(x, y + 120, steps=5); p4.mouse.up(); p4.wait_for_timeout(50)
+        g2 = p4.evaluate("""() => ({ leg: Math.round(document.getElementById('legend').getBoundingClientRect().height),
+          ph: Math.round(document.getElementById('planner').getBoundingClientRect().height), tab: document.getElementById('legend-body').tabIndex,
+          page: document.documentElement.scrollHeight - innerHeight })""")
+        check('EF-153 : 1280 × 720, tirer la barre vers le bas agrandit le Gantt de 120 px', abs(g2['ph'] - g['ph'] - 120) <= 2 and abs(g2['leg'] - (g['leg'] - 120)) <= 2 and g2['tab'] == 0 and g2['page'] <= 1, (g, g2))
         c4.close()
 
         # ── Limite de la bibliothèque (3.7, EF-99) ─────────────────────────────────────────────

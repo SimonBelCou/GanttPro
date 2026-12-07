@@ -469,9 +469,13 @@ body.dragging { user-select: none; cursor: grabbing; }
 .rep-options fieldset .check { display: flex; align-items: center; gap: .3rem; }
 
 /* Mise en page de la vue principale (EF-108 à EF-111) */
-.splitter { background: var(--line); cursor: col-resize; touch-action: none; position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-.splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
-.splitter:hover, .splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-153, horizontal, affiché seulement
+   dans l'écran fixe plus bas). Même apparence, même poignée centrale. */
+.splitter, .legend-splitter { background: var(--line); touch-action: none; position: relative; }
+.splitter { cursor: col-resize; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.legend-splitter { display: none; }
+.splitter::after, .legend-splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
+.splitter:hover, .splitter:focus-visible, .legend-splitter:hover, .legend-splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
 @media (pointer: coarse) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(-n+2) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
 .tasks.frz-2 :is(th, td):nth-child(2) { left: var(--frz-w1, 60px); }
@@ -488,13 +492,22 @@ body.dragging { user-select: none; cursor: grabbing; }
   body > .tabs, body > header, body > .kpis, body > .alerts { flex: none; }
   body > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   main > .viewbar, main > .selbar { flex: none; }
-  .planner { flex: 1 1 auto; min-height: 12rem; grid-template-rows: minmax(0, 1fr); }
+  /* Hauteur répartie entre le planning et la légende (EF-153) : le planning part d'une base nulle et garde 200 px au
+     moins ; la légende prend la hauteur de son contenu (sans plafond automatique, A.9 ligne 6) ou celle réglée par la
+     barre (--legend-h, 66-layout.js, qui lit aussi ce min-height de 200 px et reprend cette requête média), et c'est elle qui rétrécit, jusqu'à une ligne, quand la place manque ; elle défile
+     alors dans sa zone. */
+  .planner { flex: 1 1 0; min-height: 200px; grid-template-rows: minmax(0, 1fr); }
   .list, .gantt { max-height: none; min-height: 0; }
-  .legend { flex: none; max-height: min(25dvh, 9rem); display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .legend { flex: 0 1 auto; min-height: 2.5rem; display: flex; flex-direction: column; }
+  .legend.legend-sized { height: var(--legend-h); }
   .legend-body { min-height: 0; overflow-y: auto; }
+  .legend-splitter { display: block; flex: none; height: 10px; cursor: row-resize; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .legend-splitter:focus-visible { outline-offset: -3px; } /* contour dans la barre, jamais caché par la légende (RGAA 10.7) */
+  .legend-splitter::after { width: 36px; height: 4px; margin: -2px 0 0 -18px; }
   /* Une longue liste d'alertes défile dans son bandeau au lieu de pousser le planning. */
   .alerts ul { max-height: 4.35em; overflow-y: auto; } /* trois lignes entières */
 }
+@media screen and (min-width: 901px) and (min-height: 560px) and (pointer: coarse) { .legend-splitter { height: 24px; } }
 body.planner-full { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 body.planner-full > .tabs, body.planner-full > header, body.planner-full > .kpis, body.planner-full > .alerts,
 body.planner-full .viewbar, body.planner-full .selbar { display: none; }
@@ -502,7 +515,8 @@ body.planner-full > main { flex: 1 1 auto; min-height: 0; display: flex; flex-di
 body.planner-full .planner { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: auto; border-bottom: 0; }
 body.planner-full .list, body.planner-full .gantt { max-height: none; min-height: 0; }
 @media (max-width: 900px) { body.planner-full .planner { grid-template-rows: none; } } /* une colonne : la zone défile en entier */
-body.planner-full .legend { flex: none; max-height: 40dvh; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+body.planner-full .legend-splitter { display: none; }
+body.planner-full .legend { flex: none; height: auto; min-height: 0; max-height: 40dvh; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 body.planner-full .legend-body { min-height: 0; overflow-y: auto; }
 .full-bar { flex: none; display: flex; justify-content: flex-end; gap: .4rem; padding: .3rem 1rem; border-top: 1px solid var(--line); background: var(--panel); }
 .full-bar[hidden] { display: none; }

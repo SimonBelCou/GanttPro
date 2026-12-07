@@ -18,6 +18,11 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   commandes (Créer, Projet, Suivi, Charge), barre « Affichage » (recherche, liens, montants, zoom, liste et « Colonnes ▾ »,
   plein écran). Groupes `role="group"` nommés (FR/EN), plus de `nav` de commandes ; listes dépliantes au motif
   « disclosure » (nouveau module `src/js/ui/51-disclosure.js`). Libellés de création raccourcis (« + Tâche »).
+- **Hauteur réglable entre le planning et la légende** (EF-153, A.9 ligne 6, décision E7) : barre horizontale à faire
+  glisser, au clavier par les flèches haut et bas, double-clic ou Début pour la hauteur automatique ; planning d'au moins
+  200 px, légende d'au moins une ligne ; réglage de la session, non enregistré. Le plafond automatique de la légende
+  (9 rem) est retiré. Code de glisser commun aux deux séparateurs (`bindSeparator`, `66-layout.js`), un réglage par
+  image pendant un glisser ou un redimensionnement ; valeur annoncée avec son unité (`aria-valuetext`) sur les deux séparateurs.
 - Corrections des revues accessibilité et écoconception : légende et alertes ne sont un arrêt de tabulation que si elles
   débordent, liste d'alertes nommée, panneaux dépliants dans le flux sur écran étroit, nom du projet abrégé (complet au survol).
 

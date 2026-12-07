@@ -1,10 +1,15 @@
-/* Mise en page de la vue principale (EF-108 à EF-111, EF-151) : séparateur réglable entre la liste et le Gantt,
- * colonnes figées, plein écran du Gantt, légende repliable en plein écran. La hauteur de la zone de planning et la
- * légende fixée en bas de la fenêtre sont entièrement en CSS (10-base.css, « Écran fixe »). Aucun de ces réglages
- * n'est enregistré : ils valent pour la session (stockage local seulement sur geste explicite, SECURITY.md).
+/* Mise en page de la vue principale (EF-108 à EF-111, EF-151, EF-153) : séparateur réglable entre la liste et le Gantt,
+ * barre réglable entre le planning et la légende, colonnes figées, plein écran du Gantt, légende repliable en plein
+ * écran. La légende fixée en bas de la fenêtre est en CSS (10-base.css, « Écran fixe ») ; la barre ne fait que poser une
+ * hauteur (--legend-h). Aucun de ces réglages n'est enregistré : ils valent pour la session (stockage local seulement
+ * sur geste explicite, SECURITY.md ; mémorisation de la mise en page = option E6, pas encore décidée).
  * Tout se fait aussi au clavier. */
 const LIST_MIN = 200, GANTT_MIN = 200, SPLIT_STEP = 20;
+// Écran fixe (EF-151) : seule vue où la barre planning / légende est affichée. Même requête que la règle « Écran fixe »
+// de 10-base.css : les modifier ensemble.
+const FIXED_SCREEN = window.matchMedia('screen and (min-width: 901px) and (min-height: 560px)');
 App.listW = null;   // largeur imposée de la liste en px ; null = automatique
+App.legendH = null; // hauteur imposée de la légende en px ; null = hauteur de son contenu
 App.freeze = 0;     // 0, 1 (identifiant) ou 2 (identifiant et nom)
 App.full = false;   // plein écran du Gantt
 App.legendOpen = true; // légende dépliée en plein écran (dans la vue normale, elle l'est toujours)
@@ -29,7 +34,7 @@ function applyListWidth() {
 
 /**
  * Valeur annoncée par le séparateur : lue à la demande (focus, geste) pour ne pas forcer la mise en page à chaque rendu.
- * Appelle : $(), listBounds()
+ * Appelle : $(), listBounds(), t()
  * Appelée par : initLayout(), setFull(), setListWidth()
  */
 function updateSplitterValue() {
@@ -38,7 +43,9 @@ function updateSplitterValue() {
   const w = Math.round($('list').getBoundingClientRect().width);
   sep.setAttribute('aria-valuemin', String(b.min));
   sep.setAttribute('aria-valuemax', String(b.max));
-  sep.setAttribute('aria-valuenow', String(Math.max(b.min, Math.min(b.max, w))));
+  const now = Math.max(b.min, Math.min(b.max, w));
+  sep.setAttribute('aria-valuenow', String(now));
+  sep.setAttribute('aria-valuetext', t('lay.sizePx', { n: now })); // unité lue par les lecteurs d'écran (WCAG 4.1.2)
 }
 
 /**
@@ -74,7 +81,7 @@ let scrollStopsPending = false;
  * de tabulation (défilement au clavier, axe « scrollable-region-focusable ») que si elles débordent vraiment.
  * Différé à l'image suivante : la mesure force une mise en page, trop coûteuse à chaque rendu d'un grand projet (EX-25).
  * Appelle : $()
- * Appelée par : applyLegendState(), initLayout(), refreshLayout()
+ * Appelée par : applyLegendState(), initLayout(), refreshLayout(), setLegendHeight()
  */
 function scheduleScrollStops() {
   if (scrollStopsPending) return;
@@ -158,39 +165,139 @@ function setFull(on) {
 action('toggleFull', () => setFull(!App.full));
 
 /**
- * Appelle : $(), Editor.isOpen(), refreshLayout(), scheduleScrollStops(), setFull(), setListWidth(),
- *   updateSplitterValue()
- * Appelée par : init()
+ * Hauteur affichée de la légende, en px entiers.
+ * Appelle : $()
+ * Appelée par : initLayout(), legendBounds(), updateLegendSplitterValue()
  */
-function initLayout() {
-  const sep = $('splitter');
+function legendHeight() { return Math.round($('legend').getBoundingClientRect().height); }
+
+/**
+ * Bornes de la hauteur de la légende (EF-153) : au moins une ligne (marges, bordures et première entrée, ou le
+ * min-height CSS s'il est plus grand) ; au plus ce qui laisse au planning sa hauteur minimale, lue dans le CSS (200 px,
+ * « Écran fixe ») pour n'avoir qu'une source. Mesurées à la demande (focus, touche, début d'un glisser), jamais au rendu.
+ * Appelle : $(), legendHeight()
+ * Appelée par : setLegendHeight(), updateLegendSplitterValue()
+ */
+function legendBounds() {
+  const cs = getComputedStyle($('legend'));
+  const px = k => parseFloat(cs[k]) || 0;
+  const li = $('legend-body').querySelector('li');
+  const line = li ? li.getBoundingClientRect().height : 20;
+  const min = Math.ceil(Math.max(px('minHeight'), px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') + line));
+  const planner = $('planner');
+  const room = Math.floor(legendHeight() + planner.getBoundingClientRect().height - (parseFloat(getComputedStyle(planner).minHeight) || 0));
+  return { min, max: Math.max(min, room) };
+}
+
+/**
+ * Valeur annoncée par la barre planning / légende : hauteur de la légende et ses bornes. b (facultatif) : bornes déjà
+ * mesurées ; avec une hauteur imposée, la valeur est App.legendH, sans nouvelle mesure.
+ * Appelle : $(), legendBounds(), legendHeight(), t()
+ * Appelée par : initLayout(), setLegendHeight()
+ */
+function updateLegendSplitterValue(b) {
+  if (!FIXED_SCREEN.matches || App.full) return; // barre masquée : rien à mesurer
+  const sep = $('legend-splitter');
+  if (!b || !b.min) b = legendBounds(); // appelée aussi comme gestionnaire de focus (b est alors l'événement)
+  const now = App.legendH != null ? App.legendH : legendHeight();
+  sep.setAttribute('aria-valuemin', String(b.min));
+  sep.setAttribute('aria-valuemax', String(b.max));
+  const v = Math.max(b.min, Math.min(b.max, now));
+  sep.setAttribute('aria-valuenow', String(v));
+  sep.setAttribute('aria-valuetext', t('lay.sizePx', { n: v }));
+}
+
+/**
+ * Pose (ou retire, h = null) la hauteur imposée de la légende, bornée par legendBounds(). Sans effet hors de l'écran
+ * fixe et en plein écran, où la barre n'est pas affichée (la légende y suit EF-151).
+ * Appelle : $(), legendBounds(), scheduleScrollStops(), updateLegendSplitterValue()
+ * Appelée par : initLayout()
+ */
+function setLegendHeight(h) {
+  if (!FIXED_SCREEN.matches || App.full) return; // barre masquée (petit écran, plein écran)
+  const leg = $('legend');
+  let b = null;
+  if (h == null) {
+    App.legendH = null;
+    leg.classList.remove('legend-sized');
+    leg.style.removeProperty('--legend-h');
+  } else {
+    b = legendBounds(); // une seule mesure : la valeur annoncée reprend ces bornes
+    App.legendH = Math.max(b.min, Math.min(b.max, Math.round(h)));
+    leg.style.setProperty('--legend-h', App.legendH + 'px');
+    leg.classList.add('legend-sized');
+  }
+  updateLegendSplitterValue(b);
+  scheduleScrollStops();
+}
+
+/**
+ * Branche un séparateur réglable (EF-108 liste / Gantt, EF-153 planning / légende) : glisser à la souris ou au doigt,
+ * flèches (SPLIT_STEP px, Maj : cinq fois plus), Début ou double-clic pour revenir à la taille automatique, valeur
+ * annoncée au focus. o.measure() donne la taille réglée en px, o.set(px | null) la pose, o.update() met à jour les
+ * attributs aria ; o.axis vaut 'x' ou 'y' ; o.less / o.more sont les touches qui diminuent / augmentent la taille ;
+ * o.sign vaut 1 si le geste vers la droite (ou le bas) augmente la taille, -1 sinon. Pendant un glisser, les
+ * déplacements sont regroupés à raison d'un réglage par image (requestAnimationFrame) : chaque réglage mesure la mise
+ * en page, inutile de le faire plus souvent que l'écran ne se redessine (GR491_Frontend_10).
+ * Appelle : aucune
+ * Appelée par : initLayout()
+ */
+function bindSeparator(sep, o) {
   sep.addEventListener('keydown', ev => {
-    const cur = Math.round($('list').getBoundingClientRect().width);
     const step = ev.shiftKey ? SPLIT_STEP * 5 : SPLIT_STEP;
-    if (ev.key === 'ArrowLeft') setListWidth(cur - step);
-    else if (ev.key === 'ArrowRight') setListWidth(cur + step);
-    else if (ev.key === 'Home') setListWidth(null);
+    if (ev.key === o.less) o.set(o.measure() - step);
+    else if (ev.key === o.more) o.set(o.measure() + step);
+    else if (ev.key === 'Home') o.set(null);
     else return;
     ev.preventDefault();
   });
-  sep.addEventListener('dblclick', () => setListWidth(null));
-  sep.addEventListener('focus', updateSplitterValue);
+  sep.addEventListener('dblclick', () => o.set(null));
+  sep.addEventListener('focus', o.update);
+  const pos = ev => (o.axis === 'y' ? ev.clientY : ev.clientX);
   sep.addEventListener('pointerdown', ev => {
     if (ev.button !== 0 && ev.pointerType === 'mouse') return;
     ev.preventDefault();
     sep.setPointerCapture(ev.pointerId);
-    const x0 = ev.clientX, w0 = $('list').getBoundingClientRect().width;
-    const move = e => setListWidth(w0 + e.clientX - x0);
-    const up = () => { sep.removeEventListener('pointermove', move); sep.removeEventListener('pointerup', up); sep.removeEventListener('pointercancel', up); };
+    const p0 = pos(ev), s0 = o.measure();
+    let last = p0, frame = 0;
+    const apply = () => { frame = 0; o.set(s0 + o.sign * (last - p0)); };
+    const move = e => { last = pos(e); if (!frame) frame = requestAnimationFrame(apply); };
+    const up = () => {
+      if (frame) { cancelAnimationFrame(frame); apply(); } // dernière position appliquée tout de suite
+      sep.removeEventListener('pointermove', move); sep.removeEventListener('pointerup', up); sep.removeEventListener('pointercancel', up);
+    };
     sep.addEventListener('pointermove', move);
     sep.addEventListener('pointerup', up);
     sep.addEventListener('pointercancel', up);
   });
+}
+
+/**
+ * Appelle : $(), bindSeparator(), Editor.isOpen(), legendHeight(), refreshLayout(), scheduleScrollStops(), setFull(),
+ *   setLegendHeight(), setListWidth(), updateLegendSplitterValue(), updateSplitterValue()
+ * Appelée par : init()
+ */
+function initLayout() {
+  bindSeparator($('splitter'), { axis: 'x', sign: 1, less: 'ArrowLeft', more: 'ArrowRight', set: setListWidth,
+    measure: () => $('list').getBoundingClientRect().width, update: updateSplitterValue });
+  // Vers le haut, la légende grandit ; vers le bas, le planning grandit (A.9, ligne 6).
+  bindSeparator($('legend-splitter'), { axis: 'y', sign: -1, less: 'ArrowDown', more: 'ArrowUp', set: setLegendHeight,
+    measure: legendHeight, update: updateLegendSplitterValue });
   // Défilement vertical commun : la liste et le Gantt défilent chacun dans leur zone (barres horizontales toujours visibles).
   const list = $('list'), gantt = $('gantt');
   const mirror = (from, to) => from.addEventListener('scroll', () => { if (to.scrollTop !== from.scrollTop) to.scrollTop = from.scrollTop; }, { passive: true });
   mirror(list, gantt); mirror(gantt, list);
-  window.addEventListener('resize', () => { scheduleScrollStops(); if (App.listW != null) setListWidth(App.listW); else updateSplitterValue(); });
+  // Redimensionnement : un seul recalcul par image, quel que soit le nombre d'événements (GR491_Frontend_10).
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      scheduleScrollStops();
+      if (App.listW != null) setListWidth(App.listW); else updateSplitterValue();
+      if (App.legendH != null) setLegendHeight(App.legendH); // reborne la hauteur choisie (sans effet hors écran fixe)
+    });
+  });
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && App.full && !ev.defaultPrevented && !document.querySelector('dialog[open]') && !(typeof Editor !== 'undefined' && Editor.isOpen())) {
       ev.preventDefault(); setFull(false);
@@ -198,4 +305,5 @@ function initLayout() {
   });
   refreshLayout();
   updateSplitterValue();
+  updateLegendSplitterValue();
 }
