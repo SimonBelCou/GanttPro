@@ -20,7 +20,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [taux-14-clavier.md](taux-14-clavier.md) | Les profils et les taux s'utilisent au clavier, avec des champs nommés pour un lecteur d'écran, y compris en thème sombre | #14 | 10 minutes | faite le 7 décembre 2026 |
 | [taux-15-controle-final.md](taux-15-controle-final.md) | Dernière vérification avant de valider la mise à jour de l'étape C | #14 | 3 minutes | faite le 7 décembre 2026 |
 | [fenetres-01-annuler-et-croix.md](fenetres-01-annuler-et-croix.md) | Ctrl + Z marche sans fermer une fenêtre ; la croix reste en haut à droite quel que soit le défilement | #14 | 6 minutes | faite le 7 décembre 2026 |
-| [taux-profils-accessibilite.md](taux-profils-accessibilite.md) | Titres des profils de coût, étiquette visible des taux, erreur de la fenêtre Ressources lue | #26 | 10 min | à faire |
+| [taux-profils-accessibilite.md](taux-profils-accessibilite.md) | Titres des profils de coût, étiquette visible des taux, erreur de la fenêtre Ressources lue | #26 | 10 min | faite le 7 décembre 2026 |
 | [taux-fiche-ressource-sans-taux.md](taux-fiche-ressource-sans-taux.md) | « sans taux » au lieu de 0,00 € dans la fiche d'une ressource, coût partiel, export inchangé | #26 | 8 min | faite le 7 décembre 2026 |
 | [taux-export-anonyme-profils.md](taux-export-anonyme-profils.md) | Profils renommés « Profil 1… » dans un export sans noms de personnes, aide sous le nom du profil | #26 | 12 min | faite le 7 décembre 2026 |
 | [montants-masques-texte.md](montants-masques-texte.md) | Montants masqués affichés en texte « •••• » lu « montant masqué » | #26 | 10 min | à faire |
