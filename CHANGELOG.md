@@ -83,6 +83,8 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   CRLF). Le dépôt était déjà entièrement en LF : la renormalisation ne change aucun fichier, `GanttPro.html` est identique.
 
 ### Budget, étape C : corrections des revues numérique responsable (après la PR #14)
+- Boutons à bascule (« Masquer les montants », « Liens », « Plein écran du Gantt ») : l'état enfoncé se voit (fond plein et
+  ombre intérieure), et plus seulement pour les lecteurs d'écran (recette du 7 décembre 2026, fiche Montants masqués).
 - Accessibilité : erreur de la fenêtre Ressources restituée aux lecteurs d'écran (`role="alert"`, RGAA 11.10) ; chaque
   carte de la fenêtre « Profils de coût » a un titre `h3` qui la nomme (RGAA 9.1) ; le champ de taux a une étiquette
   visible « Taux par jour (€) » contenue dans son nom accessible (RGAA 11.2, WCAG 2.5.3).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3ohbjXKIbTWQxXzyk4N1wr2R6gLTMsH8pM9nNCWWhCs='; style-src 'sha256-KekKYhul7Ng0nTqJxGN/fQx7PZdRluM5/FCAePlQk5M='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3ohbjXKIbTWQxXzyk4N1wr2R6gLTMsH8pM9nNCWWhCs='; style-src 'sha256-VOhtQokhYHlNqtSyCWEfZ/prK2UaGPwNyXmHPumB5qI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -53,6 +53,14 @@ button {
   background: var(--panel-2); cursor: pointer;
 }
 button:hover { border-color: var(--accent); }
+/* Bouton à bascule enfoncé (aria-pressed) : fond plein et ombre intérieure, pour que l'état se voie et pas
+   seulement s'entende (recette du 7 décembre 2026, « Masquer les montants »). La forme (ombre) double la couleur
+   (WCAG 1.4.1) ; le contraste texte / fond reprend celui des boutons principaux (accent / accent-ink). */
+button[aria-pressed="true"] {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .35);
+}
+@media (forced-colors: active) { button[aria-pressed="true"] { background: Highlight; color: HighlightText; } }
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 button.danger { color: var(--critical); border-color: var(--critical); background: transparent; }

@@ -195,8 +195,13 @@ def main():
         pg.click('#btn-undo')
 
         # ── R-78 : masquage ──────────────────────────────────────────────────────────────────
-        pg.click('#btn-mask')
+        look = "(() => { const c = getComputedStyle(document.getElementById('btn-mask')); return [c.backgroundColor, c.boxShadow]; })()"
+        look_off = pg.evaluate(look)
+        pg.click('#btn-mask'); pg.mouse.move(0, 0)
         check('masquage : bouton à bascule enfoncé', pg.get_attribute('#btn-mask', 'aria-pressed') == 'true')
+        # Recette du 7 décembre 2026 (fiche Montants masqués, étape 1) : l'état enfoncé doit aussi se voir.
+        look_on = pg.evaluate(look)
+        check('masquage : le bouton enfoncé se voit (fond et ombre intérieure)', look_on[0] != look_off[0] and 'inset' in look_on[1], f'{look_off} → {look_on}')
         check('masquage : « •••• » dans la colonne, sans montant', '••••' in cell('T1') and '100' not in cell('T1'), cell('T1'))
         check('masquage : nom accessible « montant masqué »', 'montant masqué' in pg.evaluate("document.querySelector('#task-rows tr[data-id=\"T1\"] td.money').textContent"))
         open_task('T1')
