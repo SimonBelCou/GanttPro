@@ -174,12 +174,13 @@ const I18n = (() => {
     'rt.delete': 'Supprimer le profil {name}', 'rt.deleteTitle': 'Supprimer le profil {name} ?',
     'rt.deleteUsed': { one: '{count} ressource perdra son profil et ne sera plus valorisée.', other: '{count} ressources perdront leur profil et ne seront plus valorisées.' },
     'rt.usedBy': { one: '{count} ressource utilise ce profil.', other: '{count} ressources utilisent ce profil.' },
-    'rt.none': 'Aucun profil', 'rt.profile': 'Profil de coût', 'rt.rateCol': 'Taux par jour', 'rt.noRate': 'sans taux',
+    'rt.none': 'Aucun profil', 'rt.profile': 'Profil de coût', 'rt.rateCol': 'Taux par jour', 'rt.noRate': 'sans taux', 'rt.partialRow': 'partiel',
     'rt.srcProfile': 'profil', 'rt.srcOwn': 'nominatif',
     'rt.lines': 'Taux par jour ouvré', 'rt.from': 'À partir du', 'rt.fromStart': 'Depuis le début', 'rt.rate': 'Taux par jour',
     'rt.addLine': 'Ajouter une ligne de taux', 'rt.removeLine': 'Supprimer la ligne de taux {name}',
     'rt.errDup': 'Deux lignes de taux ne peuvent pas commencer le même jour.', 'rt.errMax': 'Au plus {max} lignes de taux.',
     'rt.errDate': 'Date de début : saisir une date valide.',
+    'rt.nameHint': "Intitulé de fonction (ex. Chef de projet), jamais le nom d'une personne",
     'rt.maskedLines': 'Les montants sont masqués : désactivez « Masquer les montants » pour modifier les taux.',
     'rt.own.hint': 'Facultatif, réservé à un prestataire externe : ces lignes remplacent le taux du profil.',
     'rt.own.clear': 'Supprimer le taux nominatif',
@@ -325,7 +326,7 @@ const I18n = (() => {
     'hol.mlk': 'Jour de Martin Luther King', 'hol.presidents': 'Jour de Washington (Presidents’ Day)', 'hol.memorial': 'Memorial Day',
     'hol.juneteenth': 'Juneteenth', 'hol.independence': "Fête de l'Indépendance", 'hol.laborDay': 'Fête du Travail (Labor Day)',
     'hol.columbus': 'Columbus Day', 'hol.veterans': 'Veterans Day', 'hol.thanksgiving': 'Thanksgiving', 'hol.swissNational': 'Fête nationale suisse',
-    'init.project': 'Nouveau projet', 'init.task': 'Renommer cette tâche…', 'init.resource': 'Ressource', 'init.category': 'Général',
+    'init.project': 'Nouveau projet', 'init.task': 'Renommer cette tâche…', 'init.resource': 'Ressource', 'init.profile': 'Profil', 'init.category': 'Général',
     'top.leveling': 'Charge des ressources', 'lvl.level': 'Nivellement automatique', 'lvl.smooth': 'Lissage dans la marge', 'lvl.off': 'Sans nivellement',
     'top.resolve': 'Résoudre…',
     'rsv.title': 'Résoudre les conflits', 'rsv.none': 'Aucun conflit : rien à résoudre.',
@@ -653,12 +654,13 @@ const I18n = (() => {
     'rt.delete': 'Delete profile {name}', 'rt.deleteTitle': 'Delete profile {name}?',
     'rt.deleteUsed': { one: '{count} resource will lose its profile and will no longer be costed.', other: '{count} resources will lose their profile and will no longer be costed.' },
     'rt.usedBy': { one: '{count} resource uses this profile.', other: '{count} resources use this profile.' },
-    'rt.none': 'No profile', 'rt.profile': 'Cost profile', 'rt.rateCol': 'Daily rate', 'rt.noRate': 'no rate',
+    'rt.none': 'No profile', 'rt.profile': 'Cost profile', 'rt.rateCol': 'Daily rate', 'rt.noRate': 'no rate', 'rt.partialRow': 'partial',
     'rt.srcProfile': 'profile', 'rt.srcOwn': 'personal',
     'rt.lines': 'Rate per working day', 'rt.from': 'From', 'rt.fromStart': 'From the start', 'rt.rate': 'Daily rate',
     'rt.addLine': 'Add a rate line', 'rt.removeLine': 'Remove rate line {name}',
     'rt.errDup': 'Two rate lines cannot start on the same day.', 'rt.errMax': 'At most {max} rate lines.',
     'rt.errDate': 'Start date: enter a valid date.',
+    'rt.nameHint': "Job title (e.g. Project manager), never a person's name",
     'rt.maskedLines': 'Amounts are hidden: turn off “Hide amounts” to edit the rates.',
     'rt.own.hint': 'Optional, for an external contractor: these lines replace the profile rate.',
     'rt.own.clear': 'Remove the personal rate',
@@ -1004,7 +1006,7 @@ const I18n = (() => {
     'list.shift': '{count} d shift ({res}: {why})', 'why.overload': 'overload', 'why.absence': 'absence',
     'edit.shift': { one: 'Shifted by {count} working day by levelling ({res}: {why}). Without it, it would start on {date}.', other: 'Shifted by {count} working days by levelling ({res}: {why}). Without it, it would start on {date}.' },
     'alert.smooth': '{task} does not fit in its slack: the overload of {res} is not smoothed',
-    'init.project': 'New project', 'init.task': 'Rename this task…', 'init.resource': 'Resource', 'init.category': 'General',
+    'init.project': 'New project', 'init.task': 'Rename this task…', 'init.resource': 'Resource', 'init.profile': 'Profile', 'init.category': 'General',
     'legend.label': 'Legend', 'legend.critical': 'Critical task (●)', 'legend.forced': 'Fixed date (📌)', 'legend.milestone': 'Milestone (◆)', 'legend.baseline': 'Baseline (thin bar)', 'legend.today': 'Today', 'legend.conflict': 'In conflict (⚠)', 'legend.resources': 'Resources', 'legend.statuses': 'Statuses',
   };
 
@@ -1072,7 +1074,7 @@ const I18n = (() => {
   /**
    * Date longue : « lun. 05 janv. 2026 » / « Mon 05 Jan 2026 » (RG-32).
    * Appelle : Dates.weekday(), Dates.ymd()
-   * Appelée par : 22 fonctions (usage général)
+   * Appelée par : 23 fonctions (usage général)
    */
   function date(dn) {
     if (dn == null) return '';
@@ -1093,7 +1095,7 @@ const I18n = (() => {
   const numDateCache = new Map(); // un grand projet affiche des milliers de fois les mêmes jours (EX-25)
   /**
    * Appelle : Dates.ymd()
-   * Appelée par : buildPrintGantt(), renderList()
+   * Appelée par : buildPrintGantt(), listRow()
    */
   function numDate(dn, short = false) {
     if (dn == null) return '';

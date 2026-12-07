@@ -39,6 +39,14 @@ const moneyAxis = scale => ({
 });
 
 /**
+ * Coût des ressources d'une ligne : quand une de ses affectations a des jours sans taux (RG-57), « (partiel) », ou
+ * « (sans taux) » si rien n'a pu être valorisé ; le montant n'est jamais pris pour complet (CLAUDE.md §11).
+ * Appelle : h(), Money.node(), t()
+ * Appelée par : paintRatesCost()
+ */
+const rateCostCell = c => h('td', { class: 'num' }, Money.node(c.cents), c.unrated ? h('span', { class: 'hint', text: ` (${t(c.cents ? 'rt.partialRow' : 'rt.noRate')})` }) : null);
+
+/**
  * Appelle : 19 fonctions
  * Appelée par : paintDashboard()
  */
@@ -85,7 +93,8 @@ function paintBudget(panel) {
 /**
  * Coût des ressources (étape C, EF-149, RG-55 à RG-58) : tableau par ressource, comparé au budget saisi des tâches, qui reste
  * la référence du BAC (A.8 ligne 18). Le total est dit PARTIEL quand une affectation n'a pas de taux pour tous ses jours.
- * Appelle : amountCell(), budgetTile(), h(), Money.node(), pdText(), Rates.compute(), rateTodayNode(), t()
+ * Appelle : amountCell(), budgetTile(), h(), Money.node(), pdText(), rateCostCell(), Rates.compute(),
+ *   rateTodayNode(), t()
  * Appelée par : paintBudget()
  */
 function paintRatesCost(panel, tot) {
@@ -94,7 +103,7 @@ function paintRatesCost(panel, tot) {
   const rows = P.resources.filter(r => costs.byRes.get(r.id).assignments > 0).map(r => {
     const c = costs.byRes.get(r.id), pf = (P.profiles || []).find(x => x.id === r.profile);
     return h('tr', {}, h('th', { scope: 'row', text: r.name }), h('td', { text: pf ? pf.name : '' }), h('td', { class: 'num', text: pdText(c.pd) }),
-      h('td', { class: 'num' }, rateTodayNode(r)), amountCell(c.cents), amountCell(c.est));
+      h('td', { class: 'num' }, rateTodayNode(r)), rateCostCell(c), amountCell(c.est));
   });
   const tt = costs.total;
   panel.append(h('section', { class: 'dash-section', id: 'bud-rates', aria: { labelledby: 'bud-rates-h' } },
@@ -107,7 +116,7 @@ function paintRatesCost(panel, tot) {
       h('caption', { class: 'sr-only', text: t('rt.tab') }),
       h('thead', {}, h('tr', {}, [t('rt.colRes'), t('rt.colProfile'), t('rt.colPd'), t('rt.colRate'), t('rt.colCost'), t('rt.colEst')].map(x => h('th', { scope: 'col', text: x })))),
       h('tbody', {}, rows),
-      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), h('td'), h('td', { class: 'num', text: pdText(tt.pd) }), h('td'), amountCell(tt.cents), amountCell(tt.est))))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', text: t('bud.sum') }), h('td'), h('td', { class: 'num', text: pdText(tt.pd) }), h('td'), rateCostCell(tt), amountCell(tt.est))))),
     h('p', { class: 'hint', text: t('rt.estNote') })));
 }
 
@@ -143,7 +152,8 @@ function evmTile(label, node, r) {
  * Appelée par : paintEvm()
  */
 function cpiSpiDiagram(res) {
-  const W = 360, H = 300, m = { l: 44, r: 16, t: 14, b: 38 }, MAX = 2;
+  // Marge haute de 30 : le titre « SPI » se place au-dessus de la graduation « 2,0 », sans la chevaucher.
+  const W = 360, H = 300, m = { l: 44, r: 16, t: 30, b: 38 }, MAX = 2;
   const px = v => m.l + (Math.min(Math.max(v, 0), MAX) / MAX) * (W - m.l - m.r);
   const py = v => H - m.b - (Math.min(Math.max(v, 0), MAX) / MAX) * (H - m.t - m.b);
   const ok = res.cpi.value != null && res.spi.value != null;
@@ -157,7 +167,7 @@ function cpiSpiDiagram(res) {
       svg('text', { x: px(v), y: H - m.b + 16, class: 'axis', 'text-anchor': 'middle', text: I18n.number(v, 1) }));
   }
   c.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, class: 'axis', 'text-anchor': 'middle', text: t('evm.axisCpi') }),
-    svg('text', { x: 10, y: m.t + 8, class: 'axis', text: t('evm.axisSpi') }));
+    svg('text', { x: m.l - 6, y: m.t - 12, class: 'axis', 'text-anchor': 'end', text: t('evm.axisSpi') }));
   for (const p of App.project.statusPoints) if (p.cpi != null && p.spi != null) c.append(svg('circle', { cx: px(p.cpi / 100), cy: py(p.spi / 100), r: 3.5, class: 'pt' }));
   if (ok) c.append(svg('circle', { cx: px(res.cpi.value), cy: py(res.spi.value), r: 6, class: 'now' }));
   return c;
