@@ -265,11 +265,21 @@ function init() {
   window.addEventListener('pagehide', () => Recovery.flushSync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Recovery.flushSync(); });
   // Champs de saisie : le texte existant est sélectionné à l'arrivée, le premier caractère tapé le remplace (aucune
-  // sélection à faire à la main). Le clic de souris ne doit pas défaire cette sélection.
+  // sélection à faire à la main). Le premier clic de souris après l'arrivée du focus (clic qui donne le focus, ou
+  // clic dans un champ déjà focalisé à l'ouverture d'une fiche) ne doit pas défaire cette sélection. Chromium la
+  // défait au relâchement : preventDefault sur mouseup suffit. Firefox la défait dès l'appui (le curseur est posé à
+  // l'endroit cliqué) : au relâchement, on resélectionne tout si le champ a toujours le focus et que la sélection est
+  // vide (un glisser qui a sélectionné une partie du texte est respecté). Les clics suivants posent le curseur.
   let pickedInput = null;
   const isTextField = el => el instanceof HTMLInputElement && ['text', 'search', 'number', 'email', 'url', 'tel', ''].includes(el.type) && !el.readOnly && !el.disabled;
   document.addEventListener('focusin', ev => { if (isTextField(ev.target)) { ev.target.select(); pickedInput = ev.target; } });
-  document.addEventListener('mouseup', ev => { if (pickedInput && ev.target === pickedInput) ev.preventDefault(); pickedInput = null; }, true);
+  document.addEventListener('mouseup', ev => {
+    const field = pickedInput;
+    pickedInput = null;
+    if (!field || ev.target !== field || document.activeElement !== field) return;
+    ev.preventDefault();
+    if (field.selectionStart === field.selectionEnd) field.select();
+  }, true);
   // Import par glisser-déposer (EF-52).
   document.addEventListener('dragover', ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); });
   document.addEventListener('drop', async ev => {

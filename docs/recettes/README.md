@@ -19,6 +19,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [taux-13-supprimer-profil.md](taux-13-supprimer-profil.md) | Supprimer un profil demande confirmation et peut être annulé, profil des ressources compris | #14 | 5 minutes | faite le 7 décembre 2026 (étape 5 : focus corrigé sous Firefox, revérifié) |
 | [taux-14-clavier.md](taux-14-clavier.md) | Les profils et les taux s'utilisent au clavier, avec des champs nommés pour un lecteur d'écran, y compris en thème sombre | #14 | 10 minutes | faite le 7 décembre 2026 |
 | [taux-15-controle-final.md](taux-15-controle-final.md) | Dernière vérification avant de valider la mise à jour de l'étape C | #14 | 3 minutes | faite le 7 décembre 2026 |
+| [saisie-01-selection-firefox.md](saisie-01-selection-firefox.md) | Sous Firefox, cliquer dans un champ sélectionne tout son texte ; la première lettre tapée le remplace | #29 | 2 minutes | faite le 7 décembre 2026 |
 | [fenetres-01-annuler-et-croix.md](fenetres-01-annuler-et-croix.md) | Ctrl + Z marche sans fermer une fenêtre ; la croix reste en haut à droite quel que soit le défilement | #14 | 6 minutes | faite le 7 décembre 2026 |
 | [taux-profils-accessibilite.md](taux-profils-accessibilite.md) | Titres des profils de coût, étiquette visible des taux, erreur de la fenêtre Ressources lue | #26 | 10 min | faite le 7 décembre 2026 |
 | [taux-fiche-ressource-sans-taux.md](taux-fiche-ressource-sans-taux.md) | « sans taux » au lieu de 0,00 € dans la fiche d'une ressource, coût partiel, export inchangé | #26 | 8 min | faite le 7 décembre 2026 |
@@ -28,7 +29,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 
 ## Ordre conseillé
 
-Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neuf, sauf la fiche 15, à faire en dernier. La fiche Fenêtres 1 se fait à tout moment.
+Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neuf, sauf la fiche 15, à faire en dernier. Les fiches Fenêtres 1 et Saisie 1 se font à tout moment.
 
 ## Mode d'emploi
 

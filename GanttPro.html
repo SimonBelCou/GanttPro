@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XC40PHH+BVx+DAwd6z1Jz7bkCj1bGDnkdod+dl/bh04='; style-src 'sha256-VOhtQokhYHlNqtSyCWEfZ/prK2UaGPwNyXmHPumB5qI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uw/KVwOC7W7wR+JZNGXQHznLqYsEFP1ujQpgJJZZVIU='; style-src 'sha256-VOhtQokhYHlNqtSyCWEfZ/prK2UaGPwNyXmHPumB5qI='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -13175,11 +13175,21 @@ function init() {
   window.addEventListener('pagehide', () => Recovery.flushSync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Recovery.flushSync(); });
   // Champs de saisie : le texte existant est sélectionné à l'arrivée, le premier caractère tapé le remplace (aucune
-  // sélection à faire à la main). Le clic de souris ne doit pas défaire cette sélection.
+  // sélection à faire à la main). Le premier clic de souris après l'arrivée du focus (clic qui donne le focus, ou
+  // clic dans un champ déjà focalisé à l'ouverture d'une fiche) ne doit pas défaire cette sélection. Chromium la
+  // défait au relâchement : preventDefault sur mouseup suffit. Firefox la défait dès l'appui (le curseur est posé à
+  // l'endroit cliqué) : au relâchement, on resélectionne tout si le champ a toujours le focus et que la sélection est
+  // vide (un glisser qui a sélectionné une partie du texte est respecté). Les clics suivants posent le curseur.
   let pickedInput = null;
   const isTextField = el => el instanceof HTMLInputElement && ['text', 'search', 'number', 'email', 'url', 'tel', ''].includes(el.type) && !el.readOnly && !el.disabled;
   document.addEventListener('focusin', ev => { if (isTextField(ev.target)) { ev.target.select(); pickedInput = ev.target; } });
-  document.addEventListener('mouseup', ev => { if (pickedInput && ev.target === pickedInput) ev.preventDefault(); pickedInput = null; }, true);
+  document.addEventListener('mouseup', ev => {
+    const field = pickedInput;
+    pickedInput = null;
+    if (!field || ev.target !== field || document.activeElement !== field) return;
+    ev.preventDefault();
+    if (field.selectionStart === field.selectionEnd) field.select();
+  }, true);
   // Import par glisser-déposer (EF-52).
   document.addEventListener('dragover', ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); });
   document.addEventListener('drop', async ev => {
