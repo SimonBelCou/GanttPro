@@ -840,6 +840,19 @@ def main():
         check('EF-147 : « Aucun profil » retire le profil d\'une ressource, le focus reste sur la liste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == '' and 'sans taux' in sp(pg.inner_text('#res-win')) and pg.evaluate("document.activeElement.dataset.change") == 'resProfile')
         pg.select_option('#res-win select[data-change=resProfile] >> nth=0', 'P1'); pg.wait_for_timeout(100)
         check('retour au profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1' and '400,00 €' in sp(pg.inner_text('#res-win')))
+        # Recette Taux 4, étape 6 (7 décembre 2026) : annuler depuis une fenêtre, sans la fermer. Le focus est sur la liste.
+        pg.keyboard.press('Control+z'); pg.wait_for_timeout(120)
+        check('Ctrl + Z dans la fenêtre Ressources : le profil d\'Alice est retiré, la fenêtre reste ouverte et redessinée',
+              pg.locator('#res-win').count() == 1 and pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == '' and 'sans taux' in sp(pg.inner_text('#res-win')))
+        check('après Ctrl + Z, le focus reste sur la même liste', pg.evaluate("document.activeElement.dataset.change") == 'resProfile' and pg.evaluate("document.activeElement.dataset.arg") == 'R1')
+        check('l\'annulation est annoncée dans la fenêtre (la région de la page est inerte)', 'annul' in pg.evaluate("[...document.querySelectorAll('dialog[open]')].pop().querySelector('.dlg-live').textContent").lower())
+        pg.keyboard.press('Control+y'); pg.wait_for_timeout(120)
+        check('Ctrl + Y dans la fenêtre rétablit le profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1' and '400,00 €' in sp(pg.inner_text('#res-win')))
+        # Une confirmation ouverte au-dessus (fenêtre non vivante) bloque l'annulation : rien ne change sous elle.
+        pg.click('#res-win button[data-click="resDelete"] >> nth=0'); pg.wait_for_timeout(100)
+        pg.keyboard.press('Control+z'); pg.wait_for_timeout(120)
+        esc()
+        check('une confirmation ouverte bloque Ctrl + Z : Alice garde le profil Analyste', pg.input_value('#res-win select[data-change=resProfile] >> nth=0') == 'P1')
         # Recette Taux 2, étape 1 (7 décembre 2026) : avec les colonnes de taux, la fenêtre défilait en largeur et la croix
         # partait avec le contenu. La fenêtre s'élargit selon son contenu ; elle ne défile jamais en largeur ; la croix reste visible.
         for vw in (1500, 1000):
@@ -848,6 +861,18 @@ def main():
               return { over: d.scrollWidth - d.clientWidth, xIn: x.right <= r.right && x.left >= r.left, fits: d.querySelector('table').getBoundingClientRect().width <= d.querySelector('.dialog-body').clientWidth + 1 }; }""")
             ok = geo['over'] <= 1 and geo['xIn'] and (vw < 1100 or geo['fits'])
             check(f'fenêtre Ressources à {vw} px : pas de défilement de toute la fenêtre en largeur, croix visible' + (', tableau entier' if vw >= 1100 else ''), ok, geo)
+        # Croix fixe en haut à droite quel que soit l'axe de défilement : seul le corps défile, jamais la fenêtre.
+        pg.set_viewport_size({'width': 800, 'height': 360}); pg.wait_for_timeout(100)
+        geo = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), b = d.querySelector('.dialog-body'), x = () => d.querySelector('.dlg-x').getBoundingClientRect();
+          const before = x(); b.scrollTop = 9999; b.scrollLeft = 9999; const after = x(), r = d.getBoundingClientRect();
+          return { scrolls: b.scrollTop > 0 && b.scrollLeft > 0, dlgScroll: d.scrollHeight - d.clientHeight + d.scrollWidth - d.clientWidth,
+                   same: Math.abs(before.top - after.top) < 1 && Math.abs(before.left - after.left) < 1, xIn: after.right <= r.right && after.top >= r.top }; }""")
+        check('écran 800 × 360 : le corps défile dans les deux sens, la fenêtre jamais, et la croix ne bouge pas (en haut à droite)',
+              geo['scrolls'] and geo['dlgScroll'] <= 1 and geo['same'] and geo['xIn'], geo)
+        # Écran très bas (fort zoom) : toute la fenêtre défile, le corps garde sa hauteur (contenu atteignable).
+        pg.set_viewport_size({'width': 800, 'height': 280}); pg.wait_for_timeout(100)
+        low = pg.evaluate("(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); return { dlg: d.scrollHeight - d.clientHeight, body: d.querySelector('.dialog-body').clientHeight }; })()")
+        check("écran 800 × 280 : toute la fenêtre défile et le corps n'est pas écrasé", low['dlg'] > 0 and low['body'] > 150, low)
         pg.set_viewport_size({'width': 1500, 'height': 950})
 
         # Fiche d'une ressource : taux nominatif, jours-personne et coût.

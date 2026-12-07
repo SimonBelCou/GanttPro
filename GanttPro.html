@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jde7IyZEhRPxeXMYuOYmxUpunz9KQyrNepIo7XxgDbc='; style-src 'sha256-7Rc2iaezRXbCxYxdUH2fsYks2mLK5Y01J/RWApElRxc='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HcK+y8DHs2bL2g0k1CORrxJ4Gw1oA3qMjkgToYj3AVs='; style-src 'sha256-+3aDBcVGhz6KW4ghz2pr3LIn1BagP+m/mnWJQIJ1pMc='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -213,14 +213,25 @@ ul.rows input[type="number"] { width: 5.5rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
 
 /* Fenêtres */
-dialog.dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 1.2rem; width: min(520px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
+dialog.dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 1.2rem; width: min(520px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: hidden; }
 /* Fenêtre large : au moins 900 px, elle s'élargit selon son contenu (tableau à colonnes ajoutées) jusqu'à la largeur de l'écran. */
 dialog.dialog.wide { width: fit-content; min-width: min(900px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
-/* Titre et croix restent en haut à droite : l'en-tête est collé en haut au défilement vertical (top négatif = marge
-   intérieure de la fenêtre) et seul le corps défile en largeur, jamais toute la fenêtre (recette Taux 2, 7 décembre 2026). */
-.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; position: sticky; top: -1.2rem; z-index: 2; background: var(--panel); margin: -1.2rem -1.2rem 0; padding: 1.2rem 1.2rem 0; }
-.dialog-body { overflow-x: auto; min-width: 0; }
+/* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
+   les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */
+dialog.dialog[open] { display: flex; flex-direction: column; }
+dialog.dialog > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; flex: none; }
+/* Marge intérieure compensée (6 px, plus que le contour de focus : 3 px décalés de 2 px) : le contour des contrôles du
+   bord n'est pas rogné par le défilement (RGAA 10.7). */
+.dialog-body { overflow: auto; flex: 1 1 auto; min-height: 0; min-width: 0; padding: .375rem; margin: 0 -.375rem; }
+dialog.dialog > form > .actions { flex: none; }
+/* Écran très bas (fort zoom) : l'en-tête et les boutons fixes ne laisseraient presque rien au corps ; toute la fenêtre
+   défile alors de nouveau (RGAA 10.11, WCAG 1.4.10). */
+@media (max-height: 20em) {
+  dialog.dialog { overflow: auto; }
+  .dialog-body { flex: none; }
+}
 .dialog-head h2 { margin: 0 0 .5rem; flex: 1 1 auto; }
 button.dlg-mask { flex: 0 0 auto; min-height: 2.2rem; }
 button.dlg-mask[aria-pressed="true"] { font-weight: 700; }
@@ -5416,7 +5427,7 @@ function inkOn(hex) {
 let liveTimer = 0;
 /**
  * Message annoncé aux lecteurs d'écran (EX-02) et affiché brièvement.
- * Appelle : $()
+ * Appelle : $(), Dialog.announceTop()
  * Appelée par : 59 fonctions (usage général)
  */
 function announce(msg) {
@@ -5424,6 +5435,7 @@ function announce(msg) {
   live.textContent = '';
   clearTimeout(liveTimer);
   liveTimer = setTimeout(() => { live.textContent = msg; }, 30);
+  Dialog.announceTop(msg); // une fenêtre modale rend la région de la page inerte : la sienne prend le relais
 }
 
 // ── js/ui/10-storage.js ──
@@ -5669,10 +5681,12 @@ function initActions() {
  * annoncée comme un dialogue titré (EX-02). Plusieurs fenêtres peuvent s'empiler.
  *
  * Appelle : App, I18n
- * Appelée par : 22 modules et fichiers (voir Architecture.md)
+ * Appelée par : 24 modules et fichiers (voir Architecture.md)
  */
 const Dialog = (() => {
-  let seq = 0;
+  let seq = 0, liveTimer = 0;
+  // Fenêtres « vivantes » ouvertes : fenêtre → fonction qui la redessine d'après le projet (voir l'option `live`).
+  const lives = new Map();
 
   /**
    * @param {object} o
@@ -5682,12 +5696,15 @@ const Dialog = (() => {
    * @param {(value:string, dlg:HTMLDialogElement) => boolean|void} [o.onAction] renvoyer false garde la fenêtre ouverte
    * @param {string} [o.size] 'wide'
    * @param {boolean} [o.maskTool] ajoute dans l'en-tête le bouton « Masquer les montants » (même réglage que la barre du haut, RG-41)
+   * @param {() => (boolean|void)} [o.live] fenêtre qui affiche le projet et le modifie sans brouillon : la fonction la redessine
+   *   d'après le projet courant (renvoyer false la ferme, par exemple si l'objet affiché n'existe plus). Annuler et rétablir
+   *   (Ctrl + Z, Ctrl + Y) restent permis tant que toutes les fenêtres ouvertes sont vivantes (voir canUndo()).
    * @param {boolean|(() => boolean)} [o.guard] formulaire dont la saisie serait perdue : true = un champ a été modifié ; fonction = état « modifié » calculé par l'appelant. La croix et Échap demandent alors confirmation.
    * @returns {Promise<string>} valeur du bouton choisi, ou 'cancel'
    * Appelle : Dialog.confirm(), h(), I18n.t()
    * Appelée par : 32 fonctions (usage général)
    */
-  function open({ title, body = [], actions = [], onAction, size, guard, maskTool }) {
+  function open({ title, body = [], actions = [], onAction, size, guard, maskTool, live }) {
     const opener = document.activeElement;
     const id = 'dlg-' + (++seq);
     return new Promise(resolve => {
@@ -5700,12 +5717,15 @@ const Dialog = (() => {
         h('div', { class: 'dialog-head' }, h('h2', { id: id + '-title', text: title }),
           maskTool ? h('button', { type: 'button', class: 'dlg-mask', data: { click: 'toggleMask' }, aria: { pressed: String(!!App.maskAmounts) }, text: I18n.t('top.mask') }) : null, closeX),
         h('div', { class: 'dialog-body' }, body),
+        // Région annoncée propre à la fenêtre : celle de la page est inerte tant qu'une fenêtre modale est ouverte.
+        h('p', { class: 'sr-only dlg-live', aria: { live: 'polite' } }),
         h('div', { class: 'actions' }, buttons));
       const dlg = h('dialog', { class: ['dialog', size], aria: { labelledby: id + '-title' } }, form);
       let done = false;
       const finish = value => {
         if (done) return;
         done = true;
+        lives.delete(dlg);
         if (dlg.open) dlg.close();
         dlg.remove();
         if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
@@ -5736,6 +5756,7 @@ const Dialog = (() => {
       };
       closeX.addEventListener('click', requestClose);
       dlg.addEventListener('cancel', ev => { ev.preventDefault(); requestClose(); });
+      if (live) lives.set(dlg, { paint: live, close: () => finish('cancel') });
       document.body.append(dlg);
       dlg.showModal();
       const first = dlg.querySelector('[autofocus]') || dlg.querySelector('input, select, textarea, button:not(.dlg-x)') || closeX;
@@ -5765,7 +5786,58 @@ const Dialog = (() => {
     return v === 'ok';
   }
 
-  return { open, message, confirm };
+  /**
+   * Vrai si aucune fenêtre n'est ouverte, ou si toutes les fenêtres ouvertes sont vivantes : annuler ne fait alors perdre
+   * aucune saisie en cours (une fenêtre à brouillon, comme le calendrier, ou une confirmation bloque l'annulation).
+   * Appelle : aucune
+   * Appelée par : initKeyboard()
+   */
+  function canUndo() {
+    return [...document.querySelectorAll('dialog[open]')].every(d => lives.has(d));
+  }
+
+  /**
+   * Après une annulation ou un rétablissement : redessine les fenêtres vivantes ouvertes, ferme celles qui le demandent,
+   * puis rend le focus au même contrôle de la fenêtre du dessus (même id, ou même action et même argument) s'il existe
+   * encore, sinon à son premier contrôle.
+   * Appelle : aucune
+   * Appelée par : undoStep()
+   */
+  function repaintLive() {
+    const open = [...document.querySelectorAll('dialog[open]')].filter(d => lives.has(d));
+    if (!open.length) return;
+    const a = document.activeElement, top = open[open.length - 1];
+    let sel = null;
+    if (a && top.contains(a)) {
+      if (a.id) sel = '#' + CSS.escape(a.id);
+      else for (const k of ['click', 'change', 'input']) if (a.dataset && a.dataset[k]) { sel = `[data-${k}="${CSS.escape(a.dataset[k])}"]` + (a.dataset.arg ? `[data-arg="${CSS.escape(a.dataset.arg)}"]` : ''); break; }
+    }
+    for (const d of open) if (lives.get(d).paint() === false) lives.get(d).close();
+    const now = [...document.querySelectorAll('dialog[open]')].pop();
+    if (!now) return;
+    // Focus encore sur un contrôle de la fenêtre (croix, boutons du bas, non redessinés) ou rendu à l'ouvreur d'une fiche
+    // fermée : on ne le déplace pas.
+    const still = document.activeElement;
+    if (still && still !== document.body && still.isConnected && now.contains(still)) return;
+    const target = (now === top && sel && now.querySelector(sel)) || now.querySelector('.dialog-body input, .dialog-body select, .dialog-body textarea, .dialog-body button') || now.querySelector('.dlg-x');
+    if (target && document.activeElement !== target) target.focus();
+  }
+
+  /**
+   * Annonce dans la fenêtre du dessus (sa région est la seule restituée tant qu'elle est ouverte).
+   * Appelle : aucune
+   * Appelée par : announce()
+   */
+  function announceTop(msg) {
+    const d = [...document.querySelectorAll('dialog[open]')].pop();
+    const live = d && d.querySelector('.dlg-live');
+    if (!live) return;
+    live.textContent = '';
+    clearTimeout(liveTimer); // deux annonces rapprochées : seule la dernière est restituée, jamais dans le désordre
+    liveTimer = setTimeout(() => { live.textContent = msg; }, 30);
+  }
+
+  return { open, message, confirm, canUndo, repaintLive, announceTop };
 })();
 
 // ── js/ui/40-state.js ──
@@ -5860,7 +5932,8 @@ function loadProject(project) {
 }
 
 /**
- * Appelle : clone(), Editor.close(), Editor.isOpen(), Editor.open(), recompute(), Recovery.touch(), render()
+ * Appelle : clone(), Dialog.repaintLive(), Editor.close(), Editor.isOpen(), Editor.open(), recompute(),
+ *   Recovery.touch(), render()
  * Appelée par : action « redo », action « undo »
  */
 function undoStep(from, to) {
@@ -5874,6 +5947,7 @@ function undoStep(from, to) {
   // La fiche d'édition ouverte suit l'état rétabli : rechargée si la tâche existe encore, fermée sinon.
   if (editing) { if (App.selected === editing) Editor.open(editing); else Editor.close(); }
   render();
+  Dialog.repaintLive(); // annulation depuis une fenêtre (Ctrl + Z) : la fenêtre montre l'état rétabli
   Recovery.touch();
   return true;
 }
@@ -8779,7 +8853,7 @@ function resourcesWindow() {
   };
   resourcesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('dlg.resources'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('dlg.resources'), body: [body], size: 'wide', live: paint, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { resourcesWindow.paint = null; });
 }
 
@@ -8873,7 +8947,7 @@ function categoriesWindow() {
   };
   categoriesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('dlg.categories'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('dlg.categories'), body: [body], size: 'wide', live: paint, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { categoriesWindow.paint = null; });
 }
 
@@ -9035,7 +9109,7 @@ function tagsWindow() {
   };
   tagsWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('tags.title'), body: [body], actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
+  return Dialog.open({ title: t('tags.title'), body: [body], live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
 }
 /**
  * Appelle : tagsWindow()
@@ -9272,7 +9346,7 @@ function profilesWindow() {
   };
   profilesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('rt.title'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('rt.title'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => {
       profilesWindow.paint = null;
       if (resourcesWindow.paint) { resourcesWindow.paint(); const b = $('btn-profiles'); if (b) b.focus(); } // le bouton a été redessiné : le focus lui revient
@@ -9459,7 +9533,8 @@ function resourceSheet(id) {
   const body = h('div', { id: 'rs-win' });
   resourceSheet.body = body; resourceSheet.id = id;
   paintResourceSheet(body, id);
-  return Dialog.open({ title: t('rs.title', { name: r.name }), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  // Vivante : après une annulation, la fiche se redessine, ou se ferme si la ressource n'existe plus.
+  return Dialog.open({ title: t('rs.title', { name: r.name }), body: [body], size: 'wide', live: () => { if (!resById(id)) return false; paintResourceSheet(body, id); }, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { resourceSheet.body = null; if (resourcesWindow.paint) resourcesWindow.paint(); });
 }
 
@@ -9592,7 +9667,7 @@ function baselinesWindow() {
   };
   baselinesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('top.baselines'), body: [body], size: 'wide', maskTool: true, actions: [{ label: t('dlg.close'), value: 'close' }] })
+  return Dialog.open({ title: t('top.baselines'), body: [body], size: 'wide', maskTool: true, live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] })
     .then(() => { baselinesWindow.paint = null; });
 }
 
@@ -9889,7 +9964,7 @@ function columnsWindow() {
   };
   columnsWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('cols.title'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close' }] })
+  return Dialog.open({ title: t('cols.title'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] })
     .then(() => { columnsWindow.paint = null; });
 }
 
@@ -10188,7 +10263,7 @@ function dashboardWindow() {
   const body = h('div', { id: 'dash-win' });
   dashboardWindow.body = body;
   paintDashboard(body);
-  return Dialog.open({ title: t('top.dashboard'), body: [body], size: 'wide', maskTool: true, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('top.dashboard'), body: [body], size: 'wide', maskTool: true, live: () => paintDashboard(body), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { dashboardWindow.body = null; });
 }
 
@@ -10770,7 +10845,7 @@ function reportWindow() {
   const body = h('div', { id: 'rep-win' });
   reportWindow.body = body;
   paintReport(body);
-  return Dialog.open({ title: t('rep.title'), body: [body], size: 'wide', maskTool: true, actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { reportWindow.body = null; });
+  return Dialog.open({ title: t('rep.title'), body: [body], size: 'wide', maskTool: true, live: () => paintReport(body), actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { reportWindow.body = null; });
 }
 
 /**
@@ -11020,7 +11095,7 @@ function versionsWindow() {
   };
   versionsWindow.paint = paint;
   paint('#ver-name');
-  return Dialog.open({ title: t('top.versions'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { versionsWindow.paint = null; });
+  return Dialog.open({ title: t('top.versions'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { versionsWindow.paint = null; });
 }
 /**
  * Appelle : versionsWindow()
@@ -12834,7 +12909,7 @@ function applyTheme() {
 }
 
 /**
- * Appelle : $(), Editor.close(), Editor.isOpen(), saveToLibrary()
+ * Appelle : $(), Dialog.canUndo(), Editor.close(), Editor.isOpen(), saveToLibrary()
  * Appelée par : init()
  */
 function initKeyboard() {
@@ -12846,7 +12921,10 @@ function initKeyboard() {
       if (!document.querySelector('dialog[open]')) saveToLibrary();
       return;
     }
-    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !inField && !document.querySelector('dialog[open]')) {
+    // Annuler / rétablir : aussi dans une fenêtre vivante (Dialog.canUndo). Un champ de saisie de texte garde son
+    // annulation native ; une liste, une case ou un bouton n'en ont pas : le raccourci y annule le dernier changement.
+    const inText = ev.target.closest && ev.target.closest('textarea, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=color]):not([type=range])');
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !inText && Dialog.canUndo()) {
       const k = ev.key.toLowerCase();
       if (k === 'z' && !ev.shiftKey) { ev.preventDefault(); ACTIONS.undo(); }
       else if (k === 'y' || (k === 'z' && ev.shiftKey)) { ev.preventDefault(); ACTIONS.redo(); }

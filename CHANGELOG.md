@@ -42,6 +42,12 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
   - les fenêtres larges (Ressources avec les colonnes de taux) restaient à 900 px et défilaient en entier, croix de
     fermeture comprise : elles s'élargissent désormais selon leur contenu jusqu'à la largeur de l'écran, seul le corps
     défile en largeur et l'en-tête (titre, croix) reste en haut.
+- Demandes relevées en recette (fiches Taux 2 et 4, 7 décembre 2026) :
+  - Ctrl + Z et Ctrl + Y marchent dans les fenêtres qui modifient le projet (Ressources, Profils de coût, fiche d'une
+    ressource, Catégories, Étiquettes, Baselines, Colonnes, Versions, Tableau de bord, Rapport), qui se redessinent sans se fermer ;
+    sans effet sous une confirmation ou dans une fenêtre à brouillon. Les annonces faites pendant qu'une fenêtre est
+    ouverte passent par une région propre à la fenêtre (celle de la page est inerte) ;
+  - la fenêtre ne défile plus du tout : seul son corps défile, dans les deux sens, et la croix reste en haut à droite.
 
 ## 3.0.0
 

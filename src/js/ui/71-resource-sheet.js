@@ -72,7 +72,8 @@ function resourceSheet(id) {
   const body = h('div', { id: 'rs-win' });
   resourceSheet.body = body; resourceSheet.id = id;
   paintResourceSheet(body, id);
-  return Dialog.open({ title: t('rs.title', { name: r.name }), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  // Vivante : après une annulation, la fiche se redessine, ou se ferme si la ressource n'existe plus.
+  return Dialog.open({ title: t('rs.title', { name: r.name }), body: [body], size: 'wide', live: () => { if (!resById(id)) return false; paintResourceSheet(body, id); }, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { resourceSheet.body = null; if (resourcesWindow.paint) resourcesWindow.paint(); });
 }
 

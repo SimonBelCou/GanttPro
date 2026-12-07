@@ -199,7 +199,7 @@ function profilesWindow() {
   };
   profilesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('rt.title'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('rt.title'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => {
       profilesWindow.paint = null;
       if (resourcesWindow.paint) { resourcesWindow.paint(); const b = $('btn-profiles'); if (b) b.focus(); } // le bouton a été redessiné : le focus lui revient

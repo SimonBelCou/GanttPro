@@ -9,7 +9,7 @@
 - [ ] 3. Mettez la date de la dernière ligne à la même date que l'autre. → Attendu : refusé (« Deux lignes de taux ne peuvent pas commencer le même jour ») ; rien n'est modifié.
 - [ ] 4. Mettez une date plus ancienne. → Attendu : les lignes se retrient par date et le focus suit la ligne déplacée.
 - [ ] 5. Supprimez une ligne par son bouton ✕ (« Supprimer la ligne de taux … »). → Attendu : la ligne disparaît.
-- [ ] 6. Fermez la fenêtre (Échap), cliquez **Annuler** (barre du haut), puis rouvrez **Profils de coût…**. → Attendu : la ligne supprimée est rétablie. (La barre du haut n'est pas accessible tant qu'une fenêtre est ouverte.)
+- [ ] 6. Sans fermer la fenêtre, appuyez sur **Ctrl + Z**. → Attendu : la ligne supprimée est rétablie et la fenêtre reste ouverte.
 - [ ] 7. Fermez la fenêtre (Échap). Dans **Ressources**, choisissez « Chef de projet » comme profil de Bob. → Attendu : son taux du jour affiche le taux de la ligne en vigueur aujourd'hui ; le focus reste sur la liste.
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.

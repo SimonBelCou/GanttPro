@@ -86,7 +86,7 @@ function inkOn(hex) {
 let liveTimer = 0;
 /**
  * Message annoncé aux lecteurs d'écran (EX-02) et affiché brièvement.
- * Appelle : $()
+ * Appelle : $(), Dialog.announceTop()
  * Appelée par : 59 fonctions (usage général)
  */
 function announce(msg) {
@@ -94,4 +94,5 @@ function announce(msg) {
   live.textContent = '';
   clearTimeout(liveTimer);
   liveTimer = setTimeout(() => { live.textContent = msg; }, 30);
+  Dialog.announceTop(msg); // une fenêtre modale rend la région de la page inerte : la sienne prend le relais
 }
