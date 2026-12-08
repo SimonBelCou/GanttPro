@@ -10,6 +10,16 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+### Corrections
+- **Clic perdu sous Safari / WebKit** : après la saisie d'un champ (date de début du projet), le premier clic sur un
+  bouton de la barre d'outils (thème, langue, liens) n'était pas pris en compte, car `render()` réécrivait le
+  texte du bouton entre l'appui et le relâchement. `setText()` n'écrit un texte que s'il change. Test :
+  `tests/test_v3_clic_change.py` (échouait sous WebKit avant la correction). Révélé par le job WebKit.
+  Limite restante : un bouton que la saisie déplace (alertes ajoutées au-dessus) peut encore ignorer le premier clic (PCA).
+- **Journal muet sous Safari / WebKit** : GanttPro ouvert depuis un fichier ne signalait pas les erreurs imprévues que le
+  navigateur masque (« Script error. »). Elles sont notées `app.unexpected`, sans type ni origine, avec le bandeau
+  (RG-63). Tests : `tests/test_v3_journal.py` ; fiche `docs/recettes/webkit-02-erreur-masquee.md`.
+
 ### Ergonomie de l'écran principal (branche `claude/ergonomie-ecran-979ec7`)
 - **Légende fixée en bas de la fenêtre** (EF-155, A.9) : toujours visible et dépliée dans la vue normale, la liste et le
   Gantt prennent la hauteur restante ; défilement interne d'une légende ou d'une liste d'alertes longue ; repliable par son
@@ -89,6 +99,8 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   moteur trouvé ; aucun changement de code livré.
 
 ### Documentation et organisation
+- **Recette « Safari » sans Mac** : `tools/recette_webkit.py` ouvre GanttPro dans le WebKit de Playwright et fournit
+  le fichier d'essai à « Importer » (ce WebKit n'a pas de sélecteur de fichiers). Fiche WebKit 1 validée ainsi.
 - **Smartphone hors périmètre pour le moment** (décision du propriétaire du produit du 8 décembre 2026, journal C.1) :
   GanttPro vise l'ordinateur et la tablette (EX-16) ; sur téléphone, consultation seulement. README (compatibilité) mis à
   jour ; aucun changement de code.
@@ -179,6 +191,11 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   dans les tests ; sous Firefox, le copier-coller passe par de vrais Ctrl + C / Ctrl + V (Firefox ignore le
   `clipboardData` d'un `ClipboardEvent` simulé) et les messages « Content-Security-Policy » sont reconnus comme
   violations CSP. Aucun défaut de GanttPro constaté sous Firefox.
+- **WebKit en CI** : nouveau job `webkit` (bloquant), même périmètre que Firefox (`test_v3_budget` compris) (décision O6, Specs annexe C) ;
+  `BROWSER=webkit` dans les tests. Le texte copié est lu par un espion de `clipboard.writeText` ; deux messages
+  de console propres à WebKit sont tolérés (feuille interne des `<select>` sous CSP stricte, image `x` des charges XSS).
+  WebKit de Playwright n'est pas Safari : la recette G15 reste nécessaire. Il s'appuie sur le correctif du clic perdu après
+  une saisie (voir « Corrections »).
 - **Actions GitHub épinglées** sur le SHA complet du commit de leur étiquette, version en commentaire (`checkout` v7.0.1,
   `setup-python` v7.1.0, `setup-node` v7.1.0, `gitleaks-action` v3.0.0) : une étiquette déplacée ne peut plus changer le
   code exécuté par la CI. Aucun changement de version ; Dependabot continue de proposer les mises à jour.

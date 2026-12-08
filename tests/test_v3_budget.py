@@ -13,7 +13,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_v3 import HTML, axe_check, check, launch, open_disc, results  # noqa: E402
+from test_v3 import HTML, axe_check, check, is_csp_message, is_webkit_select_css, launch, open_disc, results  # noqa: E402
 
 
 def sp(s):
@@ -51,12 +51,12 @@ def main():
     write('sheet.csv', 'Nom;Durée;Budget;Coût réel\nUn;3;1 234,56;10\nDeux;2;abc;\nTrois;4;250,5;99,999\n')
 
     with sync_playwright() as p:
-        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox)
+        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox, webkit)
         ctx = browser.new_context(viewport={'width': 1500, 'height': 950}, locale='fr-FR', accept_downloads=True)
         pg = ctx.new_page()
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' or 'Content Security Policy' in m.text else None)
+        pg.on('console', lambda m: errors.append(m.text) if (m.type == 'error' or is_csp_message(m.text)) and not is_webkit_select_css(m.text) else None)
         pg.clock.set_fixed_time('2026-01-14T10:00:00')
         pg.goto(HTML.as_uri())
         pg.wait_for_selector('#task-rows tr')

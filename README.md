@@ -73,7 +73,7 @@ fichier plus récent est refusé avec la version requise.
 |---|---|
 | Chrome / Chromium / Edge | ✅ Testé automatiquement à chaque modification |
 | Firefox | ✅ Testé automatiquement à chaque modification (parcours, sécurité, accessibilité ; les temps de réponse ne sont mesurés que sous Chromium) |
-| Safari | ✅ Visé, à vérifier lors de la recette manuelle |
+| Safari | ✅ Visé. WebKit (moteur de Safari, via Playwright) est testé automatiquement comme Firefox, mais ce n'est pas Safari : la recette manuelle sur un vrai Safari / iPad reste nécessaire |
 | Smartphone | Non visé, consultation seulement (liste repliée, écran en paysage ; décision du 8 décembre 2026) |
 
 ## 🔒 Sécurité
@@ -109,7 +109,8 @@ GanttPro.html             ← Application livrée (assemblée par tools/build.py
 src/                      ← Sources : js/core (moteur), js/ui (interface), styles, index.html
 tools/build.py            ← Assemble GanttPro.html, calcule la CSP, refuse les constructions dangereuses
 tools/dependances.mjs     ← Dépendances entre fonctions : commentaires « Appelle / Appelée par » et graphe (contrôlé en CI)
-tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium, Firefox)
+tools/recette_webkit.py   ← Ouvre GanttPro dans une fenêtre WebKit pour faire la recette « Safari » sans Mac ni iPad
+tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium, Firefox, WebKit)
 docs/                     ← Guide utilisateur, guide « IA » (prompts pour créer ou modifier un projet JSON), recette manuelle, plan d'audit RGAA, veille sécurité, captures d'écran
 .github/workflows/ci.yml  ← CI : build à jour, syntaxe, tests, accessibilité, gitleaks
 CLAUDE.md                 ← Règles de développement (texte générique, puis spécificités de GanttPro au §13)
@@ -128,7 +129,7 @@ THIRD_PARTY_LICENSES.md   ← Licences des polices intégrées (SIL OFL 1.1)
 python3 tools/build.py                       # assemble GanttPro.html depuis src/
 python3 tests/test_build.py                  # fichier assemblé identique sous Windows et Linux
 node --test tests/core/*.test.mjs            # moteur et scénarios chiffrés (sans dépendance)
-pip install playwright==1.64.1 && python3 -m playwright install chromium firefox
+pip install playwright==1.64.1 && python3 -m playwright install chromium firefox webkit
 npm install --no-save axe-core@4.14.0 acorn@8.19.0   # accessibilité et dépendances (une seule commande)
 python3 tests/test_v3.py
 python3 tests/test_v3_espace.py
@@ -136,6 +137,11 @@ python3 tests/test_v3_journal.py
 BROWSER=firefox python3 tests/test_v3.py      # mêmes parcours sous Firefox
 BROWSER=firefox python3 tests/test_v3_espace.py
 BROWSER=firefox python3 tests/test_v3_journal.py
+BROWSER=firefox python3 tests/test_v3_budget.py
+BROWSER=webkit python3 tests/test_v3.py       # mêmes parcours sous WebKit
+BROWSER=webkit python3 tests/test_v3_espace.py
+BROWSER=webkit python3 tests/test_v3_journal.py
+BROWSER=webkit python3 tests/test_v3_budget.py
 python3 tests/test_v3_recette.py             # PERF_FACTOR=2 sur une machine lente
 python3 tests/test_v3_budget.py              # budget, valeur acquise, colonnes, taux des ressources
 python3 tests/test_v3_recette_manuelle.py    # projets d'essai de la recette manuelle (tests/fixtures/)
