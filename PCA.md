@@ -37,7 +37,7 @@ contenu calculée par empreinte. Résumé et schémas : [Architecture.md](Archit
 |---|---|---|
 | Code, spécifications, documents | Dépôt GitHub `SimonBelCou/GanttPro` (**public**) | Source de vérité. Aucune donnée personnelle ni secret n'y figure (CLAUDE.md §3). |
 | Application livrée | Fichier `GanttPro.html` du dépôt | Se régénère par `python3 tools/build.py`. |
-| Intégration continue | GitHub Actions (workflow `.github/workflows/ci.yml`) | Version des actions suivie par Dependabot (hebdomadaire). |
+| Intégration continue | GitHub Actions (workflows `.github/workflows/ci.yml` et `codeql.yml`, analyse de sécurité dont les résultats sont dans l'onglet Security) | Versions des actions et des outils npm et pip suivies par Dependabot (hebdomadaire, 7 jours de carence). |
 | Protection de `main` | Règle d'ensemble GitHub « Protection de main » | Suppression et envoi forcé interdits ; pull request obligatoire ; vérification CI `verifier` verte obligatoire et à jour. **Aucune approbation n'est exigée** (un seul mainteneur) : la validation est la recette manuelle du propriétaire du produit. |
 | Copie de secours | **Clone local** du dépôt sur le poste du propriétaire du produit | À tenir à jour (`git pull`) ; contient tout l'historique. |
 | Spécifications | Dans le dépôt (`Specs_fonctionnelles.md`) depuis le 2 novembre 2026 | L'ancien cahier des charges en ligne est figé (révision 192) : ce n'est **pas** une copie de secours à jour. |

@@ -58,7 +58,7 @@ flowchart LR
   build["tools/build.py : contrôles, concaténation, empreintes SHA-256"]
   out["GanttPro.html : un script et un style en ligne, CSP par empreinte"]
   tests["tests/core (node --test) et tests/*.py (Playwright, axe-core)"]
-  ci["CI GitHub Actions : build --check, syntaxe, tests, gitleaks"]
+  ci["CI GitHub Actions : build --check, lint, audits, tests, gitleaks, CodeQL"]
   tpl --> build
   ver --> build
   css --> build
@@ -361,7 +361,7 @@ Défense en profondeur : aucune mesure n'est le seul rempart.
 | Repos | Chiffrement facultatif par mot de passe | `Secure` |
 | Stockage | Un seul module, clés validées, effaçable | `10-storage.js` |
 | Journal | Lignes de listes fermées, ni message ni nom ni chemin ; relu par liste blanche ; pas de récursion | `ErrLog`, `Journal` |
-| Livraison | Détection de secrets, fichier à jour, revue avant fusion | CI et protection de `main` |
+| Livraison | Détection de secrets, fichier à jour, lint, audit des dépendances, analyse de sécurité du code, revue avant fusion | CI (`ci.yml`, `codeql.yml`) et protection de `main` |
 
 ## 9. Tenir ce document à jour
 

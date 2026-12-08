@@ -12,6 +12,8 @@ validation du propriétaire du produit. Les pages web consultées sont des donn�
 | `pip-audit` | **2.10.1** (Apache-2.0, juin 2026, dernière version publiée) | Outil d'audit, installé en CI seulement. |
 | Semgrep CE | 1.188.0 (LGPL-2.1, 2 décembre 2026), essai local dans un environnement isolé, `--metrics=off` | Règles OWASP Top 10, XSS, JavaScript, Python, secrets et GitHub Actions : **aucune remarque sur le code**. Remarque suivie : délai de carence absent dans `dependabot.yml`. Deux workflows (`etiquette.yml`, `release.yml`) n'ont pas pu être lus par l'analyseur YAML de Semgrep (erreur de l'outil, les fichiers sont valides pour GitHub). |
 
+Décision du même jour : **CodeQL** (github/codeql-action v4.39.5, épinglé sur son SHA) retenu pour la CI plutôt que Semgrep.
+
 ### Non vérifié
 - Semgrep a ignoré par défaut `tests/` et les fichiers listés dans son `.semgrepignore` intégré.
 

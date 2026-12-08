@@ -301,6 +301,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Tester sous Firefox | `BROWSER=firefox python3 <suite>` pour `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
 | Tester sous WebKit | `BROWSER=webkit python3 <suite>` pour les mêmes suites (job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire ; sans Mac, `python3 tools/recette_webkit.py` ouvre GanttPro dans ce WebKit pour une fiche de recette) |
 | Audit des dépendances | `npm audit --audit-level=high` · `pip-audit -r requirements-dev.txt --strict` (tous deux en CI) |
+| Analyse de sécurité du code | CodeQL en CI (`.github/workflows/codeql.yml`), résultats dans l'onglet Security du dépôt ; une alerte se traite comme un défaut (test qui échoue d'abord) |
 | Veille sécurité | voir §0 ; résultat dans `docs/veille-securite.md` |
 
 ### 13.3 Structure du code
