@@ -204,8 +204,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Ces outils servent aux tests et au contrôle des sources ; ils ne sont **pas** dans `GanttPro.html`. Les outils Node sont
 déclarés dans `package.json` (versions exactes) et verrouillés par `package-lock.json` (empreintes d'intégrité de chaque
-paquet, dépendances indirectes comprises) : `npm ci` les installe à l'identique. Playwright est épinglé dans la CI
-(`pip install playwright==…`).
+paquet, dépendances indirectes comprises) : `npm ci` les installe à l'identique. Les outils Python sont déclarés en versions exactes, dépendances indirectes comprises, dans
+`requirements-dev.txt` (`pip install -r requirements-dev.txt`) et audités en CI par `pip-audit`.
 
 | Outil | Version | Licence | Usage |
 |---|---|---|---|
@@ -214,5 +214,7 @@ paquet, dépendances indirectes comprises) : `npm ci` les installe à l'identiqu
 | globals | 17.15.0 (épinglée, lockfile) | MIT | Noms globaux du navigateur et de Node pour ESLint |
 | axe-core | 4.14.1 (épinglée, lockfile) | MPL-2.0 | Contrôle d'accessibilité dans les tests |
 | acorn | 8.19.0 (épinglée, lockfile) | MIT | Analyse des sources par `tools/dependances.mjs` |
-| Playwright (Python) | 1.65.3 (épinglée en CI) | Apache-2.0 | Tests de bout en bout (Chromium, Firefox, WebKit) |
+| Playwright (Python) | 1.65.3 (épinglée, `requirements-dev.txt`) | Apache-2.0 | Tests de bout en bout (Chromium, Firefox, WebKit) |
+| greenlet, pyee, typing_extensions | 3.5.6, 14.0.0, 4.16.0 (épinglées) | MIT et PSF-2.0, MIT, PSF-2.0 | Dépendances de Playwright |
+| pip-audit | 2.10.1 (épinglée en CI) | Apache-2.0 | Audit des dépendances Python en CI |
 | Règles et agents « numérique responsable » (INR, `skill-nr`) | 1.0.0 (copie dans `.claude/`) | CC BY-SA 4.0 | Consignes pour l'assistant de développement ; provenance dans `.claude/regles-nr/LISEZMOI.md` |

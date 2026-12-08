@@ -58,7 +58,7 @@ flowchart LR
   build["tools/build.py : contrôles, concaténation, empreintes SHA-256"]
   out["GanttPro.html : un script et un style en ligne, CSP par empreinte"]
   tests["tests/core (node --test) et tests/*.py (Playwright, axe-core)"]
-  ci["CI GitHub Actions : build --check, syntaxe, tests, gitleaks"]
+  ci["CI GitHub Actions : build --check, lint, audits, tests, gitleaks, CodeQL"]
   tpl --> build
   ver --> build
   css --> build
@@ -84,7 +84,7 @@ préfixe inférieur ; un appel vers un module de préfixe supérieur n'a lieu qu
 | Interface (`ui`) | `src/js/ui/` | Rendu, fenêtres, gestes, fichiers, stockage, démarrage | Oui |
 | Styles | `src/styles/` | Polices intégrées (base64) et feuille de style, thèmes clair et sombre | — |
 | Gabarit | `src/index.html` | Squelette de la page, zones, marqueurs de construction | — |
-| Outils | `tools/build.py`, `tools/version.py`, `tools/dependances.mjs`, `tools/lint.mjs`, `eslint.config.mjs`, `package.json` / `package-lock.json`, `tools/recette_webkit.py` | Assemblage, contrôles, CSP, injection de la version, plafond de 1 Mo ; ESLint sur le script assemblé (remarques rapportées au fichier de `src/`) et sur les outils et tests ; outils Node épinglés ; concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette ; dépendances entre fonctions, commentaires et graphe ; fenêtre WebKit pour recetter « Safari » sans Mac | — |
+| Outils | `tools/build.py`, `tools/version.py`, `tools/dependances.mjs`, `tools/lint.mjs`, `eslint.config.mjs`, `package.json` / `package-lock.json`, `requirements-dev.txt`, `tools/recette_webkit.py` | Assemblage, contrôles, CSP, injection de la version, plafond de 1 Mo ; ESLint sur le script assemblé (remarques rapportées au fichier de `src/`) et sur les outils et tests ; outils Node et Python épinglés ; concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette ; dépendances entre fonctions, commentaires et graphe ; fenêtre WebKit pour recetter « Safari » sans Mac | — |
 | Tests | `tests/` | Moteur (`core/`), bout en bout (`test_v3*.py`), fichiers d'essai fictifs (`fixtures/`) | — |
 
 Règle de séparation : le moteur ne lit ni n'écrit rien d'extérieur ; il reçoit un projet et rend un résultat. L'interface
@@ -361,7 +361,7 @@ Défense en profondeur : aucune mesure n'est le seul rempart.
 | Repos | Chiffrement facultatif par mot de passe | `Secure` |
 | Stockage | Un seul module, clés validées, effaçable | `10-storage.js` |
 | Journal | Lignes de listes fermées, ni message ni nom ni chemin ; relu par liste blanche ; pas de récursion | `ErrLog`, `Journal` |
-| Livraison | Détection de secrets, fichier à jour, revue avant fusion | CI et protection de `main` |
+| Livraison | Détection de secrets, fichier à jour, lint, audit des dépendances, analyse de sécurité du code, revue avant fusion | CI (`ci.yml`, `codeql.yml`) et protection de `main` |
 
 ## 9. Tenir ce document à jour
 

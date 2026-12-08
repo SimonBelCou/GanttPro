@@ -9,9 +9,9 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   colonnes de la liste (PR #13), étape C taux de ressource (PR #14 et #26, recette Taux 1 à 15 faite le 7 décembre 2026),
   journal local d'erreurs (PR #31), versionnement et format de fichier 4 (PR #32), ergonomie de l'écran principal :
   légende fixée en bas, boutons en trois barres, hauteur réglable (PR #33 et #34), WebKit en CI (PR #23 et #24),
-  CI en Node 26 (PR #35). Version en préparation : 3.0.0 (non publiée).
-- **Reste à faire**, dans l'ordre convenu : ESLint, `package.json` et fichier de verrouillage, plafond de 1 Mo du
-  fichier livré (Specs C.2, écarts 2, 3 et 10) ; suites de l'étape C (§ 4) ; publication de la 3.0.0
+  CI en Node 26 (PR #35), ménage des documents (PR #36), ESLint, `package.json` et lockfile, plafond de 1 Mo (PR #37) ;
+  en revue : `pip-audit`, CodeQL et Dependabot npm et pip (PR #38). Version en préparation : 3.0.0 (non publiée).
+- **Reste à faire**, dans l'ordre convenu : suites de l'étape C (§ 4) ; publication de la 3.0.0
   (`docs/recettes/publication-version.md`) ; audit RGAA (chantier D, `docs/plan-audit-rgaa.md`).
 - Le détail daté ci-dessous est l'historique du chantier ; la source à jour reste `Specs_fonctionnelles.md`.
 

@@ -2,7 +2,7 @@
 """Tests de bout en bout de GanttPro v3 (GanttPro.html) : Chromium, Firefox ou WebKit headless, CSP réellement appliquée.
 
     python3 tools/build.py
-    pip install playwright==1.64.1 && python3 -m playwright install chromium firefox webkit
+    pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
     npm ci                                  # audit d'accessibilité (WCAG 2.1 AA)
     python3 tests/test_v3.py                   # Chromium (défaut)
     BROWSER=firefox python3 tests/test_v3.py   # Firefox (décision O4 du 3 novembre 2026)
@@ -207,6 +207,14 @@ def main():
         check('CSP : attribut style injecté bloqué', pg.evaluate("document.getElementById('probe2').getBoundingClientRect().width") != 123)
         check('CSP : aucune requête réseau', pg.evaluate("fetch('https://example.com').then(() => 'sortie').catch(() => 'bloquée')") == 'bloquée')
         pg.evaluate("document.getElementById('probe').remove(); document.getElementById('probe2').remove()")
+        # Le message de console du fetch bloqué arrive de façon asynchrone ; sous Firefox, il est parfois arrivé après le
+        # csp.clear() et a fait échouer « aucune erreur JavaScript pendant le parcours » (CI du 8 décembre 2026, PCA).
+        # On attend donc qu'il soit arrivé (2 s au plus) avant de vider la liste des violations attendues.
+        for _ in range(40):
+            if any('connect-src' in m for m in csp):
+                break
+            pg.wait_for_timeout(50)
+        check('CSP : la requête bloquée est signalée (connect-src)', any('connect-src' in m for m in csp), csp)
         csp.clear()
         check('nouveau projet en lissage par défaut', pg.input_value('#leveling-mode') == 'smooth')
         check('projet initial : tâche A de 10 jours', pg.inner_text('#task-rows tr[data-id="A"]').count('10 j') == 1)

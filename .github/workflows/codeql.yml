@@ -1,0 +1,48 @@
+# Analyse de sécurité du code (SAST) par CodeQL, décision du propriétaire du produit du 8 décembre 2026
+# (Specs_fonctionnelles.md, annexe C.1). Gratuit pour un dépôt public ; résultats dans l'onglet Security du dépôt.
+#
+# Langages : JavaScript (sources de src/, outils et tests .mjs ; le suivi des données repère par exemple un contenu
+# importé qui atteindrait innerHTML), Python (outils et tests) et les workflows GitHub Actions eux-mêmes.
+# Aucune compilation : build-mode « none ». Actions épinglées sur un SHA, comme dans ci.yml.
+# GanttPro.html est exclu : il est généré à partir de src/, déjà analysé (doublons sinon).
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"   # chaque lundi : nouvelles règles sur un code inchangé
+
+permissions:
+  contents: read
+
+jobs:
+  analyser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write   # dépôt des résultats dans l'onglet Security
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialisation de CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - GanttPro.html
+              - node_modules
+
+      - name: Analyse
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:${{ matrix.language }}"

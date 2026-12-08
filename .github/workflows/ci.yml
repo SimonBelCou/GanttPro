@@ -37,6 +37,14 @@ jobs:
           npm ci --ignore-scripts
           npm audit --audit-level=high
 
+      # Outils Python (Playwright et ses dépendances) épinglés dans requirements-dev.txt ; pip-audit les résout dans
+      # un environnement à part et échoue sur toute faille connue (base PyPI / OSV). --strict : échec si un paquet
+      # ne peut pas être audité.
+      - name: Audit des dépendances Python (pip-audit)
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit -r requirements-dev.txt --strict
+
       - name: Lint (ESLint sur les outils et tests, puis sur le script assemblé, remarques rapportées au fichier source)
         run: npm run lint
 
@@ -78,7 +86,7 @@ jobs:
 
       - name: Tests de bout en bout (sécurité, parcours, accessibilité)
         run: |
-          pip install playwright==1.65.3   # version épinglée (veille du 8 décembre 2026)
+          pip install -r requirements-dev.txt   # versions exactes, auditées par pip-audit
           python3 -m playwright install --with-deps chromium
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
@@ -112,7 +120,7 @@ jobs:
         env:
           BROWSER: firefox
         run: |
-          pip install playwright==1.65.3   # même version que le job « verifier »
+          pip install -r requirements-dev.txt   # mêmes versions que le job « verifier »
           python3 -m playwright install --with-deps firefox
           npm ci --ignore-scripts
           python3 tests/test_v3.py
@@ -143,7 +151,7 @@ jobs:
         env:
           BROWSER: webkit
         run: |
-          pip install playwright==1.65.3   # même version que les autres jobs
+          pip install -r requirements-dev.txt   # mêmes versions que les autres jobs
           python3 -m playwright install --with-deps webkit
           npm ci --ignore-scripts
           python3 tests/test_v3.py

@@ -13,7 +13,7 @@ docs/recettes/webkit-02-erreur-masquee.md ; ce WebKit n'a pas de console pour la
 
 Entrée : facultative, chemin d'un autre fichier d'essai (fictif) à fournir à « Importer ».
 Sortie : aucune ; le script se termine quand on ferme la fenêtre WebKit.
-Prérequis : pip install playwright, puis python -m playwright install webkit.
+Prérequis : pip install -r requirements-dev.txt, puis python -m playwright install webkit.
 Usage : python tools/recette_webkit.py [--erreur] [fichier_essai.json]
 
 Appelle : playwright.sync_api (bibliothèque externe).

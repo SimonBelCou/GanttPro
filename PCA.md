@@ -37,7 +37,7 @@ contenu calculée par empreinte. Résumé et schémas : [Architecture.md](Archit
 |---|---|---|
 | Code, spécifications, documents | Dépôt GitHub `SimonBelCou/GanttPro` (**public**) | Source de vérité. Aucune donnée personnelle ni secret n'y figure (CLAUDE.md §3). |
 | Application livrée | Fichier `GanttPro.html` du dépôt | Se régénère par `python3 tools/build.py`. |
-| Intégration continue | GitHub Actions (workflow `.github/workflows/ci.yml`) | Version des actions suivie par Dependabot (hebdomadaire). |
+| Intégration continue | GitHub Actions (workflows `.github/workflows/ci.yml` et `codeql.yml`, analyse de sécurité dont les résultats sont dans l'onglet Security) | Versions des actions et des outils npm et pip suivies par Dependabot (hebdomadaire, 7 jours de carence). |
 | Protection de `main` | Règle d'ensemble GitHub « Protection de main » | Suppression et envoi forcé interdits ; pull request obligatoire ; vérification CI `verifier` verte obligatoire et à jour. **Aucune approbation n'est exigée** (un seul mainteneur) : la validation est la recette manuelle du propriétaire du produit. |
 | Copie de secours | **Clone local** du dépôt sur le poste du propriétaire du produit | À tenir à jour (`git pull`) ; contient tout l'historique. |
 | Spécifications | Dans le dépôt (`Specs_fonctionnelles.md`) depuis le 2 novembre 2026 | L'ancien cahier des charges en ligne est figé (révision 192) : ce n'est **pas** une copie de secours à jour. |
@@ -83,7 +83,7 @@ correctif, fusion après recette, mention dans `CHANGELOG.md`.
 ```bash
 python3 tools/build.py --check && python3 tests/test_build.py
 node --test tests/core/*.test.mjs
-pip install playwright==1.65.3 && python3 -m playwright install chromium firefox webkit
+pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
 npm ci && npm run lint
 node tools/dependances.mjs --check && node --test tests/test_dependances.mjs
 python3 tests/test_v3.py && python3 tests/test_v3_espace.py && python3 tests/test_v3_clic_change.py && python3 tests/test_v3_journal.py && python3 tests/test_v3_recette.py
@@ -139,6 +139,7 @@ Constat : EX-15 est tenu sans facteur, avec une marge d'un facteur 2 ; seul le r
 | Les tests de bout en bout échouent par dépassement de délai sur une machine lente | Seuils de performance trop stricts | `PERF_FACTOR=2` (ou `3`) devant la commande |
 | Le contrôle d'accessibilité ne s'exécute pas | `axe-core` absent. Installer `acorn` seul avec `--no-save` **retire** `axe-core` (npm supprime ce qui n'est pas déclaré) | Depuis le 8 décembre 2026 : `npm ci` installe tous les outils déclarés dans `package.json`, aux versions du lockfile |
 | La CI échoue : « Dépendances périmées dans … » | Une fonction ou un appel a changé sans régénérer les commentaires « Appelle / Appelée par » ni le graphe | `node tools/dependances.mjs`, puis recommiter |
+| La CI Firefox échoue une fois sur `test_v3.py` : « aucune erreur JavaScript pendant le parcours », avec un message « Content-Security-Policy … (connect-src) at https://example.com/ » (8 décembre 2026) | Le message de la requête volontairement bloquée par le test de la CSP arrivait parfois après le vidage de la liste des violations attendues | Corrigé : le test attend ce message (2 s au plus) avant de vider la liste, et vérifie qu'il est bien signalé |
 | Les tests du moteur sautent des cas « TZ non pris en compte » ou échouent dans un seul fuseau | Sous Windows, Node ignore parfois `TZ` ; ailleurs, un calcul de date lit l'heure locale au lieu des numéros de jour (seul `Dates.todayDn` le doit) | Relancer sous Linux/WSL ou en CI ; corriger le calcul fautif (jamais le test) : Specs_fonctionnelles.md, annexe C.1 du 4 novembre 2026 |
 | Les tests automatiques ne couvrent pas Safari ; sous Firefox et WebKit, ils ne mesurent pas les temps de réponse | La CI exécute Chromium (toutes les suites), Firefox (depuis le 3 novembre 2026) et WebKit (depuis le 4 novembre 2026) sur `test_v3.py`, `test_v3_espace.py`, `test_v3_journal.py`, `test_v3_budget.py` et `test_v3_clic_change.py` ; **WebKit de Playwright sous Linux n'est pas Safari** | Recette manuelle (`docs/recette-manuelle.md`) pour Safari |
 | Sous Windows, Playwright ne lance pas Firefox : « spawn UNKNOWN », et le journal Windows indique « Assembly dépendant mozglue introuvable » (constaté le 3 novembre 2026) | Le fichier `firefox.exe` du dossier `ms-playwright` refuse de démarrer à cet emplacement (même une réinstallation `--force` ne change rien), alors qu'une copie du même dossier ailleurs démarre ; cause exacte non établie | Copier `%LOCALAPPDATA%\ms-playwrightirefox-*` dans un autre dossier et lancer les tests avec `PLAYWRIGHT_BROWSERS_PATH=<ce dossier>` ; la CI (Linux) n'est pas concernée |
