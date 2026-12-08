@@ -100,7 +100,7 @@ progress { width: 90px; height: 10px; accent-color: var(--accent); }
 /* Chaque colonne défile seule dans les deux sens : sa barre horizontale reste toujours visible au bas de la zone (EX-29) ;
    le défilement vertical est recopié de l'une à l'autre par 66-layout.js. Hors écran fixe (voir « Écran fixe » plus bas),
    la zone tient dans une hauteur de fenêtre : une fois la page défilée jusqu'à elle, ses deux barres sont visibles. */
-.list, .gantt { max-height: max(300px, calc(100dvh - 2rem)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
+.list, .gantt { max-height: max(300px, calc(100vh - 2rem)); max-height: max(300px, calc(100dvh - 2rem)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
 .list { background: var(--panel); }
 table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .tasks th, .tasks td { height: var(--row); padding: 0 .45rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -165,10 +165,12 @@ output.masked-field { display: block; padding: .3rem 0; }
 .sbar::after { right: 0; border-right-color: var(--text); }
 
 .legend { padding: .5rem 1rem; background: var(--bg); }
-/* Titre repliable : seulement en plein écran du Gantt (EF-155) ; dans la vue normale, la légende est toujours dépliée. */
-.legend-title { display: none; margin: 0 0 .3rem; font-size: 1rem; }
-body.planner-full .legend-title { display: block; }
-.legend-title button { font-weight: 600; }
+/* Titre « Légende » toujours affiché, pour qu'on repère la zone (remarque de recette du 7 décembre 2026, EF-155) :
+   texte simple dans la vue normale, où la légende reste dépliée ; bouton de repli en plein écran seulement. */
+.legend-title { margin: 0 0 .3rem; font-size: 1rem; font-weight: 600; }
+.legend-title button { display: none; font-weight: 600; }
+body.planner-full .legend-title .legend-name { display: none; }
+body.planner-full .legend-title button { display: inline-block; }
 .legend-title button::before { content: "▾ " / ""; } /* état donné par aria-expanded */
 .legend-title button[aria-expanded="false"]::before { content: "▸ " / ""; }
 .legend ul { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; color: var(--muted); }

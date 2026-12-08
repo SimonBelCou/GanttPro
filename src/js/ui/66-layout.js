@@ -90,7 +90,9 @@ function scheduleScrollStops() {
     scrollStopsPending = false;
     for (const id of ['legend-body', 'alerts-list']) {
       const el = $(id);
-      if (el.scrollHeight > el.clientHeight + 1) el.setAttribute('tabindex', '0'); else el.removeAttribute('tabindex');
+      // Zone qui ne déborde plus : on ne retire pas l'arrêt de tabulation tant qu'elle a le focus (sinon il partirait sur body).
+      if (el.scrollHeight > el.clientHeight + 1) el.setAttribute('tabindex', '0');
+      else if (document.activeElement !== el) el.removeAttribute('tabindex');
     }
   });
 }
@@ -295,7 +297,7 @@ function initLayout() {
       resizeFrame = 0;
       scheduleScrollStops();
       if (App.listW != null) setListWidth(App.listW); else updateSplitterValue();
-      if (App.legendH != null) setLegendHeight(App.legendH); // reborne la hauteur choisie (sans effet hors écran fixe)
+      if (App.legendH != null) setLegendHeight(App.legendH); else updateLegendSplitterValue(); // reborne la hauteur choisie (sans effet hors écran fixe)
     });
   });
   document.addEventListener('keydown', ev => {

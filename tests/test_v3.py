@@ -179,7 +179,9 @@ def main():
         def list_w(): return pg.evaluate("document.getElementById('list').getBoundingClientRect().width")
         def drag_by(sel, dx):
             bx = pg.locator(sel).bounding_box(); x = bx['x'] + bx['width'] / 2; y = bx['y'] + min(bx['height'] / 2, 20)
-            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + dx, y, steps=6); pg.mouse.up()
+            # Arrivée bornée à la fenêtre : Firefox piloté par Playwright ne transmet pas un pointeur hors de la page.
+            x1 = max(2, min(pg.evaluate('innerWidth') - 2, x + dx))
+            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x1, y, steps=6); pg.mouse.up()
         w0 = list_w()
         drag_by('#splitter', 120)
         check('séparateur : glisser élargit la liste de 120 px', abs(list_w() - w0 - 120) <= 2, (w0, list_w()))
@@ -216,11 +218,15 @@ def main():
           const b = document.getElementById('btn-legend');
           return { bottom: Math.round(l.bottom), vh: innerHeight, scroll: document.documentElement.scrollHeight - innerHeight, gap: Math.round(l.top - p.bottom),
             body: !document.getElementById('legend-body').hidden, btn: b.getClientRects().length > 0, exp: b.getAttribute('aria-expanded'),
-            ptop: Math.round(p.top), pw: Math.round(p.width) }; }"""
+            ptop: Math.round(p.top), pw: Math.round(p.width), title: document.getElementById('legend-title').innerText.trim(),
+            ttop: Math.round(document.getElementById('legend-title').getBoundingClientRect().top - l.top) }; }"""
         leg = pg.evaluate(LEG)
         check('EF-155 : légende en bas de la fenêtre, page sans défilement', abs(leg['bottom'] - leg['vh']) <= 1 and leg['scroll'] <= 1, leg)
         check("EF-155 : le planning occupe la hauteur jusqu'à la légende (seule la barre réglable les sépare)", 0 <= leg['gap'] <= 12, leg)
         check('EF-155 : vue normale, légende dépliée et sans bouton de repli', leg['body'] and not leg['btn'], leg)
+        check('EF-155 : vue normale, titre « Légende » visible en haut de la légende (repérable)', leg['title'] == 'Légende' and 0 <= leg['ttop'] <= 16, leg)
+        nm = pg.evaluate("[...document.querySelectorAll('#legend, #legend-body')].map(e => e.getAttribute('aria-labelledby'))")
+        check('EF-155 : la légende et sa zone qui défile sont nommées par le titre « Légende »', nm == ['legend-title', 'legend-title'], nm)
         # Barre réglable entre le planning et la légende (EF-157, A.9 ligne 6).
         HB = """() => { const l = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('planner').getBoundingClientRect();
           const s = document.getElementById('legend-splitter'), r = s.getBoundingClientRect(), b = document.getElementById('legend-body');

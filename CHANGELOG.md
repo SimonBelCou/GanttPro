@@ -13,6 +13,9 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 - **Légende fixée en bas de la fenêtre** (EF-155, A.9) : toujours visible et dépliée dans la vue normale, la liste et le
   Gantt prennent la hauteur restante ; défilement interne d'une légende ou d'une liste d'alertes longue ; repliable par son
   titre en plein écran du Gantt (`aria-expanded`). En CSS seul à partir de 901 × 560 px ; flux ordinaire en dessous (EX-04).
+  Titre « Légende » visible aussi dans la vue normale, pour repérer la zone (remarque de recette, A.9 ligne 7).
+  Corrections des revues du 8 décembre 2026 (A.9 ligne 5) : légende nommée par son titre, valeur de la barre à jour
+  après un redimensionnement, focus conservé, repli `100vh`, traductions inutilisées retirées.
   `applyPlannerHeight` et `schedulePlannerHeight` retirés de `66-layout.js`. Fichier d'essai `legende-nombreuses-ressources.json`.
 - **Trois barres par thème** (EF-156, A.9 ligne 4) : barre du projet (historique, « Fichier ▾ », préférences), barre des
   commandes (Créer, Projet, Suivi, Charge), barre « Affichage » (recherche, liens, montants, zoom, liste et « Colonnes ▾ »,

@@ -168,9 +168,9 @@
     <button type="button" id="btn-full-exit" data-click="toggleFull" data-i18n="lay.fullExit"></button>
   </div>
   <div class="legend-splitter" id="legend-splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="legend" data-i18n-label="lay.legendSplitter"></div>
-  <section class="legend" id="legend" data-i18n-label="legend.label" aria-label="Légende">
-    <h2 class="legend-title" id="legend-title"><button type="button" id="btn-legend" data-click="toggleLegend" aria-expanded="true" aria-controls="legend-body" data-i18n="legend.label">Légende</button></h2>
-    <div class="legend-body" id="legend-body"></div>
+  <section class="legend" id="legend" aria-labelledby="legend-title">
+    <h2 class="legend-title" id="legend-title"><span class="legend-name" data-i18n="legend.label">Légende</span><button type="button" id="btn-legend" data-click="toggleLegend" aria-expanded="true" aria-controls="legend-body" data-i18n="legend.label">Légende</button></h2>
+    <div class="legend-body" id="legend-body" role="group" aria-labelledby="legend-title"></div>
   </section>
 </main>
 

@@ -704,5 +704,5 @@ Exigences : EF-46, EF-111, EF-155, EF-156, EF-157 ; décisions A.9. Les parcours
 [légende en bas](recettes/ecran-legende-fixee-en-bas.md), [légende en plein écran](recettes/ecran-legende-plein-ecran.md),
 [petits écrans et zoom](recettes/ecran-petits-ecrans-et-zoom.md), [trois barres](recettes/ecran-trois-barres-par-theme.md),
 [listes « Fichier » et « Colonnes »](recettes/ecran-listes-fichier-et-colonnes.md),
-[hauteur de la légende](recettes/ecran-hauteur-legende.md).
+[hauteur de la légende](recettes/ecran-hauteur-legende.md), [légende repérable](recettes/ecran-legende-reperable.md).
 

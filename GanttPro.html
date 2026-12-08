@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ioP0hqaWEwCg7Vbt3PfSQR2bUViBInL1WKyZgYL+FCI='; style-src 'sha256-jt/wZ7YqyTvpuUi7NwvaqHUe1ULzDRFP1fJ9rOPVcpM='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D7oIExPhvbZHNQ8UfjLU54VgDWlEeLrY+jNT7iWjAao='; style-src 'sha256-72K5iFHFX4AeNHNOrQMAH/4DwjWQoB4UM9zp3I/S6Uk='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -115,7 +115,7 @@ progress { width: 90px; height: 10px; accent-color: var(--accent); }
 /* Chaque colonne défile seule dans les deux sens : sa barre horizontale reste toujours visible au bas de la zone (EX-29) ;
    le défilement vertical est recopié de l'une à l'autre par 66-layout.js. Hors écran fixe (voir « Écran fixe » plus bas),
    la zone tient dans une hauteur de fenêtre : une fois la page défilée jusqu'à elle, ses deux barres sont visibles. */
-.list, .gantt { max-height: max(300px, calc(100dvh - 2rem)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
+.list, .gantt { max-height: max(300px, calc(100vh - 2rem)); max-height: max(300px, calc(100dvh - 2rem)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
 .list { background: var(--panel); }
 table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .tasks th, .tasks td { height: var(--row); padding: 0 .45rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -180,10 +180,12 @@ output.masked-field { display: block; padding: .3rem 0; }
 .sbar::after { right: 0; border-right-color: var(--text); }
 
 .legend { padding: .5rem 1rem; background: var(--bg); }
-/* Titre repliable : seulement en plein écran du Gantt (EF-155) ; dans la vue normale, la légende est toujours dépliée. */
-.legend-title { display: none; margin: 0 0 .3rem; font-size: 1rem; }
-body.planner-full .legend-title { display: block; }
-.legend-title button { font-weight: 600; }
+/* Titre « Légende » toujours affiché, pour qu'on repère la zone (remarque de recette du 7 décembre 2026, EF-155) :
+   texte simple dans la vue normale, où la légende reste dépliée ; bouton de repli en plein écran seulement. */
+.legend-title { margin: 0 0 .3rem; font-size: 1rem; font-weight: 600; }
+.legend-title button { display: none; font-weight: 600; }
+body.planner-full .legend-title .legend-name { display: none; }
+body.planner-full .legend-title button { display: inline-block; }
 .legend-title button::before { content: "▾ " / ""; } /* état donné par aria-expanded */
 .legend-title button[aria-expanded="false"]::before { content: "▸ " / ""; }
 .legend ul { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; color: var(--muted); }
@@ -759,9 +761,9 @@ svg.cpispi { width: 100%; height: auto; display: block; }
     <button type="button" id="btn-full-exit" data-click="toggleFull" data-i18n="lay.fullExit"></button>
   </div>
   <div class="legend-splitter" id="legend-splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="legend" data-i18n-label="lay.legendSplitter"></div>
-  <section class="legend" id="legend" data-i18n-label="legend.label" aria-label="Légende">
-    <h2 class="legend-title" id="legend-title"><button type="button" id="btn-legend" data-click="toggleLegend" aria-expanded="true" aria-controls="legend-body" data-i18n="legend.label">Légende</button></h2>
-    <div class="legend-body" id="legend-body"></div>
+  <section class="legend" id="legend" aria-labelledby="legend-title">
+    <h2 class="legend-title" id="legend-title"><span class="legend-name" data-i18n="legend.label">Légende</span><button type="button" id="btn-legend" data-click="toggleLegend" aria-expanded="true" aria-controls="legend-body" data-i18n="legend.label">Légende</button></h2>
+    <div class="legend-body" id="legend-body" role="group" aria-labelledby="legend-title"></div>
   </section>
 </main>
 
@@ -3416,7 +3418,7 @@ const I18n = (() => {
     // Barre du haut
     'top.project': 'Modifier le projet {name}',
     'top.start': 'Début projet',
-    'top.addTask': '+ Ajouter tâche', 'top.addMilestone': '+ Ajouter jalon', 'top.addSummary': '+ Ajouter récapitulative',
+    'top.addTask': '+ Ajouter tâche',
     'top.btnTask': '+ Tâche', 'top.btnMilestone': '+ Jalon', 'top.btnSummary': '+ Récapitulative',
     'top.resources': 'Ressources', 'top.categories': 'Catégories', 'top.calendar': 'Calendrier',
     'top.undo': 'Annuler', 'top.redo': 'Rétablir',
@@ -3607,7 +3609,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Valeurs de la courbe des coûts (cumul en montants)',
     'rule.columns': 'liste ordonnée de colonnes connues, sans doublon, avec « id » et « name »',
     'rule.rateOrder': 'deux lignes de taux ne peuvent pas avoir la même date de début',
-    'cols.button': 'Colonnes…',
     'cols.title': 'Colonnes de la liste',
     'cols.hint': 'Choisissez les colonnes affichées et leur ordre. Le choix est enregistré dans le projet (et dans ses exports) ; l\'identifiant et le nom sont obligatoires. « Figer » garde les premières colonnes affichées.',
     'cols.show': 'Afficher la colonne {name}',
@@ -3944,7 +3945,7 @@ const I18n = (() => {
   const EN = {
     'app.skip': 'Skip to schedule',
     'top.project': 'Edit project {name}', 'top.start': 'Project start',
-    'top.addTask': '+ Add task', 'top.addMilestone': '+ Add milestone', 'top.addSummary': '+ Add summary task',
+    'top.addTask': '+ Add task',
     'top.btnTask': '+ Task', 'top.btnMilestone': '+ Milestone', 'top.btnSummary': '+ Summary task',
     'top.resources': 'Resources', 'top.categories': 'Categories', 'top.calendar': 'Calendar',
     'top.undo': 'Undo', 'top.redo': 'Redo', 'top.new': 'New', 'top.import': 'Import', 'top.export': 'Export',
@@ -4092,7 +4093,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Cost curve values (cumulative amounts)',
     'rule.columns': 'ordered list of known columns, without duplicates, including "id" and "name"',
     'rule.rateOrder': 'two rate lines cannot start on the same date',
-    'cols.button': 'Columns…',
     'cols.title': 'List columns',
     'cols.hint': 'Choose the columns shown and their order. The choice is saved in the project (and in its exports); the identifier and the name are required. “Freeze” keeps the first columns shown.',
     'cols.show': 'Show the {name} column',
@@ -9057,7 +9057,9 @@ function scheduleScrollStops() {
     scrollStopsPending = false;
     for (const id of ['legend-body', 'alerts-list']) {
       const el = $(id);
-      if (el.scrollHeight > el.clientHeight + 1) el.setAttribute('tabindex', '0'); else el.removeAttribute('tabindex');
+      // Zone qui ne déborde plus : on ne retire pas l'arrêt de tabulation tant qu'elle a le focus (sinon il partirait sur body).
+      if (el.scrollHeight > el.clientHeight + 1) el.setAttribute('tabindex', '0');
+      else if (document.activeElement !== el) el.removeAttribute('tabindex');
     }
   });
 }
@@ -9262,7 +9264,7 @@ function initLayout() {
       resizeFrame = 0;
       scheduleScrollStops();
       if (App.listW != null) setListWidth(App.listW); else updateSplitterValue();
-      if (App.legendH != null) setLegendHeight(App.legendH); // reborne la hauteur choisie (sans effet hors écran fixe)
+      if (App.legendH != null) setLegendHeight(App.legendH); else updateLegendSplitterValue(); // reborne la hauteur choisie (sans effet hors écran fixe)
     });
   });
   document.addEventListener('keydown', ev => {

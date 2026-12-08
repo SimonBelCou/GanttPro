@@ -13,7 +13,7 @@ const I18n = (() => {
     // Barre du haut
     'top.project': 'Modifier le projet {name}',
     'top.start': 'Début projet',
-    'top.addTask': '+ Ajouter tâche', 'top.addMilestone': '+ Ajouter jalon', 'top.addSummary': '+ Ajouter récapitulative',
+    'top.addTask': '+ Ajouter tâche',
     'top.btnTask': '+ Tâche', 'top.btnMilestone': '+ Jalon', 'top.btnSummary': '+ Récapitulative',
     'top.resources': 'Ressources', 'top.categories': 'Catégories', 'top.calendar': 'Calendrier',
     'top.undo': 'Annuler', 'top.redo': 'Rétablir',
@@ -204,7 +204,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Valeurs de la courbe des coûts (cumul en montants)',
     'rule.columns': 'liste ordonnée de colonnes connues, sans doublon, avec « id » et « name »',
     'rule.rateOrder': 'deux lignes de taux ne peuvent pas avoir la même date de début',
-    'cols.button': 'Colonnes…',
     'cols.title': 'Colonnes de la liste',
     'cols.hint': 'Choisissez les colonnes affichées et leur ordre. Le choix est enregistré dans le projet (et dans ses exports) ; l\'identifiant et le nom sont obligatoires. « Figer » garde les premières colonnes affichées.',
     'cols.show': 'Afficher la colonne {name}',
@@ -541,7 +540,7 @@ const I18n = (() => {
   const EN = {
     'app.skip': 'Skip to schedule',
     'top.project': 'Edit project {name}', 'top.start': 'Project start',
-    'top.addTask': '+ Add task', 'top.addMilestone': '+ Add milestone', 'top.addSummary': '+ Add summary task',
+    'top.addTask': '+ Add task',
     'top.btnTask': '+ Task', 'top.btnMilestone': '+ Milestone', 'top.btnSummary': '+ Summary task',
     'top.resources': 'Resources', 'top.categories': 'Categories', 'top.calendar': 'Calendar',
     'top.undo': 'Undo', 'top.redo': 'Redo', 'top.new': 'New', 'top.import': 'Import', 'top.export': 'Export',
@@ -689,7 +688,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Cost curve values (cumulative amounts)',
     'rule.columns': 'ordered list of known columns, without duplicates, including "id" and "name"',
     'rule.rateOrder': 'two rate lines cannot start on the same date',
-    'cols.button': 'Columns…',
     'cols.title': 'List columns',
     'cols.hint': 'Choose the columns shown and their order. The choice is saved in the project (and in its exports); the identifier and the name are required. “Freeze” keeps the first columns shown.',
     'cols.show': 'Show the {name} column',
