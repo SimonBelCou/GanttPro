@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h4j6pCt51ayG+WBo0uEFBn6KeSGSQ7sxbgjD6Fskg74='; style-src 'sha256-HbXKTqRg/j2ZEgq3qEnHhTIJkPb4kqPAkW97kATfVCc='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UHFS2RsVxfT76naM+muZNi6rSGQvGGHJ3ROzZLokW20='; style-src 'sha256-zfs707jFxRtfDP8jxxUFkvrIhyXzcDWY+jl8fUADnrQ='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -63,7 +63,7 @@ input.upper { text-transform: uppercase; font-family: 'Fira Code', monospace; }
 [aria-invalid="true"] { border-color: var(--critical); border-width: 2px; }
 
 /* Barre du haut */
-/* Trois barres par thème (EF-152) : projet et fichier ; commandes (Créer, Projet, Suivi, Charge) ; affichage. */
+/* Trois barres par thème (EF-156) : projet et fichier ; commandes (Créer, Projet, Suivi, Charge) ; affichage. */
 .topbar { display: flex; flex-direction: column; gap: .4rem; padding: .45rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
 .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
 :is(.tbar, .view-row) .group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding-right: .8rem; border-right: 1px solid var(--line); max-width: 100%; }
@@ -171,7 +171,7 @@ table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .sbar::after { right: 0; border-right-color: var(--text); }
 
 .legend { padding: .5rem 1rem; background: var(--bg); }
-/* Titre repliable : seulement en plein écran du Gantt (EF-151) ; dans la vue normale, la légende est toujours dépliée. */
+/* Titre repliable : seulement en plein écran du Gantt (EF-155) ; dans la vue normale, la légende est toujours dépliée. */
 .legend-title { display: none; margin: 0 0 .3rem; font-size: 1rem; }
 body.planner-full .legend-title { display: block; }
 .legend-title button { font-weight: 600; }
@@ -484,7 +484,7 @@ body.dragging { user-select: none; cursor: grabbing; }
 .rep-options fieldset .check { display: flex; align-items: center; gap: .3rem; }
 
 /* Mise en page de la vue principale (EF-108 à EF-111) */
-/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-153, horizontal, affiché seulement
+/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-157, horizontal, affiché seulement
    dans l'écran fixe plus bas). Même apparence, même poignée centrale. */
 .splitter, .legend-splitter { background: var(--line); touch-action: none; position: relative; }
 .splitter { cursor: col-resize; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
@@ -498,7 +498,7 @@ body.dragging { user-select: none; cursor: grabbing; }
 .tasks.frz-1 th:nth-child(1), .tasks.frz-2 th:nth-child(-n+2) { background: var(--panel-2); z-index: 3; }
 .tasks.frz-1 tr.selected td:nth-child(1), .tasks.frz-2 tr.selected td:nth-child(-n+2) { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .tasks.frz-1 tr.group-row td:nth-child(1), .tasks.frz-2 tr.group-row td:nth-child(-n+2) { background: var(--panel-2); }
-/* Écran fixe (EF-151) : sur un écran assez grand, la page tient dans la fenêtre, en colonne : barres en haut, planning
+/* Écran fixe (EF-155) : sur un écran assez grand, la page tient dans la fenêtre, en colonne : barres en haut, planning
    sur toute la hauteur restante, légende fixée en bas. Pas de position fixed/sticky, qui recouvrirait les barres de
    défilement de la liste et du Gantt (EX-29). En dessous de 901 × 560 px (mobile, zoom 200 %), la page garde son flux
    ordinaire et défile (EX-04, WCAG 1.4.10). Le plein écran du Gantt suit le même modèle quelle que soit la taille. */
@@ -507,7 +507,7 @@ body.dragging { user-select: none; cursor: grabbing; }
   body > .tabs, body > header, body > .kpis, body > .alerts { flex: none; }
   body > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   main > .viewbar, main > .selbar { flex: none; }
-  /* Hauteur répartie entre le planning et la légende (EF-153) : le planning part d'une base nulle et garde 200 px au
+  /* Hauteur répartie entre le planning et la légende (EF-157) : le planning part d'une base nulle et garde 200 px au
      moins ; la légende prend la hauteur de son contenu (sans plafond automatique, A.9 ligne 6) ou celle réglée par la
      barre (--legend-h, 66-layout.js, qui lit aussi ce min-height de 200 px et reprend cette requête média), et c'est elle qui rétrécit, jusqu'à une ligne, quand la place manque ; elle défile
      alors dans sa zone. */
@@ -563,7 +563,7 @@ svg.cpispi { width: 100%; height: auto; display: block; }
 </nav>
 
 <header class="topbar" role="banner">
-  <!-- Barres par thème (EF-152) : l'ordre du DOM est l'ordre visuel (WCAG 2.4.3) ; chaque groupe a un nom traduit. -->
+  <!-- Barres par thème (EF-156) : l'ordre du DOM est l'ordre visuel (WCAG 2.4.3) ; chaque groupe a un nom traduit. -->
   <div class="tbar tbar-project">
     <button type="button" id="btn-home" data-click="goHome" data-i18n="home.back" hidden></button>
     <h1 class="brand">GanttPro</h1>
@@ -3295,7 +3295,7 @@ const I18n = (() => {
     'top.links': 'Liens : {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflit', other: '{count} conflits' },
     'top.alerts': { one: '{count} alerte', other: '{count} alertes' },
-    // Groupes des barres par thème (EF-152)
+    // Groupes des barres par thème (EF-156)
     'top.g.history': 'Historique', 'top.g.prefs': 'Préférences', 'top.file': 'Fichier',
     'top.g.create': 'Créer', 'top.g.project': 'Projet', 'top.g.track': 'Suivi', 'top.g.load': 'Charge',
     'view.g.find': 'Rechercher et filtrer', 'view.g.show': 'Afficher', 'view.g.list': 'Liste des tâches',
@@ -3805,7 +3805,7 @@ const I18n = (() => {
     'top.lang': 'Français', 'top.langLabel': 'Passer en français',
     'top.links': 'Links: {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflict', other: '{count} conflicts' }, 'top.alerts': { one: '{count} alert', other: '{count} alerts' },
-    // Theme bars (EF-152)
+    // Theme bars (EF-156)
     'top.g.history': 'History', 'top.g.prefs': 'Preferences', 'top.file': 'File',
     'top.g.create': 'Create', 'top.g.project': 'Project', 'top.g.track': 'Tracking', 'top.g.load': 'Workload',
     'view.g.find': 'Search and filter', 'view.g.show': 'Show', 'view.g.list': 'Task list',
@@ -6760,7 +6760,7 @@ function renderAll() {
 
 // ── js/ui/51-disclosure.js ──
 /*
- * Listes dépliantes des barres (EF-152) : « Fichier ▾ » et « Colonnes ▾ ». Motif « disclosure » (bouton à
+ * Listes dépliantes des barres (EF-156) : « Fichier ▾ » et « Colonnes ▾ ». Motif « disclosure » (bouton à
  * aria-expanded qui montre ou cache le panneau placé juste après lui), sans role="menu" : le panneau contient des
  * boutons et une liste de choix ordinaires, parcourus par Tab. Échap ou un clic au-dehors ferme le panneau ; le
  * choix d'un bouton du panneau le ferme aussi et place le focus sur le bouton dépliant, pour que la fenêtre ouverte
@@ -8606,14 +8606,14 @@ function initGestures() {
 }
 
 // ── js/ui/66-layout.js ──
-/* Mise en page de la vue principale (EF-108 à EF-111, EF-151, EF-153) : séparateur réglable entre la liste et le Gantt,
+/* Mise en page de la vue principale (EF-108 à EF-111, EF-155, EF-157) : séparateur réglable entre la liste et le Gantt,
  * barre réglable entre le planning et la légende, colonnes figées, plein écran du Gantt, légende repliable en plein
  * écran. La légende fixée en bas de la fenêtre est en CSS (10-base.css, « Écran fixe ») ; la barre ne fait que poser une
  * hauteur (--legend-h). Aucun de ces réglages n'est enregistré : ils valent pour la session (stockage local seulement
  * sur geste explicite, SECURITY.md ; mémorisation de la mise en page = option E6, pas encore décidée).
  * Tout se fait aussi au clavier. */
 const LIST_MIN = 200, GANTT_MIN = 200, SPLIT_STEP = 20;
-// Écran fixe (EF-151) : seule vue où la barre planning / légende est affichée. Même requête que la règle « Écran fixe »
+// Écran fixe (EF-155) : seule vue où la barre planning / légende est affichée. Même requête que la règle « Écran fixe »
 // de 10-base.css : les modifier ensemble.
 const FIXED_SCREEN = window.matchMedia('screen and (min-width: 901px) and (min-height: 560px)');
 App.listW = null;   // largeur imposée de la liste en px ; null = automatique
@@ -8685,7 +8685,7 @@ function applyFreeze() {
 
 let scrollStopsPending = false;
 /**
- * La légende et la liste d'alertes défilent dans leur zone quand elles sont longues (EF-151) : elles ne sont un arrêt
+ * La légende et la liste d'alertes défilent dans leur zone quand elles sont longues (EF-155) : elles ne sont un arrêt
  * de tabulation (défilement au clavier, axe « scrollable-region-focusable ») que si elles débordent vraiment.
  * Différé à l'image suivante : la mesure force une mise en page, trop coûteuse à chaque rendu d'un grand projet (EX-25).
  * Appelle : $()
@@ -8780,7 +8780,7 @@ action('toggleFull', () => setFull(!App.full));
 function legendHeight() { return Math.round($('legend').getBoundingClientRect().height); }
 
 /**
- * Bornes de la hauteur de la légende (EF-153) : au moins une ligne (marges, bordures et première entrée, ou le
+ * Bornes de la hauteur de la légende (EF-157) : au moins une ligne (marges, bordures et première entrée, ou le
  * min-height CSS s'il est plus grand) ; au plus ce qui laisse au planning sa hauteur minimale, lue dans le CSS (200 px,
  * « Écran fixe ») pour n'avoir qu'une source. Mesurées à la demande (focus, touche, début d'un glisser), jamais au rendu.
  * Appelle : $(), legendHeight()
@@ -8817,7 +8817,7 @@ function updateLegendSplitterValue(b) {
 
 /**
  * Pose (ou retire, h = null) la hauteur imposée de la légende, bornée par legendBounds(). Sans effet hors de l'écran
- * fixe et en plein écran, où la barre n'est pas affichée (la légende y suit EF-151).
+ * fixe et en plein écran, où la barre n'est pas affichée (la légende y suit EF-155).
  * Appelle : $(), legendBounds(), scheduleScrollStops(), updateLegendSplitterValue()
  * Appelée par : initLayout()
  */
@@ -8840,7 +8840,7 @@ function setLegendHeight(h) {
 }
 
 /**
- * Branche un séparateur réglable (EF-108 liste / Gantt, EF-153 planning / légende) : glisser à la souris ou au doigt,
+ * Branche un séparateur réglable (EF-108 liste / Gantt, EF-157 planning / légende) : glisser à la souris ou au doigt,
  * flèches (SPLIT_STEP px, Maj : cinq fois plus), Début ou double-clic pour revenir à la taille automatique, valeur
  * annoncée au focus. o.measure() donne la taille réglée en px, o.set(px | null) la pose, o.update() met à jour les
  * attributs aria ; o.axis vaut 'x' ou 'y' ; o.less / o.more sont les touches qui diminuent / augmentent la taille ;

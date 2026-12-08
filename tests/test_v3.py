@@ -47,7 +47,7 @@ def project(**over):
 
 
 def open_disc(pg, btn):
-    """Déplie la liste « Fichier ▾ » ou « Colonnes ▾ » si elle est repliée (EF-152)."""
+    """Déplie la liste « Fichier ▾ » ou « Colonnes ▾ » si elle est repliée (EF-156)."""
     if pg.get_attribute(btn, 'aria-expanded') != 'true':
         pg.click(btn)
 
@@ -172,17 +172,17 @@ def main():
         pos2 = pg.evaluate("document.querySelector('#task-rows tr[data-id] td:nth-child(1)').getBoundingClientRect().left - document.getElementById('list').getBoundingClientRect().left")
         check('colonnes non figées : l\'identifiant défile', pos2 < -100, pos2)
         pg.dblclick('#splitter')
-        # Légende fixée en bas de la fenêtre (EF-151) : vue normale, toujours dépliée, sans défilement de la page.
+        # Légende fixée en bas de la fenêtre (EF-155) : vue normale, toujours dépliée, sans défilement de la page.
         LEG = """() => { const l = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('planner').getBoundingClientRect();
           const b = document.getElementById('btn-legend');
           return { bottom: Math.round(l.bottom), vh: innerHeight, scroll: document.documentElement.scrollHeight - innerHeight, gap: Math.round(l.top - p.bottom),
             body: !document.getElementById('legend-body').hidden, btn: b.getClientRects().length > 0, exp: b.getAttribute('aria-expanded'),
             ptop: Math.round(p.top), pw: Math.round(p.width) }; }"""
         leg = pg.evaluate(LEG)
-        check('EF-151 : légende en bas de la fenêtre, page sans défilement', abs(leg['bottom'] - leg['vh']) <= 1 and leg['scroll'] <= 1, leg)
-        check("EF-151 : le planning occupe la hauteur jusqu'à la légende (seule la barre réglable les sépare)", 0 <= leg['gap'] <= 12, leg)
-        check('EF-151 : vue normale, légende dépliée et sans bouton de repli', leg['body'] and not leg['btn'], leg)
-        # Barre réglable entre le planning et la légende (EF-153, A.9 ligne 6).
+        check('EF-155 : légende en bas de la fenêtre, page sans défilement', abs(leg['bottom'] - leg['vh']) <= 1 and leg['scroll'] <= 1, leg)
+        check("EF-155 : le planning occupe la hauteur jusqu'à la légende (seule la barre réglable les sépare)", 0 <= leg['gap'] <= 12, leg)
+        check('EF-155 : vue normale, légende dépliée et sans bouton de repli', leg['body'] and not leg['btn'], leg)
+        # Barre réglable entre le planning et la légende (EF-157, A.9 ligne 6).
         HB = """() => { const l = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('planner').getBoundingClientRect();
           const s = document.getElementById('legend-splitter'), r = s.getBoundingClientRect(), b = document.getElementById('legend-body');
           return { leg: Math.round(l.height), lb: Math.round(l.bottom), ph: Math.round(p.height), vh: innerHeight,
@@ -196,103 +196,103 @@ def main():
             y1 = max(2, min(pg.evaluate('innerHeight') - 2, y + dy))
             pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y1, steps=6); pg.mouse.up()
         sep = pg.locator('#legend-splitter')
-        check('EF-153 : barre horizontale nommée (role=separator, aria-orientation, aria-controls)',
+        check('EF-157 : barre horizontale nommée (role=separator, aria-orientation, aria-controls)',
               sep.get_attribute('role') == 'separator' and sep.get_attribute('aria-orientation') == 'horizontal'
               and sep.get_attribute('aria-controls') == 'legend' and 'légende' in (sep.get_attribute('aria-label') or '').lower(), sep.get_attribute('aria-label'))
         h0 = pg.evaluate(HB)
-        check('EF-153 : la barre est entre le planning et la légende', h0['shown'] and h0['between'] and not h0['sized'], h0)
+        check('EF-157 : la barre est entre le planning et la légende', h0['shown'] and h0['between'] and not h0['sized'], h0)
         drag_y('#legend-splitter', -100)
         h1 = pg.evaluate(HB)
-        check('EF-153 : tirer la barre vers le haut agrandit la légende de 100 px, toujours en bas, sans défilement de page',
+        check('EF-157 : tirer la barre vers le haut agrandit la légende de 100 px, toujours en bas, sans défilement de page',
               abs(h1['leg'] - h0['leg'] - 100) <= 2 and abs(h1['lb'] - h1['vh']) <= 1 and h1['page'] <= 1 and h1['sized'], (h0, h1))
         sep.focus(); pg.keyboard.press('ArrowDown')
         h2 = pg.evaluate(HB)
-        check('EF-153 : flèche bas réduit la légende de 20 px, valeur annoncée à jour', abs(h2['leg'] - (h1['leg'] - 20)) <= 1 and abs(h2['now'] - h2['leg']) <= 1, h2)
-        check('EF-153 : la valeur annoncée porte son unité (aria-valuetext « … pixels »)', sep.get_attribute('aria-valuetext') == f"{h2['now']} pixels", sep.get_attribute('aria-valuetext'))
+        check('EF-157 : flèche bas réduit la légende de 20 px, valeur annoncée à jour', abs(h2['leg'] - (h1['leg'] - 20)) <= 1 and abs(h2['now'] - h2['leg']) <= 1, h2)
+        check('EF-157 : la valeur annoncée porte son unité (aria-valuetext « … pixels »)', sep.get_attribute('aria-valuetext') == f"{h2['now']} pixels", sep.get_attribute('aria-valuetext'))
         pg.keyboard.press('Shift+ArrowUp')
-        check('EF-153 : Maj + flèche haut agrandit de 100 px', abs(pg.evaluate(HB)['leg'] - (h2['leg'] + 100)) <= 1)
+        check('EF-157 : Maj + flèche haut agrandit de 100 px', abs(pg.evaluate(HB)['leg'] - (h2['leg'] + 100)) <= 1)
         pg.keyboard.press('Home')
         h3 = pg.evaluate(HB)
-        check('EF-153 : Début rétablit la hauteur automatique', abs(h3['leg'] - h0['leg']) <= 1 and not h3['sized'], h3)
+        check('EF-157 : Début rétablit la hauteur automatique', abs(h3['leg'] - h0['leg']) <= 1 and not h3['sized'], h3)
         drag_y('#legend-splitter', -3000)
         h4 = pg.evaluate(HB)
-        check('EF-153 : garde-fou haut, le planning garde au moins 200 px', 199 <= h4['ph'] <= 202 and h4['page'] <= 1 and abs(h4['now'] - h4['max']) <= 1, h4)
+        check('EF-157 : garde-fou haut, le planning garde au moins 200 px', 199 <= h4['ph'] <= 202 and h4['page'] <= 1 and abs(h4['now'] - h4['max']) <= 1, h4)
         drag_y('#legend-splitter', 3000); pg.wait_for_timeout(50)
         sep.focus(); h5 = pg.evaluate(HB)
-        check('EF-153 : garde-fou bas, la légende garde une ligne et défile dans sa zone, atteignable au clavier',
+        check('EF-157 : garde-fou bas, la légende garde une ligne et défile dans sa zone, atteignable au clavier',
               h5['leg'] == h5['min'] and 30 <= h5['leg'] <= 60 and h5['over'] and h5['tab'] and abs(h5['lb'] - h5['vh']) <= 1, h5)
         axe_check(pg, 'vue principale, barre planning / légende réglée')
         drag_y('#legend-splitter', -20); hsz = pg.evaluate(HB); hs = hsz['leg']
         pg.click('#btn-full'); pg.wait_for_timeout(50)
         hf = pg.evaluate(HB)
-        check('EF-153 : en plein écran, la barre est masquée et la légende suit EF-151 (hauteur de son contenu)', hsz['over'] and not hf['shown'] and not hf['over'] and hf['leg'] > hs, (hsz, hf))
+        check('EF-157 : en plein écran, la barre est masquée et la légende suit EF-155 (hauteur de son contenu)', hsz['over'] and not hf['shown'] and not hf['over'] and hf['leg'] > hs, (hsz, hf))
         pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
-        check('EF-153 : à la sortie du plein écran, la hauteur choisie est rendue (réglage de la session)', abs(pg.evaluate(HB)['leg'] - hs) <= 1)
+        check('EF-157 : à la sortie du plein écran, la hauteur choisie est rendue (réglage de la session)', abs(pg.evaluate(HB)['leg'] - hs) <= 1)
         pg.dblclick('#legend-splitter')
         h6 = pg.evaluate(HB)
-        check('EF-153 : double-clic rétablit la hauteur automatique', abs(h6['leg'] - h0['leg']) <= 1 and not h6['sized'], h6)
-        # Trois barres par thème (EF-152) : groupes nommés, ordre du DOM = ordre visuel, listes dépliantes au clavier.
+        check('EF-157 : double-clic rétablit la hauteur automatique', abs(h6['leg'] - h0['leg']) <= 1 and not h6['sized'], h6)
+        # Trois barres par thème (EF-156) : groupes nommés, ordre du DOM = ordre visuel, listes dépliantes au clavier.
         groups = pg.evaluate("""() => [...document.querySelectorAll('header.topbar [role=group], #viewbar [role=group]')].map(g => {
           const r = g.getBoundingClientRect(), lb = g.getAttribute('aria-labelledby');
           return { name: g.getAttribute('aria-label') || (lb && document.getElementById(lb).textContent) || '', top: Math.round(r.top), left: Math.round(r.left) }; })""")
         names = [g['name'] for g in groups]
-        check('EF-152 : groupes nommés dans l\'ordre des barres', len(names) == 10 and names[8].startswith('Zoom')
+        check('EF-156 : groupes nommés dans l\'ordre des barres', len(names) == 10 and names[8].startswith('Zoom')
               and names[:8] + names[9:] == ['Historique', 'Préférences', 'Créer', 'Projet', 'Suivi', 'Charge', 'Rechercher et filtrer', 'Afficher', 'Liste des tâches'], names)
         ordered = all(b['top'] > a['top'] + 2 or (abs(b['top'] - a['top']) <= 2 and b['left'] > a['left']) for a, b in zip(groups, groups[1:]))
-        check('EF-152 : l\'ordre du DOM suit l\'ordre visuel (WCAG 2.4.3)', ordered, groups)
-        check('EF-152 : plus de barre d\'outils unique (ni nav ni role=toolbar)', pg.locator('header nav, [role=toolbar]').count() == 0)
+        check('EF-156 : l\'ordre du DOM suit l\'ordre visuel (WCAG 2.4.3)', ordered, groups)
+        check('EF-156 : plus de barre d\'outils unique (ni nav ni role=toolbar)', pg.locator('header nav, [role=toolbar]').count() == 0)
         pg.focus('#project-start'); seq = []
         for _ in range(12):
             pg.keyboard.press('Tab'); seq.append(pg.evaluate("document.activeElement.id || document.activeElement.dataset.click || ''"))
             if seq[-1] == 'btn-help': break
         tail = [x for x in seq if x in ('btn-undo', 'btn-redo', 'btn-file', 'btn-theme', 'btn-lang', 'btn-settings', 'btn-help')]
-        check('EF-152 : ordre de tabulation de la barre du projet (Annuler, Rétablir, Fichier, Thème, Langue, ⚙, ?)',
+        check('EF-156 : ordre de tabulation de la barre du projet (Annuler, Rétablir, Fichier, Thème, Langue, ⚙, ?)',
               tail[-5:] == ['btn-file', 'btn-theme', 'btn-lang', 'btn-settings', 'btn-help'] and 'newProject' not in seq, seq)
         pg.focus('#btn-file'); pg.keyboard.press('Enter')
         st = pg.evaluate("({ exp: document.getElementById('btn-file').getAttribute('aria-expanded'), shown: !document.getElementById('file-menu').hidden })")
-        check('EF-152 : Entrée déplie « Fichier » (aria-expanded=true)', st['exp'] == 'true' and st['shown'], st)
+        check('EF-156 : Entrée déplie « Fichier » (aria-expanded=true)', st['exp'] == 'true' and st['shown'], st)
         axe_check(pg, 'vue principale, liste « Fichier » dépliée')
         pg.keyboard.press('Tab')
-        check('EF-152 : Tab entre dans la liste (Nouveau)', pg.evaluate("document.activeElement.dataset.click") == 'newProject')
+        check('EF-156 : Tab entre dans la liste (Nouveau)', pg.evaluate("document.activeElement.dataset.click") == 'newProject')
         pg.keyboard.press('Escape')
         st = pg.evaluate("({ exp: document.getElementById('btn-file').getAttribute('aria-expanded'), hidden: document.getElementById('file-menu').hidden, focus: document.activeElement.id, full: document.body.classList.contains('planner-full') })")
-        check('EF-152 : Échap replie la liste et rend le focus à « Fichier »', st['exp'] == 'false' and st['hidden'] and st['focus'] == 'btn-file' and not st['full'], st)
+        check('EF-156 : Échap replie la liste et rend le focus à « Fichier »', st['exp'] == 'false' and st['hidden'] and st['focus'] == 'btn-file' and not st['full'], st)
         pg.keyboard.press('Enter'); pg.keyboard.press('Tab'); pg.keyboard.press('Tab'); pg.keyboard.press('Tab')
         pg.keyboard.press('Enter'); pg.wait_for_selector('dialog[open]')
-        check('EF-152 : « Exporter » choisi au clavier ouvre sa fenêtre, la liste se replie', pg.is_hidden('#file-menu'))
+        check('EF-156 : « Exporter » choisi au clavier ouvre sa fenêtre, la liste se replie', pg.is_hidden('#file-menu'))
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
-        check('EF-152 : la fenêtre fermée rend le focus à « Fichier »', pg.evaluate('document.activeElement.id') == 'btn-file')
+        check('EF-156 : la fenêtre fermée rend le focus à « Fichier »', pg.evaluate('document.activeElement.id') == 'btn-file')
         pg.focus('#btn-cols-menu'); pg.keyboard.press('Space')
-        check('EF-152 : Espace déplie « Colonnes »', pg.get_attribute('#btn-cols-menu', 'aria-expanded') == 'true' and pg.is_visible('#freeze-cols'))
+        check('EF-156 : Espace déplie « Colonnes »', pg.get_attribute('#btn-cols-menu', 'aria-expanded') == 'true' and pg.is_visible('#freeze-cols'))
         pg.keyboard.press('Tab')
-        check('EF-152 : Tab mène au choix « Figer »', pg.evaluate('document.activeElement.id') == 'freeze-cols')
+        check('EF-156 : Tab mène au choix « Figer »', pg.evaluate('document.activeElement.id') == 'freeze-cols')
         pg.keyboard.press('Escape')
-        check('EF-152 : Échap replie « Colonnes » et rend le focus', pg.is_hidden('#cols-menu') and pg.evaluate('document.activeElement.id') == 'btn-cols-menu')
+        check('EF-156 : Échap replie « Colonnes » et rend le focus', pg.is_hidden('#cols-menu') and pg.evaluate('document.activeElement.id') == 'btn-cols-menu')
         open_disc(pg, '#btn-cols-menu'); pg.click('#kpis')
-        check('EF-152 : un clic au-dehors replie la liste', pg.is_hidden('#cols-menu') and pg.get_attribute('#btn-cols-menu', 'aria-expanded') == 'false')
+        check('EF-156 : un clic au-dehors replie la liste', pg.is_hidden('#cols-menu') and pg.get_attribute('#btn-cols-menu', 'aria-expanded') == 'false')
         open_disc(pg, '#btn-file'); open_disc(pg, '#btn-cols-menu')
-        check('EF-152 : une seule liste dépliée à la fois', pg.is_hidden('#file-menu') and pg.is_visible('#cols-menu'))
+        check('EF-156 : une seule liste dépliée à la fois', pg.is_hidden('#file-menu') and pg.is_visible('#cols-menu'))
         pg.keyboard.press('Escape')
         sc = pg.evaluate("[...document.querySelectorAll('#btn-undo, #btn-redo, #search, #btn-full, #viewbar [data-click=zoom]:not([data-arg=\"0\"]), [data-click=openLibrary]')].every(b => b.hasAttribute('aria-keyshortcuts'))")
-        check('EF-152 : raccourcis annoncés conservés (aria-keyshortcuts)', sc)
+        check('EF-156 : raccourcis annoncés conservés (aria-keyshortcuts)', sc)
         rows = pg.locator('#task-rows button.select')
         if rows.count() >= 2:
             rows.nth(0).click(); rows.nth(1).click(modifiers=['Control']); pg.wait_for_timeout(100)
             sb = pg.evaluate(LEG)
-            check('EF-152 : la barre de sélection ne pousse pas la légende hors de la fenêtre', not pg.is_hidden('#selbar') and abs(sb['bottom'] - sb['vh']) <= 1 and sb['scroll'] <= 1, sb)
+            check('EF-156 : la barre de sélection ne pousse pas la légende hors de la fenêtre', not pg.is_hidden('#selbar') and abs(sb['bottom'] - sb['vh']) <= 1 and sb['scroll'] <= 1, sb)
             pg.keyboard.press('Escape'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
         # Plein écran du Gantt
         pg.click('#btn-full')
         full = pg.evaluate("""() => { const p = document.getElementById('planner').getBoundingClientRect(); return { w: p.width, top: p.top, inert: document.querySelector('header.topbar').inert, focus: document.activeElement.id, pressed: document.getElementById('btn-full').getAttribute('aria-pressed') }; }""")
         check('plein écran : le planning couvre la largeur de la fenêtre depuis le haut', abs(full['top']) <= 1 and abs(full['w'] - pg.evaluate('innerWidth')) <= 1, full)
         leg = pg.evaluate(LEG)
-        check('EF-151 : plein écran, légende visible en bas, bouton « Légende » déplié', abs(leg['bottom'] - leg['vh']) <= 1 and leg['body'] and leg['btn'] and leg['exp'] == 'true', leg)
+        check('EF-155 : plein écran, légende visible en bas, bouton « Légende » déplié', abs(leg['bottom'] - leg['vh']) <= 1 and leg['body'] and leg['btn'] and leg['exp'] == 'true', leg)
         pg.click('#btn-legend')
         leg2 = pg.evaluate(LEG)
-        check("EF-151 : plein écran, la légende se replie (aria-expanded=false) et le planning s'agrandit",
+        check("EF-155 : plein écran, la légende se replie (aria-expanded=false) et le planning s'agrandit",
               not leg2['body'] and leg2['exp'] == 'false' and abs(leg2['bottom'] - leg2['vh']) <= 1, leg2)
         pg.keyboard.press('Enter')
-        check('EF-151 : la légende se déplie au clavier', pg.evaluate("document.getElementById('btn-legend').getAttribute('aria-expanded')") == 'true')
+        check('EF-155 : la légende se déplie au clavier', pg.evaluate("document.getElementById('btn-legend').getAttribute('aria-expanded')") == 'true')
         pg.click('#btn-legend')
         check('plein écran : reste de la page inerte, focus sur « Quitter », bouton enfoncé', full['inert'] and full['focus'] == 'btn-full-exit' and full['pressed'] == 'true', full)
         axe_check(pg, 'plein écran du Gantt')
@@ -302,7 +302,7 @@ def main():
         back = pg.evaluate("({ cls: document.body.classList.contains('planner-full'), inert: document.querySelector('header.topbar').inert, focus: document.activeElement.id, bar: document.getElementById('full-bar').hidden })")
         check('plein écran : Échap quitte et rend le focus au bouton', not back['cls'] and not back['inert'] and back['focus'] == 'btn-full' and back['bar'], back)
         leg = pg.evaluate(LEG)
-        check('EF-151 : hors plein écran, la légende repliée redevient dépliée', leg['body'] and leg['exp'] == 'true' and not leg['btn'], leg)
+        check('EF-155 : hors plein écran, la légende repliée redevient dépliée', leg['body'] and leg['exp'] == 'true' and not leg['btn'], leg)
         pg.click('button[data-arg="0"][data-click="zoom"]')
 
         def import_file(name):

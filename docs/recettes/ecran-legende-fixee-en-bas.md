@@ -16,4 +16,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-46, EF-151 ; EX-29 ; décisions A.9 (lignes 1 et 2), 4.1. Branche `claude/ergonomie-ecran-979ec7`.
+EF-46, EF-155 ; EX-29 ; décisions A.9 (lignes 1 et 2), 4.1. Branche `claude/ergonomie-ecran-979ec7`.

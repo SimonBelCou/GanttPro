@@ -155,7 +155,7 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
   toute la hauteur disponible et la légende (types de tâches, ressources, statuts) reste visible en bas, sans défiler
   avec le diagramme. À vérifier : petits écrans, zoom 200 %, impression, mode « Plein écran du Gantt ».
 - **Rendre la légende repérable** (remarque du propriétaire du produit en recette, 7 décembre 2026) : même fixée en bas,
-  on voit mal qu'une légende existe, car son titre « Légende » n'apparaît qu'en plein écran du Gantt (EF-151). À traiter
+  on voit mal qu'une légende existe, car son titre « Légende » n'apparaît qu'en plein écran du Gantt (EF-155). À traiter
   sur la branche ergonomie avant sa PR : titre visible en vue normale aussi, à arbitrer (titre seul ou titre repliable),
   avec un test et une étape dans la fiche `ecran-hauteur-legende.md`. Ordre des branches inchangé (décision du même jour).
 - **Revoir la position et l'ordre des boutons** (même demande) : certains sont bien placés, d'autres non. L'interface

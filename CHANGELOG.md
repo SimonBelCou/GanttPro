@@ -10,15 +10,15 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 ## Non publié
 
 ### Ergonomie de l'écran principal (branche `claude/ergonomie-ecran-979ec7`)
-- **Légende fixée en bas de la fenêtre** (EF-151, A.9) : toujours visible et dépliée dans la vue normale, la liste et le
+- **Légende fixée en bas de la fenêtre** (EF-155, A.9) : toujours visible et dépliée dans la vue normale, la liste et le
   Gantt prennent la hauteur restante ; défilement interne d'une légende ou d'une liste d'alertes longue ; repliable par son
   titre en plein écran du Gantt (`aria-expanded`). En CSS seul à partir de 901 × 560 px ; flux ordinaire en dessous (EX-04).
   `applyPlannerHeight` et `schedulePlannerHeight` retirés de `66-layout.js`. Fichier d'essai `legende-nombreuses-ressources.json`.
-- **Trois barres par thème** (EF-152, A.9 ligne 4) : barre du projet (historique, « Fichier ▾ », préférences), barre des
+- **Trois barres par thème** (EF-156, A.9 ligne 4) : barre du projet (historique, « Fichier ▾ », préférences), barre des
   commandes (Créer, Projet, Suivi, Charge), barre « Affichage » (recherche, liens, montants, zoom, liste et « Colonnes ▾ »,
   plein écran). Groupes `role="group"` nommés (FR/EN), plus de `nav` de commandes ; listes dépliantes au motif
   « disclosure » (nouveau module `src/js/ui/51-disclosure.js`). Libellés de création raccourcis (« + Tâche »).
-- **Hauteur réglable entre le planning et la légende** (EF-153, A.9 ligne 6, décision E7) : barre horizontale à faire
+- **Hauteur réglable entre le planning et la légende** (EF-157, A.9 ligne 6, décision E7) : barre horizontale à faire
   glisser, au clavier par les flèches haut et bas, double-clic ou Début pour la hauteur automatique ; planning d'au moins
   200 px, légende d'au moins une ligne ; réglage de la session, non enregistré. Le plafond automatique de la légende
   (9 rem) est retiré. Code de glisser commun aux deux séparateurs (`bindSeparator`, `66-layout.js`), un réglage par

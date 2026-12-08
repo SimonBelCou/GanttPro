@@ -48,7 +48,7 @@ input.upper { text-transform: uppercase; font-family: 'Fira Code', monospace; }
 [aria-invalid="true"] { border-color: var(--critical); border-width: 2px; }
 
 /* Barre du haut */
-/* Trois barres par thème (EF-152) : projet et fichier ; commandes (Créer, Projet, Suivi, Charge) ; affichage. */
+/* Trois barres par thème (EF-156) : projet et fichier ; commandes (Créer, Projet, Suivi, Charge) ; affichage. */
 .topbar { display: flex; flex-direction: column; gap: .4rem; padding: .45rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
 .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
 :is(.tbar, .view-row) .group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding-right: .8rem; border-right: 1px solid var(--line); max-width: 100%; }
@@ -156,7 +156,7 @@ table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .sbar::after { right: 0; border-right-color: var(--text); }
 
 .legend { padding: .5rem 1rem; background: var(--bg); }
-/* Titre repliable : seulement en plein écran du Gantt (EF-151) ; dans la vue normale, la légende est toujours dépliée. */
+/* Titre repliable : seulement en plein écran du Gantt (EF-155) ; dans la vue normale, la légende est toujours dépliée. */
 .legend-title { display: none; margin: 0 0 .3rem; font-size: 1rem; }
 body.planner-full .legend-title { display: block; }
 .legend-title button { font-weight: 600; }
@@ -469,7 +469,7 @@ body.dragging { user-select: none; cursor: grabbing; }
 .rep-options fieldset .check { display: flex; align-items: center; gap: .3rem; }
 
 /* Mise en page de la vue principale (EF-108 à EF-111) */
-/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-153, horizontal, affiché seulement
+/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-157, horizontal, affiché seulement
    dans l'écran fixe plus bas). Même apparence, même poignée centrale. */
 .splitter, .legend-splitter { background: var(--line); touch-action: none; position: relative; }
 .splitter { cursor: col-resize; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
@@ -483,7 +483,7 @@ body.dragging { user-select: none; cursor: grabbing; }
 .tasks.frz-1 th:nth-child(1), .tasks.frz-2 th:nth-child(-n+2) { background: var(--panel-2); z-index: 3; }
 .tasks.frz-1 tr.selected td:nth-child(1), .tasks.frz-2 tr.selected td:nth-child(-n+2) { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .tasks.frz-1 tr.group-row td:nth-child(1), .tasks.frz-2 tr.group-row td:nth-child(-n+2) { background: var(--panel-2); }
-/* Écran fixe (EF-151) : sur un écran assez grand, la page tient dans la fenêtre, en colonne : barres en haut, planning
+/* Écran fixe (EF-155) : sur un écran assez grand, la page tient dans la fenêtre, en colonne : barres en haut, planning
    sur toute la hauteur restante, légende fixée en bas. Pas de position fixed/sticky, qui recouvrirait les barres de
    défilement de la liste et du Gantt (EX-29). En dessous de 901 × 560 px (mobile, zoom 200 %), la page garde son flux
    ordinaire et défile (EX-04, WCAG 1.4.10). Le plein écran du Gantt suit le même modèle quelle que soit la taille. */
@@ -492,7 +492,7 @@ body.dragging { user-select: none; cursor: grabbing; }
   body > .tabs, body > header, body > .kpis, body > .alerts { flex: none; }
   body > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   main > .viewbar, main > .selbar { flex: none; }
-  /* Hauteur répartie entre le planning et la légende (EF-153) : le planning part d'une base nulle et garde 200 px au
+  /* Hauteur répartie entre le planning et la légende (EF-157) : le planning part d'une base nulle et garde 200 px au
      moins ; la légende prend la hauteur de son contenu (sans plafond automatique, A.9 ligne 6) ou celle réglée par la
      barre (--legend-h, 66-layout.js, qui lit aussi ce min-height de 200 px et reprend cette requête média), et c'est elle qui rétrécit, jusqu'à une ligne, quand la place manque ; elle défile
      alors dans sa zone. */

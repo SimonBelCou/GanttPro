@@ -1,5 +1,5 @@
 /*
- * Listes dépliantes des barres (EF-152) : « Fichier ▾ » et « Colonnes ▾ ». Motif « disclosure » (bouton à
+ * Listes dépliantes des barres (EF-156) : « Fichier ▾ » et « Colonnes ▾ ». Motif « disclosure » (bouton à
  * aria-expanded qui montre ou cache le panneau placé juste après lui), sans role="menu" : le panneau contient des
  * boutons et une liste de choix ordinaires, parcourus par Tab. Échap ou un clic au-dehors ferme le panneau ; le
  * choix d'un bouton du panneau le ferme aussi et place le focus sur le bouton dépliant, pour que la fenêtre ouverte

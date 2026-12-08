@@ -1,11 +1,11 @@
-/* Mise en page de la vue principale (EF-108 à EF-111, EF-151, EF-153) : séparateur réglable entre la liste et le Gantt,
+/* Mise en page de la vue principale (EF-108 à EF-111, EF-155, EF-157) : séparateur réglable entre la liste et le Gantt,
  * barre réglable entre le planning et la légende, colonnes figées, plein écran du Gantt, légende repliable en plein
  * écran. La légende fixée en bas de la fenêtre est en CSS (10-base.css, « Écran fixe ») ; la barre ne fait que poser une
  * hauteur (--legend-h). Aucun de ces réglages n'est enregistré : ils valent pour la session (stockage local seulement
  * sur geste explicite, SECURITY.md ; mémorisation de la mise en page = option E6, pas encore décidée).
  * Tout se fait aussi au clavier. */
 const LIST_MIN = 200, GANTT_MIN = 200, SPLIT_STEP = 20;
-// Écran fixe (EF-151) : seule vue où la barre planning / légende est affichée. Même requête que la règle « Écran fixe »
+// Écran fixe (EF-155) : seule vue où la barre planning / légende est affichée. Même requête que la règle « Écran fixe »
 // de 10-base.css : les modifier ensemble.
 const FIXED_SCREEN = window.matchMedia('screen and (min-width: 901px) and (min-height: 560px)');
 App.listW = null;   // largeur imposée de la liste en px ; null = automatique
@@ -77,7 +77,7 @@ function applyFreeze() {
 
 let scrollStopsPending = false;
 /**
- * La légende et la liste d'alertes défilent dans leur zone quand elles sont longues (EF-151) : elles ne sont un arrêt
+ * La légende et la liste d'alertes défilent dans leur zone quand elles sont longues (EF-155) : elles ne sont un arrêt
  * de tabulation (défilement au clavier, axe « scrollable-region-focusable ») que si elles débordent vraiment.
  * Différé à l'image suivante : la mesure force une mise en page, trop coûteuse à chaque rendu d'un grand projet (EX-25).
  * Appelle : $()
@@ -172,7 +172,7 @@ action('toggleFull', () => setFull(!App.full));
 function legendHeight() { return Math.round($('legend').getBoundingClientRect().height); }
 
 /**
- * Bornes de la hauteur de la légende (EF-153) : au moins une ligne (marges, bordures et première entrée, ou le
+ * Bornes de la hauteur de la légende (EF-157) : au moins une ligne (marges, bordures et première entrée, ou le
  * min-height CSS s'il est plus grand) ; au plus ce qui laisse au planning sa hauteur minimale, lue dans le CSS (200 px,
  * « Écran fixe ») pour n'avoir qu'une source. Mesurées à la demande (focus, touche, début d'un glisser), jamais au rendu.
  * Appelle : $(), legendHeight()
@@ -209,7 +209,7 @@ function updateLegendSplitterValue(b) {
 
 /**
  * Pose (ou retire, h = null) la hauteur imposée de la légende, bornée par legendBounds(). Sans effet hors de l'écran
- * fixe et en plein écran, où la barre n'est pas affichée (la légende y suit EF-151).
+ * fixe et en plein écran, où la barre n'est pas affichée (la légende y suit EF-155).
  * Appelle : $(), legendBounds(), scheduleScrollStops(), updateLegendSplitterValue()
  * Appelée par : initLayout()
  */
@@ -232,7 +232,7 @@ function setLegendHeight(h) {
 }
 
 /**
- * Branche un séparateur réglable (EF-108 liste / Gantt, EF-153 planning / légende) : glisser à la souris ou au doigt,
+ * Branche un séparateur réglable (EF-108 liste / Gantt, EF-157 planning / légende) : glisser à la souris ou au doigt,
  * flèches (SPLIT_STEP px, Maj : cinq fois plus), Début ou double-clic pour revenir à la taille automatique, valeur
  * annoncée au focus. o.measure() donne la taille réglée en px, o.set(px | null) la pose, o.update() met à jour les
  * attributs aria ; o.axis vaut 'x' ou 'y' ; o.less / o.more sont les touches qui diminuent / augmentent la taille ;

@@ -24,7 +24,7 @@ const I18n = (() => {
     'top.links': 'Liens : {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflit', other: '{count} conflits' },
     'top.alerts': { one: '{count} alerte', other: '{count} alertes' },
-    // Groupes des barres par thème (EF-152)
+    // Groupes des barres par thème (EF-156)
     'top.g.history': 'Historique', 'top.g.prefs': 'Préférences', 'top.file': 'Fichier',
     'top.g.create': 'Créer', 'top.g.project': 'Projet', 'top.g.track': 'Suivi', 'top.g.load': 'Charge',
     'view.g.find': 'Rechercher et filtrer', 'view.g.show': 'Afficher', 'view.g.list': 'Liste des tâches',
@@ -534,7 +534,7 @@ const I18n = (() => {
     'top.lang': 'Français', 'top.langLabel': 'Passer en français',
     'top.links': 'Links: {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflict', other: '{count} conflicts' }, 'top.alerts': { one: '{count} alert', other: '{count} alerts' },
-    // Theme bars (EF-152)
+    // Theme bars (EF-156)
     'top.g.history': 'History', 'top.g.prefs': 'Preferences', 'top.file': 'File',
     'top.g.create': 'Create', 'top.g.project': 'Project', 'top.g.track': 'Tracking', 'top.g.load': 'Workload',
     'view.g.find': 'Search and filter', 'view.g.show': 'Show', 'view.g.list': 'Task list',
