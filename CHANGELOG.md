@@ -16,6 +16,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   texte du bouton entre l'appui et le relâchement. `setText()` n'écrit un texte que s'il change. Test :
   `tests/test_v3_clic_change.py` (échouait sous WebKit avant la correction). Révélé par le job WebKit.
   Limite restante : un bouton que la saisie déplace (alertes ajoutées au-dessus) peut encore ignorer le premier clic (PCA).
+- **Journal muet sous Safari / WebKit** : GanttPro ouvert depuis un fichier ne signalait pas les erreurs imprévues que le
+  navigateur masque (« Script error. »). Elles sont notées `app.unexpected`, sans type ni origine, avec le bandeau
+  (RG-63). Tests : `tests/test_v3_journal.py` ; fiche `docs/recettes/webkit-02-erreur-masquee.md`.
 
 ### Ergonomie de l'écran principal (branche `claude/ergonomie-ecran-979ec7`)
 - **Légende fixée en bas de la fenêtre** (EF-155, A.9) : toujours visible et dépliée dans la vue normale, la liste et le

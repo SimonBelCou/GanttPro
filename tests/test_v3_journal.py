@@ -16,7 +16,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_v3 import HTML, axe_check, check, launch, results  # noqa: E402
+from test_v3 import BROWSER, HTML, axe_check, check, launch, results  # noqa: E402
 
 FX = Path(__file__).resolve().parent / 'fixtures'
 NOW = '2026-11-03T10:00:00'
@@ -29,7 +29,7 @@ def line(ts, **over):
 
 def main():
     with sync_playwright() as p:
-        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox)
+        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox, webkit)
         page_errors = []
 
         def page(init=None):
@@ -121,7 +121,9 @@ def main():
         check('export : trois lignes, champs de la liste fermée', len(rows) == 4 and all(set(r) <= {'ts', 'lvl', 'act', 'code', 'cmp', 'res', 'sid', 'ver', 'err', 'at'} for r in rows[1:]), rows)
         check('export : identifiant de corrélation commun à la session', len({r['sid'] for r in rows[1:]}) == 1)
         check('export : aucun nom ni chemin', all(x not in json.dumps(rows) for x in ('Camille', 'Users', 'file:')))
-        check('export : type de l\'erreur imprévue gardé (TypeError, RangeError)', {r.get('err') for r in rows[1:]} >= {'TypeError', 'RangeError', 'Invalid'}, rows)
+        # WebKit masque l'erreur levée (page file://) : ligne sans type ; la promesse rejetée garde le sien.
+        types = {'RangeError', 'Invalid', None if BROWSER == 'webkit' else 'TypeError'}
+        check("export : type de l'erreur imprévue gardé quand le navigateur le donne", {r.get('err') for r in rows[1:]} == types, rows)
         close_all(pg)
 
         # ── Conservation activée puis désactivée ────────────────────────────────────────────
@@ -201,6 +203,22 @@ def main():
         pg.wait_for_timeout(150)
         check('« Effacer toutes les données » : journal effacé en mémoire et sur l\'appareil, option désactivée',
               stored_log(pg) is None and '0 ligne' in count(pg) and not pg.is_checked('#set-log'), count(pg))
+        close_all(pg)
+        pg.close()
+
+        # ── Erreur masquée par le navigateur (WebKit, page file://) : « Script error. » sans objet d'erreur ─────
+        pg = page()
+        pg.evaluate("dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' }))")
+        pg.wait_for_timeout(100)
+        check("événement « error » sans objet d'erreur ni masquage (ResizeObserver) : ignoré", pg.is_hidden('#errlog-banner'))
+        pg.evaluate("dispatchEvent(new ErrorEvent('error', { message: 'Script error.' }))")
+        pg.wait_for_timeout(100)
+        check('erreur masquée « Script error. » : bandeau « Erreur inattendue »', pg.is_visible('#errlog-banner'))
+        settings(pg)
+        pg.click('#set-log-view') if pg.is_enabled('#set-log-view') else None
+        pg.wait_for_timeout(150)
+        vu = table(pg) if pg.locator('#log-table').count() else ''
+        check('erreur masquée : une seule ligne app.unexpected, sans message', vu.count('app.unexpected') == 1 and 'Script' not in vu, vu)
         close_all(pg)
         pg.close()
 

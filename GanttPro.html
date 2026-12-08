@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+njRWUFeA+1tyk83I5pDxmrvBxOIMW1uobpqB94zzJo='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YIbabxhFKM488q10oDxGl4oMu5uUvaXufslaRsDcdio='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -6182,6 +6182,8 @@ const HomeLink = (() => {
 const Journal = (() => {
   const KEY = 'journal';
   const BANNER_GAP_MS = 10000;
+  /** Message d'une erreur dont le navigateur cache le contenu (texte fixé par la norme HTML). */
+  const MASKED = 'Script error.';
   /** Erreurs des analyseurs du moteur (xml, zip, csv, xlsx, calendrier) : refus ATTENDUS d'un fichier mal formé. */
   const EXPECTED_RE = /^(xml|zip|csv|xlsx|calendar)(\.|$)/;
   /** Une ligne identique à la précédente (code, action, composant, type, origine) dans ce délai n'est pas ajoutée : un
@@ -6218,7 +6220,9 @@ const Journal = (() => {
   /**
    * Au lancement : relecture tolérante et purge du journal conservé, puis gestionnaires globaux d'erreurs.
    * Un événement « error » sans objet d'erreur (boucle de ResizeObserver, ressource) n'est pas une exception du
-   * programme : il est ignoré.
+   * programme : il est ignoré. Exception : « Script error. », forme sous laquelle WebKit (Safari) masque les erreurs
+   * d'une page ouverte depuis un fichier ; elle est notée sans type ni origine. Limite assumée : une erreur masquée
+   * venue d'ailleurs (extension du navigateur) serait notée aussi.
    * Appelle : ErrLog.parse(), ErrLog.serialize(), h(), Journal.keeping(), Journal.newSid(), Journal.save(),
    *   Journal.unexpected(), Store.read()
    * Appelée par : init()
@@ -6234,7 +6238,9 @@ const Journal = (() => {
     // Zone d'alerte créée vide dès le lancement : un lecteur d'écran n'annonce pas toujours une zone insérée déjà pleine (RGAA 7.5).
     box = h('div', { id: 'errlog-banner', class: 'errlog-banner', role: 'alert', hidden: true });
     document.body.append(box);
-    window.addEventListener('error', ev => { if (ev.error !== null && ev.error !== undefined) unexpected(ev.error, 'app', 'main'); });
+    window.addEventListener('error', ev => {
+      if ((ev.error !== null && ev.error !== undefined) || ev.message === MASKED) unexpected(ev.error, 'app', 'main');
+    });
     window.addEventListener('unhandledrejection', ev => unexpected(ev.reason, 'app', 'main'));
   }
 

@@ -37,6 +37,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | à faire le jour de la publication 3.0.0 |
 | [fenetres-02-corps-long-clavier.md](fenetres-02-corps-long-clavier.md) | Un long message qui déborde se rejoint avec Tab et défile au clavier (EF-160) | #34 | 6 minutes | à faire |
 | [webkit-01-clic-apres-saisie.md](webkit-01-clic-apres-saisie.md) | Sous Safari, le premier clic sur un bouton compte juste après la saisie de la date « Début projet » | #23 | 5 minutes | faite le 8 décembre 2026 (WebKit Playwright sous Windows) |
+| [webkit-02-erreur-masquee.md](webkit-02-erreur-masquee.md) | Sous Safari, une erreur masquée par le navigateur est tout de même signalée et notée | #24 | 5 minutes | à faire |
 
 ## Ordre conseillé
 

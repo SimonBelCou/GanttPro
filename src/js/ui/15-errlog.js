@@ -16,6 +16,8 @@
 const Journal = (() => {
   const KEY = 'journal';
   const BANNER_GAP_MS = 10000;
+  /** Message d'une erreur dont le navigateur cache le contenu (texte fixé par la norme HTML). */
+  const MASKED = 'Script error.';
   /** Erreurs des analyseurs du moteur (xml, zip, csv, xlsx, calendrier) : refus ATTENDUS d'un fichier mal formé. */
   const EXPECTED_RE = /^(xml|zip|csv|xlsx|calendar)(\.|$)/;
   /** Une ligne identique à la précédente (code, action, composant, type, origine) dans ce délai n'est pas ajoutée : un
@@ -52,7 +54,9 @@ const Journal = (() => {
   /**
    * Au lancement : relecture tolérante et purge du journal conservé, puis gestionnaires globaux d'erreurs.
    * Un événement « error » sans objet d'erreur (boucle de ResizeObserver, ressource) n'est pas une exception du
-   * programme : il est ignoré.
+   * programme : il est ignoré. Exception : « Script error. », forme sous laquelle WebKit (Safari) masque les erreurs
+   * d'une page ouverte depuis un fichier ; elle est notée sans type ni origine. Limite assumée : une erreur masquée
+   * venue d'ailleurs (extension du navigateur) serait notée aussi.
    * Appelle : ErrLog.parse(), ErrLog.serialize(), h(), Journal.keeping(), Journal.newSid(), Journal.save(),
    *   Journal.unexpected(), Store.read()
    * Appelée par : init()
@@ -68,7 +72,9 @@ const Journal = (() => {
     // Zone d'alerte créée vide dès le lancement : un lecteur d'écran n'annonce pas toujours une zone insérée déjà pleine (RGAA 7.5).
     box = h('div', { id: 'errlog-banner', class: 'errlog-banner', role: 'alert', hidden: true });
     document.body.append(box);
-    window.addEventListener('error', ev => { if (ev.error !== null && ev.error !== undefined) unexpected(ev.error, 'app', 'main'); });
+    window.addEventListener('error', ev => {
+      if ((ev.error !== null && ev.error !== undefined) || ev.message === MASKED) unexpected(ev.error, 'app', 'main');
+    });
     window.addEventListener('unhandledrejection', ev => unexpected(ev.reason, 'app', 'main'));
   }
 
