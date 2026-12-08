@@ -25,6 +25,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 - **Changer de langue ne déplace pas les boutons** (EF-158, A.9 ligne 8, écart de recette du 8 décembre 2026) : chaque
   libellé des barres réserve la largeur de sa traduction la plus longue, mesurée dans la page (nouveau module
   `src/js/ui/53-labelwidth.js`, `I18n.tIn()`), au lancement et au changement de langue seulement.
+- **Une fenêtre ouverte défile seule** (EF-159, A.9 ligne 9, écart de recette du 8 décembre 2026, défaut déjà présent
+  sur `main`) : tant qu'une fenêtre modale est ouverte, la page derrière ne défile plus, ni à la molette ni au doigt ;
+  le corps de la fenêtre défile seul (`overscroll-behavior: contain`). CSS seul ; test sur 13 fenêtres, Chromium et Firefox.
 - **Hauteur réglable entre le planning et la légende** (EF-157, A.9 ligne 6, décision E7) : barre horizontale à faire
   glisser, au clavier par les flèches haut et bas, double-clic ou Début pour la hauteur automatique ; planning d'au moins
   200 px, légende d'au moins une ligne ; réglage de la session, non enregistré. Le plafond automatique de la légende

@@ -881,6 +881,47 @@ def main():
         check('EF-158 : un bouton masqué au moment de la mesure a aussi sa largeur réservée', all(h[2].endswith('em') for h in hid), hid)
         pg.set_viewport_size({'width': 1280, 'height': 900})
 
+        # ── Fenêtre ouverte : la page derrière ne défile pas (EF-159, tablette EX-16) ─────────
+        # Petit écran tactile (flux ordinaire, la page défile) : la molette ou le doigt sur une fenêtre fait défiler son
+        # contenu, jamais la page derrière, y compris une fois le contenu au bout. Toutes les fenêtres de la barre.
+        tctx = new_context(browser, viewport={'width': 690, 'height': 378}, has_touch=True, locale='fr-FR')
+        tp = tctx.new_page(); tp.goto(HTML.as_uri()); tp.wait_for_timeout(300)
+        tp.set_input_files('#file-input', str(Path(__file__).resolve().parent / 'fixtures' / 'legende-nombreuses-ressources.json'))
+        tp.wait_for_selector('dialog[open]'); tp.locator('dialog[open] button', has_text='Remplacer').first.click(); tp.wait_for_timeout(200)
+        cdp = tctx.new_cdp_session(tp) if BROWSER == 'chromium' else None
+        leaks = []
+        for act in ('openSettings', 'openResources', 'openCategories', 'openTags', 'openCalendar', 'openBaselines', 'openDashboard',
+                    'openReport', 'openPrint', 'openHelp', 'openLibrary', 'openColumns', 'openVersions'):
+            tp.evaluate("window.scrollTo(0, 40)")
+            tp.evaluate(f"document.querySelector('[data-click={act}]').click()")
+            try: tp.wait_for_selector('dialog[open]', timeout=3000)
+            except Exception: leaks.append((act, 'pas de fenêtre')); continue
+            tp.wait_for_timeout(100)
+            y0 = tp.evaluate('scrollY')
+            for part in ('.dialog-body', '.dialog-head'):
+                bx = tp.locator(f'dialog[open] {part}').first.bounding_box()
+                if not bx: continue
+                x, y = bx['x'] + bx['width'] / 2, bx['y'] + min(bx['height'] / 2, 40)
+                tp.mouse.move(x, y)
+                for _ in range(12): tp.mouse.wheel(0, 300); tp.wait_for_timeout(20)
+                if cdp:  # vrai glissé du doigt (Chromium seulement : Firefox piloté n'a pas d'événements tactiles)
+                    for _ in range(3):
+                        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y + 60}]})
+                        for i in range(1, 9):
+                            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y + 60 - i * 15}]}); tp.wait_for_timeout(16)
+                        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); tp.wait_for_timeout(120)
+            tp.wait_for_timeout(200)
+            y1 = tp.evaluate('scrollY')
+            if y1 != y0: leaks.append((act, y0, y1))
+            tp.keyboard.press('Escape'); tp.wait_for_timeout(100)
+            if tp.query_selector('dialog[open]'): leaks.append((act, 'Échap ne ferme pas')); tp.keyboard.press('Escape')
+        check('EF-159 : fenêtre ouverte, la molette et le doigt ne font pas défiler la page derrière (13 fenêtres)', not leaks, leaks)
+        tp.evaluate("document.querySelector('[data-click=openSettings]').click()"); tp.wait_for_selector('dialog[open]')
+        body = tp.locator('dialog[open] .dialog-body').bounding_box(); tp.mouse.move(body['x'] + 20, body['y'] + 20); tp.mouse.wheel(0, 200); tp.wait_for_timeout(200)
+        check('EF-159 : le contenu de la fenêtre défile lui-même', tp.evaluate("document.querySelector('dialog[open] .dialog-body').scrollTop") > 0)
+        tp.keyboard.press('Escape')
+        tctx.close()
+
         check('aucune erreur JavaScript pendant le parcours', not errors and not csp, (errors, csp))
         browser.close()
 

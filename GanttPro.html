@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Stj86b0MeOoLdQ6/UcqYH3ktToVrhcCDd5BXdJbmLz8='; style-src 'sha256-PyF5q8279spMSDruJb0Hw2o5xJ2orX0yh5SpOE3p4kk='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Stj86b0MeOoLdQ6/UcqYH3ktToVrhcCDd5BXdJbmLz8='; style-src 'sha256-cPyhajcEBbj7x9PdFzG5pk1dreurZPwYsNhG6kP2USs='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -255,6 +255,12 @@ dialog.dialog.wide .dialog-body :is(p, h3, h4, dt, dd):not(td *, th *) { contain
 /* Ni graphique (il perdrait ses proportions : hauteur ramenée à 150 px) ni élément de liste (les légendes en ligne se
    chevaucheraient) : recette Taux 10, 7 décembre 2026. */
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
+/* Fenêtre modale ouverte (EF-159, tablette EX-16) : la page derrière ne défile pas, ni à la molette ni au doigt, même
+   quand le contenu de la fenêtre arrive au bout (recette du 8 décembre 2026). La page garde sa position ; seul le corps
+   de la fenêtre défile, sans passer le relais à la page (overscroll-behavior). Écran seulement : « Imprimer » du rapport
+   est lancé fenêtre ouverte, et une racine en overflow: hidden peut tronquer l'impression. */
+@media screen { html:has(dialog:modal) { overflow: hidden; } }
+dialog.dialog, .dialog-body { overscroll-behavior: contain; }
 /* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
    les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */
 dialog.dialog[open] { display: flex; flex-direction: column; }

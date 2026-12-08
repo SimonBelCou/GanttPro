@@ -702,7 +702,7 @@ Exigences : EF-147 à EF-150, RG-54 à RG-58, EX-41. Scénarios : R-92 à R-100.
 
 ## Partie B — Ergonomie de l'écran principal
 
-Exigences : EF-46, EF-111, EF-155, EF-156, EF-157, EF-158 ; décisions A.9. Les parcours sont des fiches courtes dans `docs/recettes/` :
+Exigences : EF-46, EF-111, EF-155, EF-156, EF-157, EF-158, EF-159 ; décisions A.9. Les parcours sont des fiches courtes dans `docs/recettes/` :
 [légende en bas](recettes/ecran-legende-fixee-en-bas.md), [légende en plein écran](recettes/ecran-legende-plein-ecran.md),
 [petits écrans et zoom](recettes/ecran-petits-ecrans-et-zoom.md), [trois barres](recettes/ecran-trois-barres-par-theme.md),
 [listes « Fichier » et « Colonnes »](recettes/ecran-listes-fichier-et-colonnes.md),
