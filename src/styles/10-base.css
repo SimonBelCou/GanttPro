@@ -56,15 +56,27 @@ input.upper { text-transform: uppercase; font-family: 'Fira Code', monospace; }
 [aria-invalid="true"] { border-color: var(--critical); border-width: 2px; }
 
 /* Barre du haut */
-.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+/* Trois barres par thème (EF-156) : projet et fichier ; commandes (Créer, Projet, Suivi, Charge) ; affichage. */
+.topbar { display: flex; flex-direction: column; gap: .4rem; padding: .45rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+:is(.tbar, .view-row) .group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding-right: .8rem; border-right: 1px solid var(--line); max-width: 100%; }
+:is(.tbar, .view-row) .group:last-of-type, .tbar .group.end { border-right: 0; }
+.tbar .group.end { margin-left: auto; padding-right: 0; }
+.g-label { color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-right: .2rem; }
+/* Listes dépliantes « Fichier ▾ » et « Colonnes ▾ » (51-disclosure.js) : le panneau se superpose sous son bouton. */
+.disclosure { position: relative; display: inline-flex; }
+.disc-btn::after { content: " ▾" / ""; }
+.disc-btn[aria-expanded="true"] { border-color: var(--accent); }
+.disc-panel { position: absolute; left: 0; top: calc(100% + 4px); z-index: 8; display: flex; flex-direction: column; align-items: stretch; gap: .25rem; min-width: 14rem; max-width: calc(100vw - 2rem); padding: .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.disc-panel button { text-align: left; }
+/* Écran étroit : le panneau s'insère dans le flux sous son bouton au lieu de déborder de la fenêtre (WCAG 1.4.10). */
+@media (max-width: 900px) { .disclosure { flex-wrap: wrap; } .disc-panel { position: static; flex-basis: 100%; min-width: 0; box-shadow: none; } }
+.disc-panel .field-inline { justify-content: space-between; color: var(--text); }
 .brand { font-size: 1.15rem; letter-spacing: .02em; }
-.project-label { font-weight: 600; background: transparent; }
+:is(.tbar, #viewbar) :is(span, label)[data-i18n] { display: inline-block; } /* largeur réservée possible (EF-158) */
+.project-label { font-weight: 600; background: transparent; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* nom complet dans le nom accessible */
 .field-inline { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); }
-.toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.toolbar .group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding-right: .5rem; border-right: 1px solid var(--line); max-width: 100%; }
-.toolbar { max-width: 100%; min-width: 0; }
 .field-inline { flex-wrap: wrap; max-width: 100%; }
-.toolbar .group:last-child { border-right: 0; }
 .zoom-level { min-width: 6.5em; text-align: center; color: var(--muted); }
 .badge { color: var(--critical); border-color: var(--critical); font-weight: 600; }
 
@@ -87,8 +99,9 @@ progress { width: 90px; height: 10px; accent-color: var(--accent); }
 
 .planner { display: grid; grid-template-columns: var(--list-w, minmax(520px, 56%)) 10px 1fr; border-bottom: 1px solid var(--line); }
 /* Chaque colonne défile seule dans les deux sens : sa barre horizontale reste toujours visible au bas de la zone (EX-29) ;
-   le défilement vertical est recopié de l'une à l'autre par 66-layout.js. */
-.list, .gantt { max-height: var(--planner-h, calc(100vh - 210px)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
+   le défilement vertical est recopié de l'une à l'autre par 66-layout.js. Hors écran fixe (voir « Écran fixe » plus bas),
+   la zone tient dans une hauteur de fenêtre : une fois la page défilée jusqu'à elle, ses deux barres sont visibles. */
+.list, .gantt { max-height: max(300px, calc(100vh - 2rem)); max-height: max(300px, calc(100dvh - 2rem)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
 .list { background: var(--panel); }
 table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .tasks th, .tasks td { height: var(--row); padding: 0 .45rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -152,7 +165,15 @@ output.masked-field { display: block; padding: .3rem 0; }
 .sbar::before { left: 0; border-left-color: var(--text); }
 .sbar::after { right: 0; border-right-color: var(--text); }
 
-.legend { padding: .5rem 1rem; }
+.legend { padding: .5rem 1rem; background: var(--bg); }
+/* Titre « Légende » toujours affiché, pour qu'on repère la zone (remarque de recette du 7 décembre 2026, EF-155) :
+   texte simple dans la vue normale, où la légende reste dépliée ; bouton de repli en plein écran seulement. */
+.legend-title { margin: 0 0 .3rem; font-size: 1rem; font-weight: 600; }
+.legend-title button { display: none; font-weight: 600; }
+body.planner-full .legend-title .legend-name { display: none; }
+body.planner-full .legend-title button { display: inline-block; }
+.legend-title button::before { content: "▾ " / ""; } /* état donné par aria-expanded */
+.legend-title button[aria-expanded="false"]::before { content: "▸ " / ""; }
 .legend ul { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; color: var(--muted); }
 .legend li { display: inline-flex; align-items: center; gap: .35rem; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); vertical-align: middle; }
@@ -218,6 +239,12 @@ dialog.dialog.wide .dialog-body :is(p, h3, h4, dt, dd):not(td *, th *) { contain
 /* Ni graphique (il perdrait ses proportions : hauteur ramenée à 150 px) ni élément de liste (les légendes en ligne se
    chevaucheraient) : recette Taux 10, 7 décembre 2026. */
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
+/* Fenêtre modale ouverte (EF-159, tablette EX-16) : la page derrière ne défile pas, ni à la molette ni au doigt, même
+   quand le contenu de la fenêtre arrive au bout (recette du 8 décembre 2026). La page garde sa position ; seul le corps
+   de la fenêtre défile, sans passer le relais à la page (overscroll-behavior). Écran seulement : « Imprimer » du rapport
+   est lancé fenêtre ouverte, et une racine en overflow: hidden peut tronquer l'impression. */
+@media screen { html:has(dialog:modal) { overflow: hidden; } }
+dialog.dialog, .dialog-body { overscroll-behavior: contain; }
 /* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
    les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */
 dialog.dialog[open] { display: flex; flex-direction: column; }
@@ -266,7 +293,9 @@ button, select, input[type="checkbox"], input[type="radio"] { min-height: 24px; 
 /* Écrans étroits (4.4) */
 @media (max-width: 900px) {
   .planner { grid-template-columns: 1fr; }
-  .list, .gantt { max-height: none; min-height: 0; }
+  /* Ici la liste et le Gantt ne défilent plus verticalement : c'est la page qui défile. Le doigt ou la molette posé sur
+     eux doit donc passer à la page (EF-161) ; « contain » ne reste que dans le sens horizontal, où ils défilent. */
+  .list, .gantt { max-height: none; min-height: 0; overscroll-behavior-y: auto; }
   .splitter { display: none; }
   .editor { width: 100vw; }
 }
@@ -289,6 +318,7 @@ button, select, input[type="checkbox"], input[type="radio"] { min-height: 24px; 
 /* Impression (EX-26, EX-32) : seul #print-area est imprimé ; en couleur, mais lisible sans couleur (contours, motifs, ● et texte).
    Le mode noir et blanc du système d'impression reste possible. */
 @media print {
+  body { display: block !important; height: auto !important; overflow: visible !important; }
   body.printing > *:not(#print-area) { display: none !important; }
   body.printing #print-area { display: block !important; }
   body { background: #fff !important; color: #000 !important; }
@@ -413,8 +443,8 @@ table.month td.out { border: 0; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 
 /* Recherche, filtres, regroupement (EF-84 à EF-86) */
-.viewbar { padding: .5rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
-.view-row { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
+.viewbar { padding: .45rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.view-row { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; }
 .view-row input[type="search"] { min-width: 14rem; }
 .view-count { color: var(--muted); }
 .check { display: inline-flex; align-items: center; gap: .3rem; }
@@ -475,7 +505,14 @@ body.dragging { user-select: none; cursor: grabbing; }
 .g-body.with-bl .real-band { top: 24px; }
 .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 30; display: flex; gap: .8rem; align-items: center; padding: .5rem .8rem; border-radius: 8px; background: var(--text); color: var(--bg); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 .toast button { background: var(--bg); color: var(--text); }
-@media print { .toast, .tooltip { display: none !important; } }
+@media print { .toast, .tooltip, .errlog-banner { display: none !important; } }
+
+/* Journal d'erreurs (EF-152) : bandeau non bloquant en haut de la fenêtre, tableau défilant des lignes */
+.errlog-banner { position: fixed; left: 50%; top: .6rem; transform: translateX(-50%); z-index: 31; display: flex; gap: .8rem; align-items: center; max-width: calc(100vw - 2rem); padding: .5rem .8rem; border: 2px solid var(--critical); border-radius: 8px; background: var(--bg); color: var(--text); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.errlog-banner[hidden] { display: none; }
+.row-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.log-scroll { max-height: 60vh; overflow: auto; }
+.log-scroll td { white-space: nowrap; }
 
 /* Onglets du tableau de bord et charge (EF-87) */
 .tabs { display: flex; gap: .3rem; border-bottom: 1px solid var(--line); margin-bottom: .8rem; }
@@ -498,20 +535,58 @@ body.dragging { user-select: none; cursor: grabbing; }
 .rep-options fieldset .check { display: flex; align-items: center; gap: .3rem; }
 
 /* Mise en page de la vue principale (EF-108 à EF-111) */
-.splitter { background: var(--line); cursor: col-resize; touch-action: none; position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-.splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
-.splitter:hover, .splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
-@media (pointer: coarse) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
+/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-157, horizontal, affiché seulement
+   dans l'écran fixe plus bas). Même apparence, même poignée centrale. */
+.splitter, .legend-splitter { background: var(--line); touch-action: none; position: relative; }
+.splitter { cursor: col-resize; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.legend-splitter { display: none; }
+.splitter::after, .legend-splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
+.splitter:hover, .splitter:focus-visible, .legend-splitter:hover, .legend-splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+/* Barre plus large au doigt, seulement quand la liste et le Gantt sont côte à côte : sur écran étroit (4.4), le planning
+   est sur une colonne, et cette règle, placée après, y écrasait le Gantt dans la colonne de la barre (EF-161). */
+@media (pointer: coarse) and (min-width: 901px) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(-n+2) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
 .tasks.frz-2 :is(th, td):nth-child(2) { left: var(--frz-w1, 60px); }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(2) { box-shadow: 2px 0 0 var(--line); }
 .tasks.frz-1 th:nth-child(1), .tasks.frz-2 th:nth-child(-n+2) { background: var(--panel-2); z-index: 3; }
 .tasks.frz-1 tr.selected td:nth-child(1), .tasks.frz-2 tr.selected td:nth-child(-n+2) { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .tasks.frz-1 tr.group-row td:nth-child(1), .tasks.frz-2 tr.group-row td:nth-child(-n+2) { background: var(--panel-2); }
-body.planner-full .planner { position: fixed; inset: 0; z-index: 4; grid-template-rows: minmax(0, 1fr); background: var(--bg); border-bottom: 0; }
+/* Écran fixe (EF-155) : sur un écran assez grand, la page tient dans la fenêtre, en colonne : barres en haut, planning
+   sur toute la hauteur restante, légende fixée en bas. Pas de position fixed/sticky, qui recouvrirait les barres de
+   défilement de la liste et du Gantt (EX-29). En dessous de 901 × 560 px (mobile, zoom 200 %), la page garde son flux
+   ordinaire et défile (EX-04, WCAG 1.4.10). Le plein écran du Gantt suit le même modèle quelle que soit la taille. */
+@media screen and (min-width: 901px) and (min-height: 560px) {
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  body > .tabs, body > header, body > .kpis, body > .alerts { flex: none; }
+  body > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  main > .viewbar, main > .selbar { flex: none; }
+  /* Hauteur répartie entre le planning et la légende (EF-157) : le planning part d'une base nulle et garde 200 px au
+     moins ; la légende prend la hauteur de son contenu (sans plafond automatique, A.9 ligne 6) ou celle réglée par la
+     barre (--legend-h, 66-layout.js, qui lit aussi ce min-height de 200 px et reprend cette requête média), et c'est elle qui rétrécit, jusqu'à une ligne, quand la place manque ; elle défile
+     alors dans sa zone. */
+  .planner { flex: 1 1 0; min-height: 200px; grid-template-rows: minmax(0, 1fr); }
+  .list, .gantt { max-height: none; min-height: 0; }
+  .legend { flex: 0 1 auto; min-height: 2.5rem; display: flex; flex-direction: column; }
+  .legend.legend-sized { height: var(--legend-h); }
+  .legend-body { min-height: 0; overflow-y: auto; }
+  .legend-splitter { display: block; flex: none; height: 10px; cursor: row-resize; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .legend-splitter:focus-visible { outline-offset: -3px; } /* contour dans la barre, jamais caché par la légende (RGAA 10.7) */
+  .legend-splitter::after { width: 36px; height: 4px; margin: -2px 0 0 -18px; }
+  /* Une longue liste d'alertes défile dans son bandeau au lieu de pousser le planning. */
+  .alerts ul { max-height: 4.35em; overflow-y: auto; } /* trois lignes entières */
+}
+@media screen and (min-width: 901px) and (min-height: 560px) and (pointer: coarse) { .legend-splitter { height: 24px; } }
+body.planner-full { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body.planner-full > .tabs, body.planner-full > header, body.planner-full > .kpis, body.planner-full > .alerts,
+body.planner-full .viewbar, body.planner-full .selbar { display: none; }
+body.planner-full > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+body.planner-full .planner { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: auto; border-bottom: 0; }
 body.planner-full .list, body.planner-full .gantt { max-height: none; min-height: 0; }
-body.planner-full { overflow: hidden; }
-.full-bar { position: fixed; right: .8rem; bottom: .8rem; z-index: 6; display: flex; gap: .4rem; padding: .4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+@media (max-width: 900px) { body.planner-full .planner { grid-template-rows: none; } } /* une colonne : la zone défile en entier */
+body.planner-full .legend-splitter { display: none; }
+body.planner-full .legend { flex: none; height: auto; min-height: 0; max-height: 40dvh; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+body.planner-full .legend-body { min-height: 0; overflow-y: auto; }
+.full-bar { flex: none; display: flex; justify-content: flex-end; gap: .4rem; padding: .3rem 1rem; border-top: 1px solid var(--line); background: var(--panel); }
 .full-bar[hidden] { display: none; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 

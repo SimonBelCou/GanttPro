@@ -28,11 +28,27 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [perf-01-regroupement.md](perf-01-regroupement.md) | Regrouper 1 000 tâches est plus rapide ; la liste et le Gantt s'affichent exactement comme avant | #28 | 7 minutes | faite le 7 décembre 2026 |
 | [courbes-pv-ev-ac.md](courbes-pv-ev-ac.md) | Courbes PV / EV / AC de l'onglet Budget (EF-151) | #30 | 10 minutes | faite le 8 décembre 2026 |
 | [rapport-valeur-acquise-points-seuls.md](rapport-valeur-acquise-points-seuls.md) | Bloc « Valeur acquise » du rapport avec des points de situation seuls (X2) | #30 | 5 minutes | faite le 8 décembre 2026 |
+| [journal-refus-et-erreur-inattendue.md](journal-refus-et-erreur-inattendue.md) | Un fichier refusé et une erreur inattendue sont notés sans aucun nom ; bandeau, tableau, export | #31 | 10 min | faite le 8 décembre 2026 |
+| [journal-conserver-et-effacer.md](journal-conserver-et-effacer.md) | Conserver le journal sur l'appareil, l'effacer seul ou avec toutes les données | #31 | 8 min | faite le 8 décembre 2026 |
+| [journal-clavier-lecteur-ecran.md](journal-clavier-lecteur-ecran.md) | Bandeau et fenêtre du journal au clavier, au lecteur d'écran, en thème sombre et en anglais | #31 | 10 min | faite le 8 décembre 2026 |
+| [version-affichee.md](version-affichee.md) | Numéro de version dans l'onglet, l'aide, le rapport et le fichier enregistré (EF-153) | #32 | 5 minutes | faite le 8 décembre 2026 |
+| [fichier-trop-recent.md](fichier-trop-recent.md) | Refus d'un fichier d'une version plus récente, lecture des anciens fichiers (RG-65) | #32 | 5 minutes | faite le 8 décembre 2026 |
+| [champs-inconnus-garde-fou.md](champs-inconnus-garde-fou.md) | Avertissement et confirmation avant de perdre des données inconnues (EF-154) | #32 | 15 minutes | faite le 8 décembre 2026 |
+| [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | à faire le jour de la publication 3.0.0 |
+| [fenetres-02-corps-long-clavier.md](fenetres-02-corps-long-clavier.md) | Un long message qui déborde se rejoint avec Tab et défile au clavier (EF-160) | #34 | 6 minutes | à faire |
 | [webkit-01-clic-apres-saisie.md](webkit-01-clic-apres-saisie.md) | Sous Safari, le premier clic sur un bouton compte juste après la saisie de la date « Début projet » | #23 | 5 minutes | faite le 8 décembre 2026 (WebKit Playwright sous Windows) |
 
 ## Ordre conseillé
 
 Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neuf, sauf la fiche 15, à faire en dernier. Les fiches Fenêtres 1 et Saisie 1 se font à tout moment.
+| [La légende reste en bas de la fenêtre](ecran-legende-fixee-en-bas.md) | La légende est fixée en bas de la fenêtre, toujours visible ; la liste et le Gantt prennent la hauteur restante. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 5 minutes | faite le 8 décembre 2026 |
+| [En plein écran, la légende se replie](ecran-legende-plein-ecran.md) | En plein écran du Gantt, la légende reste en bas et se replie ou se déplie par son titre. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 4 minutes | faite le 8 décembre 2026 |
+| [Petits écrans et zoom de 200 %](ecran-petits-ecrans-et-zoom.md) | Sous 901 × 560 px (téléphone, zoom de 200 %), la page garde son défilement ordinaire ; l'impression ne change pas. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 10 minutes | faite le 8 décembre 2026 (écarts du jour corrigés : fenêtre ouverte, défilement au doigt en écran étroit) |
+| [Les boutons rangés en trois barres](ecran-trois-barres-par-theme.md) | Les commandes sont rangées en trois barres par thème (projet, commandes, affichage), dans l'ordre de lecture. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 8 minutes | faite le 8 décembre 2026 |
+| [« Fichier ▾ » et « Colonnes ▾ » au clavier](ecran-listes-fichier-et-colonnes.md) | Les listes dépliantes « Fichier ▾ » et « Colonnes ▾ » s'utilisent au clavier et à la souris. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 6 minutes | faite le 8 décembre 2026 (EF-158 revérifiée) |
+| [Changer de langue ne déplace pas les boutons](ecran-langue-sans-deplacement.md) | À largeur égale, passer du français à l'anglais laisse chaque bouton des barres à sa place. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 6 minutes | faite le 8 décembre 2026 |
+| [Repérer la légende](ecran-legende-reperable.md) | Le titre « Légende » s'affiche aussi hors plein écran, en tête de la légende. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 3 minutes | faite le 8 décembre 2026 |
+| [Régler la hauteur de la légende](ecran-hauteur-legende.md) | Une barre entre le planning et la légende règle leur hauteur, à la souris et au clavier ; double-clic pour l'automatique. | ergonomie de l'écran (branche `claude/ergonomie-ecran-979ec7`) | 8 minutes | faite le 8 décembre 2026 |
 
 ## Mode d'emploi
 

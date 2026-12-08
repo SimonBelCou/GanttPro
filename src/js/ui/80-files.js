@@ -5,7 +5,7 @@
 /**
  * Nom de fichier : « <nom>_gantt.<ext> », a-z et 0-9 seulement (EF-50).
  * Appelle : aucune
- * Appelée par : doExport()
+ * Appelée par : doExport(), keepOriginalName()
  */
 function exportFileName(name, ext = 'json') {
   const base = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '_') || 'projet';
@@ -13,8 +13,33 @@ function exportFileName(name, ext = 'json') {
 }
 
 /**
+ * Nom distinct pour ne pas écraser le fichier d'origine quand des champs inconnus seraient perdus (décision V4) :
+ * « <nom>_gantt_v3_0_0.json » (version qui écrit le fichier, a-z, 0-9 et « _ » seulement comme EF-50).
+ * Appelle : exportFileName()
+ * Appelée par : doExport(), unknownGuard()
+ */
+function keepOriginalName(name) {
+  return exportFileName(name).replace(/\.json$/, `_v${Model.APP_VERSION.replace(/\./g, '_')}.json`);
+}
+
+/**
+ * Garde-fou des champs inconnus (décision V4 du 3 novembre 2026) : un projet ouvert avec des champs inconnus (ignorés,
+ * App.unknown > 0) ne les perd pas sans que l'utilisateur le sache. Au premier export JSON ou enregistrement (fichier,
+ * bibliothèque, page d'accueil), une confirmation rappelle la perte et dit comment l'original est préservé.
+ * where : 'file' | 'lib' | 'home'. Renvoie true si l'enregistrement peut avoir lieu. L'appelant remet App.unknown à 0
+ * après un enregistrement réussi : l'utilisateur a été prévenu une fois, la copie enregistrée n'a plus ces champs.
+ * Appelle : Dialog.confirm(), keepOriginalName(), t()
+ * Appelée par : doExport(), homeSave(), saveToLibrary()
+ */
+async function unknownGuard(where) {
+  if (!App.unknown) return true;
+  const how = where === 'file' ? t('unk.file', { name: keepOriginalName(App.project.name) }) : t('unk.' + where);
+  return Dialog.confirm(t('unk.title'), [t('unk.loss', { count: App.unknown }), how], t('unk.save'), false);
+}
+
+/**
  * Appelle : h()
- * Appelée par : doExport()
+ * Appelée par : doExport(), Journal.exportFile()
  */
 function download(data, filename, type) {
   const blob = data instanceof Blob ? data : new Blob([data], { type });
@@ -100,7 +125,7 @@ action('expOpt', (key, el) => {
 });
 
 /**
- * Appelle : 18 fonctions
+ * Appelle : 20 fonctions
  * Appelée par : exportWindow()
  */
 async function doExport() {
@@ -109,6 +134,9 @@ async function doExport() {
   if (!s) { err(t('calc.error')); return; }
   try {
     if (o.format === 'json') {
+      // Garde-fou V4 : la confirmation s'ouvre au-dessus de la fenêtre d'export ; refusée, rien n'est écrit.
+      if (!(await unknownGuard('file'))) return;
+      const name = App.unknown ? keepOriginalName(p.name) : exportFileName(p.name);
       const text = JSON.stringify(Model.serialize(p, { anonymize: o.anonymize, amounts: o.amounts }), null, 2);
       if (o.protect) {
         const a = $('exp-pwd').value, b = $('exp-pwd2').value;
@@ -116,8 +144,9 @@ async function doExport() {
         if (a !== b) { err(t('pwd.mismatch')); $('exp-pwd2').focus(); return; }
         announce(t('pwd.working'));
         const env = await Secure.encrypt(text, a);
-        download(JSON.stringify(env, null, 2), exportFileName(p.name), 'application/json');
-      } else download(text, exportFileName(p.name), 'application/json');
+        download(JSON.stringify(env, null, 2), name, 'application/json');
+      } else download(text, name, 'application/json');
+      App.unknown = 0;
       if (!o.anonymize) { App.dirty = false; Recovery.clearCurrent(); }
     } else if (o.format === 'csv') download(Exchange.csv(p, s, today, { anonymize: o.anonymize, amounts: o.amounts }), exportFileName(p.name, 'csv'), 'text/csv;charset=utf-8');
     else if (o.format === 'xlsx') download(Exchange.xlsx(p, s, today, { anonymize: o.anonymize, amounts: o.amounts }), exportFileName(p.name, 'xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -126,7 +155,7 @@ async function doExport() {
       download(Exchange.mspXml(q, o.anonymize ? Schedule.compute(q) : s), exportFileName(p.name, 'xml'), 'application/xml');
     } else if (o.format === 'png') download(await ganttPng(o), exportFileName(p.name, 'png'), 'image/png');
   } catch (e) {
-    err(e instanceof Model.Invalid ? I18n.error(e) : t('exp.failed'));
+    err(Journal.failure(e, 'export', 'files', 'exp.failed'));
     return;
   }
   document.querySelector('dialog[open] [data-dlg="cancel"]').click();
@@ -216,24 +245,24 @@ function ganttPng(o) {
 
 /*
  * ── Import (EF-52, EF-95, EF-96, EF-102) ───────────────────────────────────────────────────
- * Appelle : Dialog.message(), I18n.error(), importMsp(), importText(), sheetWizard(), t()
+ * Appelle : Dialog.message(), importMsp(), importText(), Journal.failure(), Journal.record(), sheetWizard(), t()
  * Appelée par : action « fileChosen », init()
  */
 async function importFile(file) {
-  if (file.size > 20 * 1024 * 1024) { await Dialog.message(t('top.import'), t('imp.tooBig')); return; }
+  if (file.size > 20 * 1024 * 1024) { Journal.record('imp.tooBig', 'import', 'files'); await Dialog.message(t('top.import'), t('imp.tooBig')); return; }
   const ext = (file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || '';
   try {
     // Aiguillage par le contenu (signature) puis par l'extension : un fichier mal nommé est lu correctement.
     const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
     if (head[0] === 0x50 && head[1] === 0x4b && head[2] === 3 && head[3] === 4) return await sheetWizard({ kind: 'xlsx', bytes: new Uint8Array(await file.arrayBuffer()), name: file.name });
-    if (file.size > Model.MAX_BYTES) { await Dialog.message(t('top.import'), t('imp.tooBig')); return; }
+    if (file.size > Model.MAX_BYTES) { Journal.record('imp.tooBig', 'import', 'files'); await Dialog.message(t('top.import'), t('imp.tooBig')); return; }
     const text = await file.text(), lead = text.replace(/^\uFEFF/, '').trimStart();
     if (lead.startsWith('<')) return await importMsp(text);
     if (lead.startsWith('{')) return await importText(text);
     if (/^(csv|tsv|txt)$/i.test(ext) || !ext) return await sheetWizard({ kind: 'csv', text, name: file.name });
     return await importText(text);
   } catch (e) {
-    await Dialog.message(t('top.import'), e instanceof Model.Invalid ? I18n.error(e) : /^zip/.test(e.message) ? t('imp.zip') : t('imp.unreadable'));
+    await Dialog.message(t('top.import'), Journal.failure(e, 'import', 'files'));
   }
 }
 
@@ -252,7 +281,7 @@ async function askPassword(title, hint) {
 }
 
 /**
- * Appelle : announce(), askPassword(), confirmOpen(), Dialog.message(), I18n.error(), Model.parseFile(),
+ * Appelle : announce(), askPassword(), confirmOpen(), Dialog.message(), Journal.failure(), Model.parseFile(),
  *   Secure.decrypt(), t()
  * Appelée par : importFile()
  */
@@ -267,16 +296,17 @@ async function importText(text, origin = 'file') {
       result = Model.parseFile(await Secure.decrypt(result.envelope, pwd));
     }
   } catch (e) {
-    await Dialog.message(t('top.import'), e instanceof Model.Invalid ? I18n.error(e) : t('imp.unreadable'));
+    await Dialog.message(t('top.import'), Journal.failure(e, 'import', 'files'));
     return;
   }
   const p = result.project;
   const extra = [
-    result.notices.unknown ? t('imp.notice.unknown', { count: result.notices.unknown }) : '',
+    // Garde-fou V4 : avertissement mis en évidence (classe « warning »), voir confirmOpen().
+    result.notices.unknown ? { warn: t('imp.notice.unknown', { count: result.notices.unknown }) } : '',
     result.notices.createdResources.length ? t('imp.notice.resources', { names: result.notices.createdResources.join(', ') }) : '',
     result.notices.createdCategories.length ? t('imp.notice.categories', { names: result.notices.createdCategories.join(', ') }) : '',
   ];
-  await confirmOpen(p, extra, origin);
+  await confirmOpen(p, extra, origin, result.notices.unknown);
 }
 
 /**
@@ -284,14 +314,14 @@ async function importText(text, origin = 'file') {
  * Appelle : 13 fonctions
  * Appelée par : importMsp(), importText()
  */
-async function confirmOpen(p, extraLines, origin) {
+async function confirmOpen(p, extraLines, origin, unknown = 0) {
   const avg = Math.round(Metrics.globalProgress(p));
   const lines = [
     h('p', { class: 'strong', text: `${p.emoji} ${p.name}` }),
     p.desc ? h('p', { text: p.desc }) : null,
     h('p', { text: t('imp.summary', { tasks: p.tasks.length, resources: p.resources.length, categories: p.categories.length, baselines: p.baselines.length,
       start: I18n.date(Dates.parse(p.projectStart)), pct: avg }) }),
-    ...extraLines.filter(Boolean).map(x => h('p', { class: 'hint', text: x })),
+    ...extraLines.filter(Boolean).map(x => (x.warn ? h('p', { class: 'warning', text: x.warn }) : h('p', { class: 'hint', text: x }))),
   ];
   const canTab = Tabs.canOpen() && !Tabs.pristine();
   if (!Tabs.canOpen()) lines.push(h('p', { class: 'hint', text: t('tabs.max', { max: Tabs.MAX }) }));
@@ -301,8 +331,8 @@ async function confirmOpen(p, extraLines, origin) {
   const v = await Dialog.open({ title: t('imp.title'), body: lines, actions });
   if (v === 'cancel') return false;
   if (v === 'ok' && App.dirty && !(await Dialog.confirm(t('imp.replace'), [t('dlg.unsaved')], t('imp.replace')))) return false;
-  if (v === 'tab') Tabs.open(p, { dirty: origin !== 'file' });
-  else { clearSelection(); Tabs.replace(p, { dirty: origin !== 'file' }); }
+  if (v === 'tab') Tabs.open(p, { dirty: origin !== 'file', unknown });
+  else { clearSelection(); Tabs.replace(p, { dirty: origin !== 'file', unknown }); }
   announce(t('imp.opened', { name: p.name }));
   return true;
 }
@@ -393,12 +423,12 @@ async function sheetWizard(src) {
       if (W.step === 1) { W.step = 2; paint(); return false; }
       if (W.step === 2) {
         if (W.map.name === undefined) return err(t('wiz.needName'));
-        try { W.result = Exchange.rowsToTasks(rowsOf(), W.map, App.project.tasks.map(x => x.id), { skipHeader: W.header, symbol: Money.symbol() }); } catch (e) { return err(e instanceof Model.Invalid ? I18n.error(e) : t('imp.unreadable')); }
+        try { W.result = Exchange.rowsToTasks(rowsOf(), W.map, App.project.tasks.map(x => x.id), { skipHeader: W.header, symbol: Money.symbol() }); } catch (e) { return err(Journal.failure(e, 'import', 'files')); }
         W.step = 3; paint(); return false;
       }
       if (!W.result.rows.length) return err(t('wiz.none'));
       let merged;
-      try { merged = Exchange.mergeRows(App.project, W.result.rows, W.mode); } catch (e) { return err(e instanceof Model.Invalid ? I18n.error(e) : t('imp.unreadable')); }
+      try { merged = Exchange.mergeRows(App.project, W.result.rows, W.mode); } catch (e) { return err(Journal.failure(e, 'import', 'files')); }
       commit(p => { for (const k of Object.keys(merged.project)) if (k !== 'versions') p[k] = merged.project[k]; });
       announce(t('wiz.imported', { count: merged.added.length }));
       done = true;

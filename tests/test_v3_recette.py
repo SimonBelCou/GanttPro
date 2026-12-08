@@ -29,6 +29,12 @@ def check(name, ok, extra=''):
     print(('OK    ' if ok else 'ECHEC '), name, '' if ok else extra)
 
 
+def open_disc(pg, btn):
+    """Déplie la liste « Fichier ▾ » ou « Colonnes ▾ » si elle est repliée (EF-156)."""
+    if pg.get_attribute(btn, 'aria-expanded') != 'true':
+        pg.click(btn)
+
+
 def task(id, name, dur=5, **kw):
     return {'id': id, 'name': name, 'dur': dur, **kw}
 
@@ -151,7 +157,7 @@ def main():
         check('R-30 : sélectionner, zoomer, changer de thème : aucun avertissement', unload_warns() is False)
         pg.click('#task-rows button.select:has-text("Alpha")'); pg.fill('#f-name', 'Alpha modifiée'); pg.click('#editor button[type=submit]')
         check('R-30 : après une modification : avertissement', unload_warns() is True)
-        pg.click('button[data-click="exportFile"]'); pg.check('#exp-f-json')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="exportFile"]'); pg.check('#exp-f-json')
         with pg.expect_download():
             dlg('Exporter')
         check('R-30 : après export : plus d\'avertissement', unload_warns() is False)
@@ -196,12 +202,16 @@ def main():
                    ('button[data-click="openVersions"]', 'Versions'), ('#btn-resolve', 'Résoudre'), ('button[data-click="exportFile"]', 'Exporter'),
                    ('button[data-click="openLibrary"]', 'Bibliothèque'), ('#btn-settings', 'Réglages'), ('#btn-help', 'Aide'), ('button[data-click="tabPlus"]', 'Ouvrir un projet')]
         for sel, label in windows:
+            opener = sel
+            if 'exportFile' in sel or 'openLibrary' in sel:
+                # Choix de la liste « Fichier ▾ » : le focus revient au bouton dépliant (EF-156).
+                open_disc(pg, '#btn-file'); opener = '#btn-file'
             pg.focus(sel); pg.keyboard.press('Enter')
             pg.wait_for_selector('dialog[open]', timeout=3000)
             named = pg.evaluate("() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); const h = document.getElementById(d.getAttribute('aria-labelledby')); return !!h && h.textContent.length > 0 && d.contains(document.activeElement); }")
             axe(f'fenêtre « {label} » ouverte au clavier')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
-            back = pg.evaluate(f"document.activeElement === document.querySelector('{sel}')")
+            back = pg.evaluate(f"document.activeElement === document.querySelector('{opener}')")
             check(f'R-34 : « {label} » : dialogue titré, focus dedans, Échap ferme et rend le focus', named and back and pg.locator('dialog[open]').count() == 0)
         pg.focus('button[data-click="addTask"][data-arg="task"]'); pg.keyboard.press('Enter')
         pg.wait_for_selector('#editor:not([hidden])'); pg.keyboard.type('Ajout au clavier'); pg.keyboard.press('Enter')
@@ -309,7 +319,7 @@ def main():
 
         # Modèle personnel : les absences suivent la nouvelle date de début (EF-100)
         open_project('tpl.json')
-        pg.click('button[data-click="openLibrary"]'); pg.wait_for_selector('#lib-win')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="openLibrary"]'); pg.wait_for_selector('#lib-win')
         pg.click('#lib-tpl')
         if pg.query_selector('dialog[open] button:has-text("J\'ai compris, enregistrer")'):
             dlg("J'ai compris, enregistrer")
@@ -384,7 +394,7 @@ def main():
             check(f'RG-27 / EX-25 : regroupement par « {by} » de 1 000 tâches identique à la règle (ordre, groupes, totaux)',
                   shown == expected, next(((i, a, b) for i, (a, b) in enumerate(zip(shown, expected)) if a != b), (len(shown), len(expected))))
         pg.select_option('#group-by', '')
-        pg.click('button[data-click="exportFile"]'); pg.check('#exp-f-xlsx')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="exportFile"]'); pg.check('#exp-f-xlsx')
         t0 = pg.evaluate('performance.now()')
         with pg.expect_download():
             dlg('Exporter')
@@ -401,7 +411,37 @@ def main():
             p2.click('#task-rows button.select >> nth=0')
             ed = p2.evaluate("(() => { const r = document.getElementById('editor').getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; })()")
             check(f'EX-04 : {width} px, édition entièrement visible', ed)
+            flow = p2.evaluate("({ disp: getComputedStyle(document.body).display, scroll: document.documentElement.scrollHeight > innerHeight + 1 })")
+            check(f'EF-155 / EX-04 : {width} px, la page garde son flux ordinaire (légende sous le planning)', flow['disp'] != 'flex' and flow['scroll'], flow)
+            p2.wait_for_timeout(100)
+            check(f"EF-155 : {width} px, la légende qui ne défile pas n'est pas un arrêt de tabulation", p2.evaluate("document.getElementById('legend-body').hasAttribute('tabindex')") is False)
             c2.close()
+
+        # ── EF-155 / EF-156 : légende fixée en bas à 1280 × 720 (barres par thème), avec 30 ressources et 12 catégories fictives ───
+        c4 = browser.new_context(viewport={'width': 1280, 'height': 720}, locale='fr-FR')
+        p4 = c4.new_page(); p4.clock.set_fixed_time('2026-01-14T10:00:00')
+        p4.goto(HTML.as_uri()); p4.wait_for_selector('#task-rows tr')
+        p4.set_input_files('#file-input', str(ROOT / 'tests' / 'fixtures' / 'legende-nombreuses-ressources.json'))
+        p4.wait_for_selector('dialog[open]')
+        for _ in range(2):
+            b = p4.locator('dialog[open]').last.locator('button:has-text("Remplacer le projet ouvert")')
+            if b.count(): b.first.click(); p4.wait_for_timeout(120)
+        p4.wait_for_timeout(200)
+        g = p4.evaluate("""() => { const l = document.getElementById('legend').getBoundingClientRect(), b = document.getElementById('legend-body');
+          return { bottom: Math.round(l.bottom), vh: innerHeight, page: document.documentElement.scrollHeight - innerHeight,
+            inner: b.scrollHeight > b.clientHeight, tab: b.tabIndex, ph: Math.round(document.getElementById('planner').getBoundingClientRect().height),
+            leg: Math.round(l.height) }; }""")
+        check('EF-155 : 1280 × 720, légende chargée en bas de la fenêtre, page sans défilement', abs(g['bottom'] - g['vh']) <= 1 and g['page'] <= 1, g)
+        check('EF-155 / EF-157 : la légende longue défile dans sa zone, atteignable au clavier', g['inner'] and g['tab'] == 0, g)
+        check('EF-157 : sans plafond automatique, la légende prend la place libre et le planning garde 200 px', 199 <= g['ph'] <= 202 and g['leg'] > 144, g)
+        # EF-157 : la barre rend la place au Gantt ; la légende garde une ligne, défile et reste atteignable.
+        bx = p4.locator('#legend-splitter').bounding_box(); x = bx['x'] + 300; y = bx['y'] + bx['height'] / 2
+        p4.mouse.move(x, y); p4.mouse.down(); p4.mouse.move(x, y + 120, steps=5); p4.mouse.up(); p4.wait_for_timeout(50)
+        g2 = p4.evaluate("""() => ({ leg: Math.round(document.getElementById('legend').getBoundingClientRect().height),
+          ph: Math.round(document.getElementById('planner').getBoundingClientRect().height), tab: document.getElementById('legend-body').tabIndex,
+          page: document.documentElement.scrollHeight - innerHeight })""")
+        check('EF-157 : 1280 × 720, tirer la barre vers le bas agrandit le Gantt de 120 px', abs(g2['ph'] - g['ph'] - 120) <= 2 and abs(g2['leg'] - (g['leg'] - 120)) <= 2 and g2['tab'] == 0 and g2['page'] <= 1, (g, g2))
+        c4.close()
 
         # ── Limite de la bibliothèque (3.7, EF-99) ─────────────────────────────────────────────
         c3 = browser.new_context(viewport={'width': 1500, 'height': 950}, locale='fr-FR')

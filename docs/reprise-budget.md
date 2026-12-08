@@ -24,7 +24,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
 - **Étape C (taux de ressource)**, développée sur la branche `budget-etape-c-taux-ressources` (PR en attente de la recette
   par fiches « Taux 1 à 15 », `docs/recettes/`) : voir le § 3 bis. Moteur `src/js/core/46-rates.js`, interface `src/js/ui/71-rates.js`, tests
   `tests/core/taux.test.mjs` (R-92 à R-100) et la fin de `tests/test_v3_budget.py`.
-- Reste à faire : nouvelle tâche « versionnement » ; chantier D (dette, voir la demande du 30 octobre) ; et, en réserve, les
+- Reste à faire : ~~nouvelle tâche « versionnement »~~ (faite le 3 novembre 2026 : EX-42, RG-65, EF-153, EF-154) ; chantier D (dette, voir la demande du 30 octobre) ; et, en réserve, les
   suites de l'étape C listées au § 3 bis.
 - Référence : `Specs_fonctionnelles.md` (source unique depuis le 2 novembre 2026 ; l'ancien cahier des charges en ligne
   est figé) : exigences EF-112 à EF-130 (5.21 ; EF-128 à EF-130 décrites par EX-36 à EX-38), règles
@@ -57,7 +57,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
 |---|---|
 | Taux de ressource | Cas général : taux moyen par rôle ou profil, fixé par la comptabilité. Externes : taux nominatif autorisé (donnée nécessaire). Concerne l'étape C. |
 | Confidentialité | Export « sans montants » obligatoire ; rien ne sort sans export volontaire. |
-| Compatibilité du format | Aucune contrainte tant que l'application est en développement. À prévoir : versionnement de GanttPro (application et format), tâche à ouvrir. Avant cela, ajouter les champs sans changer le numéro de format est acceptable ; à trancher au moment du versionnement. |
+| Compatibilité du format | Aucune contrainte tant que l'application est en développement. Tranché le 3 novembre 2026 : format 4 à la première publication, règle souple avec garde-fou (RG-65, EF-154). |
 | Historique | Le budget est capturé avec la baseline (budgets des tâches, provision, BAC). |
 | Montants | Entiers en centimes, plafonds à fixer. |
 | Surpromesse | Rien à ajouter (mention dans le guide : l'outil ne remplace pas une comptabilité projet). |
@@ -154,6 +154,10 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
 - **Légende fixée en bas de la fenêtre** (demande du propriétaire du produit, 3 novembre 2026) : la zone du Gantt prend
   toute la hauteur disponible et la légende (types de tâches, ressources, statuts) reste visible en bas, sans défiler
   avec le diagramme. À vérifier : petits écrans, zoom 200 %, impression, mode « Plein écran du Gantt ».
+- **Rendre la légende repérable** (remarque du propriétaire du produit en recette, 7 décembre 2026) — **traité le 8 décembre 2026** (titre seul en vue normale, A.9 ligne 7, fiche `docs/recettes/ecran-legende-reperable.md` ; à confirmer en recette) : même fixée en bas,
+  on voit mal qu'une légende existe, car son titre « Légende » n'apparaît qu'en plein écran du Gantt (EF-155). À traiter
+  sur la branche ergonomie avant sa PR : titre visible en vue normale aussi, à arbitrer (titre seul ou titre repliable),
+  avec un test et une étape dans la fiche `ecran-hauteur-legende.md`. Ordre des branches inchangé (décision du même jour).
 - **Revoir la position et l'ordre des boutons** (même demande) : certains sont bien placés, d'autres non. L'interface
   doit être claire et logique, chaque élément à l'endroit où on le cherche. Constats de départ, à confirmer avec le
   propriétaire du produit avant toute maquette :

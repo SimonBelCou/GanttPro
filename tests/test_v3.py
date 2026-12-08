@@ -104,6 +104,9 @@ def xss(n):
     return f"<img src=x onerror=(window.__xss=window.__xss||[]).push({n})>"
 
 
+VERSION = (Path(__file__).resolve().parent.parent / 'VERSION').read_text(encoding='utf-8').strip()
+
+
 def project(**over):
     p = {
         'format': 3, 'name': 'Projet de test', 'projectStart': '2026-01-05',
@@ -115,6 +118,12 @@ def project(**over):
     }
     p.update(over)
     return p
+
+
+def open_disc(pg, btn):
+    """Déplie la liste « Fichier ▾ » ou « Colonnes ▾ » si elle est repliée (EF-156)."""
+    if pg.get_attribute(btn, 'aria-expanded') != 'true':
+        pg.click(btn)
 
 
 def axe_check(pg, label):
@@ -142,6 +151,8 @@ def main():
     write('badid.json', project(tasks=[{'id': "');alert(1);//", 'name': 'x', 'dur': 1}]))
     write('badcolor.json', project(resources=[{'name': 'Alice', 'color': 'red" onmouseover="window.__xss=9'}]))
     write('cycle.json', project(tasks=[{'id': 'A', 'name': 'a', 'dur': 1, 'deps': ['B']}, {'id': 'B', 'name': 'b', 'dur': 1, 'deps': ['A']}]))
+    # Boucle de 120 tâches : le message de refus est assez long pour déborder d'une fenêtre à 400 % de zoom (EF-160).
+    write('cycle-long.json', project(tasks=[{'id': f'T{i:03d}', 'name': f't{i}', 'dur': 1, 'deps': [f'T{(i + 1) % 120:03d}']} for i in range(120)]))
     write('huge.json', '{"tasks":[],"pad":"' + 'x' * (5 * 1024 * 1024 + 10) + '"}')
     write('conflict.json', project(tasks=[
         {'id': 'A', 'name': 'Conception', 'dur': 5, 'res': 'Alice'},
@@ -205,7 +216,9 @@ def main():
         def list_w(): return pg.evaluate("document.getElementById('list').getBoundingClientRect().width")
         def drag_by(sel, dx):
             bx = pg.locator(sel).bounding_box(); x = bx['x'] + bx['width'] / 2; y = bx['y'] + min(bx['height'] / 2, 20)
-            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + dx, y, steps=6); pg.mouse.up()
+            # Arrivée bornée à la fenêtre : Firefox piloté par Playwright ne transmet pas un pointeur hors de la page.
+            x1 = max(2, min(pg.evaluate('innerWidth') - 2, x + dx))
+            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x1, y, steps=6); pg.mouse.up()
         w0 = list_w()
         drag_by('#splitter', 120)
         check('séparateur : glisser élargit la liste de 120 px', abs(list_w() - w0 - 120) <= 2, (w0, list_w()))
@@ -225,22 +238,146 @@ def main():
         pg.dblclick('#tasks-table .col-resize[data-col="name"]')
         nm2 = pg.evaluate("document.querySelector('#tasks-table thead th:nth-child(2)').getBoundingClientRect().width")
         check('colonne : double-clic sur la poignée rétablit la largeur par défaut de la colonne', abs(nm2 - 310) <= 2, nm2)
-        pg.click('button[data-click="resetColumns"]')
+        open_disc(pg, '#btn-cols-menu'); pg.click('button[data-click="resetColumns"]')
         # Colonnes figées : liste étroite, défilement horizontal, le nom reste en place.
         drag_by('#splitter', -(w0 - 300))
-        pg.select_option('#freeze-cols', '2')
+        open_disc(pg, '#btn-cols-menu'); pg.select_option('#freeze-cols', '2')
         pg.evaluate("document.getElementById('list').scrollLeft = 150")
         pos = pg.evaluate("""() => { const l = document.getElementById('list').getBoundingClientRect(); const id = document.querySelector('#task-rows tr[data-id] td:nth-child(1)').getBoundingClientRect(); const nm = document.querySelector('#task-rows tr[data-id] td:nth-child(2)').getBoundingClientRect(); const dur = document.querySelector('#task-rows tr[data-id] td:nth-child(3)').getBoundingClientRect(); return { l: l.left, id: id.left, idw: id.width, nm: nm.left, dur: dur.left }; }""")
         check('colonnes figées : identifiant et nom restent à gauche pendant le défilement', abs(pos['id'] - pos['l']) <= 2 and abs(pos['nm'] - (pos['l'] + pos['idw'])) <= 2, pos)
         check('colonnes figées : les autres colonnes défilent', pos['dur'] < pos['l'] + pos['idw'] + 120, pos)
-        pg.select_option('#freeze-cols', '0')
+        open_disc(pg, '#btn-cols-menu'); pg.select_option('#freeze-cols', '0')
         pos2 = pg.evaluate("document.querySelector('#task-rows tr[data-id] td:nth-child(1)').getBoundingClientRect().left - document.getElementById('list').getBoundingClientRect().left")
         check('colonnes non figées : l\'identifiant défile', pos2 < -100, pos2)
         pg.dblclick('#splitter')
+        # Légende fixée en bas de la fenêtre (EF-155) : vue normale, toujours dépliée, sans défilement de la page.
+        LEG = """() => { const l = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('planner').getBoundingClientRect();
+          const b = document.getElementById('btn-legend');
+          return { bottom: Math.round(l.bottom), vh: innerHeight, scroll: document.documentElement.scrollHeight - innerHeight, gap: Math.round(l.top - p.bottom),
+            body: !document.getElementById('legend-body').hidden, btn: b.getClientRects().length > 0, exp: b.getAttribute('aria-expanded'),
+            ptop: Math.round(p.top), pw: Math.round(p.width), title: document.getElementById('legend-title').innerText.trim(),
+            ttop: Math.round(document.getElementById('legend-title').getBoundingClientRect().top - l.top) }; }"""
+        leg = pg.evaluate(LEG)
+        check('EF-155 : légende en bas de la fenêtre, page sans défilement', abs(leg['bottom'] - leg['vh']) <= 1 and leg['scroll'] <= 1, leg)
+        check("EF-155 : le planning occupe la hauteur jusqu'à la légende (seule la barre réglable les sépare)", 0 <= leg['gap'] <= 12, leg)
+        check('EF-155 : vue normale, légende dépliée et sans bouton de repli', leg['body'] and not leg['btn'], leg)
+        check('EF-155 : vue normale, titre « Légende » visible en haut de la légende (repérable)', leg['title'] == 'Légende' and 0 <= leg['ttop'] <= 16, leg)
+        nm = pg.evaluate("[...document.querySelectorAll('#legend, #legend-body')].map(e => e.getAttribute('aria-labelledby'))")
+        check('EF-155 : la légende et sa zone qui défile sont nommées par le titre « Légende »', nm == ['legend-title', 'legend-title'], nm)
+        # Barre réglable entre le planning et la légende (EF-157, A.9 ligne 6).
+        HB = """() => { const l = document.getElementById('legend').getBoundingClientRect(), p = document.getElementById('planner').getBoundingClientRect();
+          const s = document.getElementById('legend-splitter'), r = s.getBoundingClientRect(), b = document.getElementById('legend-body');
+          return { leg: Math.round(l.height), lb: Math.round(l.bottom), ph: Math.round(p.height), vh: innerHeight,
+            page: document.documentElement.scrollHeight - innerHeight, shown: s.getClientRects().length > 0,
+            between: r.top >= p.bottom - 1 && r.bottom <= l.top + 1, now: Number(s.getAttribute('aria-valuenow')),
+            min: Number(s.getAttribute('aria-valuemin')), max: Number(s.getAttribute('aria-valuemax')),
+            over: b.scrollHeight > b.clientHeight + 1, tab: b.hasAttribute('tabindex'), sized: document.getElementById('legend').classList.contains('legend-sized') }; }"""
+        def drag_y(sel, dy):
+            # Arrivée bornée à la fenêtre : Firefox piloté par Playwright ne transmet pas un pointeur hors de la page.
+            bx = pg.locator(sel).bounding_box(); x = bx['x'] + min(bx['width'] / 2, 300); y = bx['y'] + bx['height'] / 2
+            y1 = max(2, min(pg.evaluate('innerHeight') - 2, y + dy))
+            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y1, steps=6); pg.mouse.up()
+        sep = pg.locator('#legend-splitter')
+        check('EF-157 : barre horizontale nommée (role=separator, aria-orientation, aria-controls)',
+              sep.get_attribute('role') == 'separator' and sep.get_attribute('aria-orientation') == 'horizontal'
+              and sep.get_attribute('aria-controls') == 'legend' and 'légende' in (sep.get_attribute('aria-label') or '').lower(), sep.get_attribute('aria-label'))
+        h0 = pg.evaluate(HB)
+        check('EF-157 : la barre est entre le planning et la légende', h0['shown'] and h0['between'] and not h0['sized'], h0)
+        drag_y('#legend-splitter', -100)
+        h1 = pg.evaluate(HB)
+        check('EF-157 : tirer la barre vers le haut agrandit la légende de 100 px, toujours en bas, sans défilement de page',
+              abs(h1['leg'] - h0['leg'] - 100) <= 2 and abs(h1['lb'] - h1['vh']) <= 1 and h1['page'] <= 1 and h1['sized'], (h0, h1))
+        sep.focus(); pg.keyboard.press('ArrowDown')
+        h2 = pg.evaluate(HB)
+        check('EF-157 : flèche bas réduit la légende de 20 px, valeur annoncée à jour', abs(h2['leg'] - (h1['leg'] - 20)) <= 1 and abs(h2['now'] - h2['leg']) <= 1, h2)
+        check('EF-157 : la valeur annoncée porte son unité (aria-valuetext « … pixels »)', sep.get_attribute('aria-valuetext') == f"{h2['now']} pixels", sep.get_attribute('aria-valuetext'))
+        pg.keyboard.press('Shift+ArrowUp')
+        check('EF-157 : Maj + flèche haut agrandit de 100 px', abs(pg.evaluate(HB)['leg'] - (h2['leg'] + 100)) <= 1)
+        pg.keyboard.press('Home')
+        h3 = pg.evaluate(HB)
+        check('EF-157 : Début rétablit la hauteur automatique', abs(h3['leg'] - h0['leg']) <= 1 and not h3['sized'], h3)
+        drag_y('#legend-splitter', -3000)
+        h4 = pg.evaluate(HB)
+        check('EF-157 : garde-fou haut, le planning garde au moins 200 px', 199 <= h4['ph'] <= 202 and h4['page'] <= 1 and abs(h4['now'] - h4['max']) <= 1, h4)
+        drag_y('#legend-splitter', 3000); pg.wait_for_timeout(50)
+        sep.focus(); h5 = pg.evaluate(HB)
+        check('EF-157 : garde-fou bas, la légende garde une ligne et défile dans sa zone, atteignable au clavier',
+              h5['leg'] == h5['min'] and 30 <= h5['leg'] <= 60 and h5['over'] and h5['tab'] and abs(h5['lb'] - h5['vh']) <= 1, h5)
+        axe_check(pg, 'vue principale, barre planning / légende réglée')
+        drag_y('#legend-splitter', -20); hsz = pg.evaluate(HB); hs = hsz['leg']
+        pg.click('#btn-full'); pg.wait_for_timeout(50)
+        hf = pg.evaluate(HB)
+        check('EF-157 : en plein écran, la barre est masquée et la légende suit EF-155 (hauteur de son contenu)', hsz['over'] and not hf['shown'] and not hf['over'] and hf['leg'] > hs, (hsz, hf))
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
+        check('EF-157 : à la sortie du plein écran, la hauteur choisie est rendue (réglage de la session)', abs(pg.evaluate(HB)['leg'] - hs) <= 1)
+        pg.dblclick('#legend-splitter')
+        h6 = pg.evaluate(HB)
+        check('EF-157 : double-clic rétablit la hauteur automatique', abs(h6['leg'] - h0['leg']) <= 1 and not h6['sized'], h6)
+        # Trois barres par thème (EF-156) : groupes nommés, ordre du DOM = ordre visuel, listes dépliantes au clavier.
+        groups = pg.evaluate("""() => [...document.querySelectorAll('header.topbar [role=group], #viewbar [role=group]')].map(g => {
+          const r = g.getBoundingClientRect(), lb = g.getAttribute('aria-labelledby');
+          return { name: g.getAttribute('aria-label') || (lb && document.getElementById(lb).textContent) || '', top: Math.round(r.top), left: Math.round(r.left), mid: Math.round(r.top + r.height / 2) }; })""")
+        names = [g['name'] for g in groups]
+        check('EF-156 : groupes nommés dans l\'ordre des barres', len(names) == 10 and names[8].startswith('Zoom')
+              and names[:8] + names[9:] == ['Historique', 'Préférences', 'Créer', 'Projet', 'Suivi', 'Charge', 'Rechercher et filtrer', 'Afficher', 'Liste des tâches'], names)
+        # Une rangée se reconnaît à son milieu : les groupes y sont centrés et n'ont pas tous la même hauteur (WebKit).
+        ordered = all(b['mid'] > a['mid'] + 2 or (abs(b['mid'] - a['mid']) <= 2 and b['left'] > a['left']) for a, b in zip(groups, groups[1:]))
+        check('EF-156 : l\'ordre du DOM suit l\'ordre visuel (WCAG 2.4.3)', ordered, groups)
+        check('EF-156 : plus de barre d\'outils unique (ni nav ni role=toolbar)', pg.locator('header nav, [role=toolbar]').count() == 0)
+        pg.focus('#project-start'); seq = []
+        for _ in range(12):
+            pg.keyboard.press('Tab'); seq.append(pg.evaluate("document.activeElement.id || document.activeElement.dataset.click || ''"))
+            if seq[-1] == 'btn-help': break
+        tail = [x for x in seq if x in ('btn-undo', 'btn-redo', 'btn-file', 'btn-theme', 'btn-lang', 'btn-settings', 'btn-help')]
+        check('EF-156 : ordre de tabulation de la barre du projet (Annuler, Rétablir, Fichier, Thème, Langue, ⚙, ?)',
+              tail[-5:] == ['btn-file', 'btn-theme', 'btn-lang', 'btn-settings', 'btn-help'] and 'newProject' not in seq, seq)
+        pg.focus('#btn-file'); pg.keyboard.press('Enter')
+        st = pg.evaluate("({ exp: document.getElementById('btn-file').getAttribute('aria-expanded'), shown: !document.getElementById('file-menu').hidden })")
+        check('EF-156 : Entrée déplie « Fichier » (aria-expanded=true)', st['exp'] == 'true' and st['shown'], st)
+        axe_check(pg, 'vue principale, liste « Fichier » dépliée')
+        pg.keyboard.press('Tab')
+        check('EF-156 : Tab entre dans la liste (Nouveau)', pg.evaluate("document.activeElement.dataset.click") == 'newProject')
+        pg.keyboard.press('Escape')
+        st = pg.evaluate("({ exp: document.getElementById('btn-file').getAttribute('aria-expanded'), hidden: document.getElementById('file-menu').hidden, focus: document.activeElement.id, full: document.body.classList.contains('planner-full') })")
+        check('EF-156 : Échap replie la liste et rend le focus à « Fichier »', st['exp'] == 'false' and st['hidden'] and st['focus'] == 'btn-file' and not st['full'], st)
+        pg.keyboard.press('Enter'); pg.keyboard.press('Tab'); pg.keyboard.press('Tab'); pg.keyboard.press('Tab')
+        pg.keyboard.press('Enter'); pg.wait_for_selector('dialog[open]')
+        check('EF-156 : « Exporter » choisi au clavier ouvre sa fenêtre, la liste se replie', pg.is_hidden('#file-menu'))
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        check('EF-156 : la fenêtre fermée rend le focus à « Fichier »', pg.evaluate('document.activeElement.id') == 'btn-file')
+        pg.focus('#btn-cols-menu'); pg.keyboard.press('Space')
+        check('EF-156 : Espace déplie « Colonnes »', pg.get_attribute('#btn-cols-menu', 'aria-expanded') == 'true' and pg.is_visible('#freeze-cols'))
+        pg.keyboard.press('Tab')
+        check('EF-156 : Tab mène au choix « Figer »', pg.evaluate('document.activeElement.id') == 'freeze-cols')
+        pg.keyboard.press('Escape')
+        check('EF-156 : Échap replie « Colonnes » et rend le focus', pg.is_hidden('#cols-menu') and pg.evaluate('document.activeElement.id') == 'btn-cols-menu')
+        open_disc(pg, '#btn-cols-menu'); pg.click('#kpis')
+        check('EF-156 : un clic au-dehors replie la liste', pg.is_hidden('#cols-menu') and pg.get_attribute('#btn-cols-menu', 'aria-expanded') == 'false')
+        open_disc(pg, '#btn-file'); open_disc(pg, '#btn-cols-menu')
+        check('EF-156 : une seule liste dépliée à la fois', pg.is_hidden('#file-menu') and pg.is_visible('#cols-menu'))
+        pg.keyboard.press('Escape')
+        sc = pg.evaluate("[...document.querySelectorAll('#btn-undo, #btn-redo, #search, #btn-full, #viewbar [data-click=zoom]:not([data-arg=\"0\"]), [data-click=openLibrary]')].every(b => b.hasAttribute('aria-keyshortcuts'))")
+        check('EF-156 : raccourcis annoncés conservés (aria-keyshortcuts)', sc)
+        rows = pg.locator('#task-rows button.select')
+        if rows.count() >= 2:
+            rows.nth(0).click(); rows.nth(1).click(modifiers=['Control']); pg.wait_for_timeout(100)
+            sb = pg.evaluate(LEG)
+            check('EF-156 : la barre de sélection ne pousse pas la légende hors de la fenêtre', not pg.is_hidden('#selbar') and abs(sb['bottom'] - sb['vh']) <= 1 and sb['scroll'] <= 1, sb)
+            pg.keyboard.press('Escape'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
         # Plein écran du Gantt
         pg.click('#btn-full')
-        full = pg.evaluate("""() => { const p = document.getElementById('planner').getBoundingClientRect(); return { w: p.width, h: p.height, pos: getComputedStyle(document.getElementById('planner')).position, inert: document.querySelector('header.topbar').inert, focus: document.activeElement.id, pressed: document.getElementById('btn-full').getAttribute('aria-pressed') }; }""")
-        check('plein écran : le planning couvre la fenêtre', full['pos'] == 'fixed' and abs(full['w'] - pg.evaluate('innerWidth')) <= 1 and abs(full['h'] - pg.evaluate('innerHeight')) <= 1, full)
+        full = pg.evaluate("""() => { const p = document.getElementById('planner').getBoundingClientRect(); return { w: p.width, top: p.top, inert: document.querySelector('header.topbar').inert, focus: document.activeElement.id, pressed: document.getElementById('btn-full').getAttribute('aria-pressed') }; }""")
+        check('plein écran : le planning couvre la largeur de la fenêtre depuis le haut', abs(full['top']) <= 1 and abs(full['w'] - pg.evaluate('innerWidth')) <= 1, full)
+        leg = pg.evaluate(LEG)
+        check('EF-155 : plein écran, légende visible en bas, bouton « Légende » déplié', abs(leg['bottom'] - leg['vh']) <= 1 and leg['body'] and leg['btn'] and leg['exp'] == 'true', leg)
+        pg.click('#btn-legend')
+        leg2 = pg.evaluate(LEG)
+        check("EF-155 : plein écran, la légende se replie (aria-expanded=false) et le planning s'agrandit",
+              not leg2['body'] and leg2['exp'] == 'false' and abs(leg2['bottom'] - leg2['vh']) <= 1, leg2)
+        pg.focus('#btn-legend')   # Safari / WebKit ne donne pas le focus à un bouton cliqué
+        pg.keyboard.press('Enter')
+        check('EF-155 : la légende se déplie au clavier', pg.evaluate("document.getElementById('btn-legend').getAttribute('aria-expanded')") == 'true')
+        pg.click('#btn-legend')
         check('plein écran : reste de la page inerte, focus sur « Quitter », bouton enfoncé', full['inert'] and full['focus'] == 'btn-full-exit' and full['pressed'] == 'true', full)
         axe_check(pg, 'plein écran du Gantt')
         pg.click('#full-bar button[data-arg="1"]')
@@ -248,6 +385,8 @@ def main():
         pg.keyboard.press('Escape')
         back = pg.evaluate("({ cls: document.body.classList.contains('planner-full'), inert: document.querySelector('header.topbar').inert, focus: document.activeElement.id, bar: document.getElementById('full-bar').hidden })")
         check('plein écran : Échap quitte et rend le focus au bouton', not back['cls'] and not back['inert'] and back['focus'] == 'btn-full' and back['bar'], back)
+        leg = pg.evaluate(LEG)
+        check('EF-155 : hors plein écran, la légende repliée redevient dépliée', leg['body'] and leg['exp'] == 'true' and not leg['btn'], leg)
         pg.click('button[data-arg="0"][data-click="zoom"]')
 
         def import_file(name):
@@ -293,7 +432,7 @@ def main():
         import_file('ok.json')
         replace_project()
         check('B suit A : B du 12/01 au 14/01', 'du lun. 12 janv. 2026 au mer. 14 janv. 2026' in pg.get_attribute('.bar >> nth=1', 'aria-label'))
-        pg.focus('button:has-text("+ Ajouter tâche")'); pg.keyboard.press('Enter')
+        pg.focus('button:has-text("+ Tâche")'); pg.keyboard.press('Enter')
         pg.wait_for_selector('#editor:not([hidden])')
         check("ajout : l'édition s'ouvre sur la nouvelle tâche C", pg.inner_text('#editor-title') == 'Modifier C')
         pg.fill('#f-name', 'Tests')
@@ -626,13 +765,13 @@ def main():
         check('croix : calendrier non modifié, fermeture sans question', pg.query_selector('dialog[open]') is None)
 
         # ── Export puis réimport ─────────────────────────────────────────────────────────────
-        pg.click('button:has-text("Exporter")')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Exporter")')
         with pg.expect_download() as dl:
             close_dialog('Exporter')
         path = dl.value.path()
         data = json.loads(Path(path).read_text(encoding='utf-8'))
         check('export : nom de fichier', dl.value.suggested_filename == 'projet_de_test_gantt.json', dl.value.suggested_filename)
-        check('export : format 3, tâches et ressources', data['format'] == 3 and [t['id'] for t in data['tasks']] == ['A', 'B'] and data['tasks'][1]['res'] == 'Alice')
+        check('export : format 4 avec la version (« app »), tâches et ressources', data['format'] == 4 and data['app'] == VERSION and [t['id'] for t in data['tasks']] == ['A', 'B'] and data['tasks'][1]['res'] == 'Alice')
         files['export.json'] = path
         import_file('export.json')
         check('réimport accepté', 'Aperçu' in dialog_text())
@@ -640,7 +779,7 @@ def main():
 
         # ── Lot C : exports multiformats, chiffrement, assistant d'import, copier-coller ─────
         import zipfile
-        pg.click('button:has-text("Exporter")')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Exporter")')
         pg.wait_for_selector('#exp-win')
         axe_check(pg, "fenêtre d'export")
         pg.check('#exp-f-xlsx')
@@ -650,18 +789,18 @@ def main():
         with zipfile.ZipFile(xp) as z:
             names = z.namelist(); sheet1 = z.read('xl/worksheets/sheet1.xml').decode()
         check('export Excel : classeur valide', dl.value.suggested_filename.endswith('.xlsx') and 'xl/workbook.xml' in names and 'Conception' in sheet1, names)
-        pg.click('button:has-text("Exporter")'); pg.check('#exp-f-csv')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Exporter")'); pg.check('#exp-f-csv')
         with pg.expect_download() as dl:
             close_dialog('Exporter')
         csvt = Path(dl.value.path()).read_bytes()
         check('export CSV : BOM et point-virgule', csvt.startswith(b'\xef\xbb\xbf') and b';' in csvt and 'Revue' in csvt.decode('utf-8-sig'))
-        pg.click('button:has-text("Exporter")'); pg.check('#exp-f-msp')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Exporter")'); pg.check('#exp-f-msp')
         with pg.expect_download() as dl:
             close_dialog('Exporter')
         mspx = Path(dl.value.path()).read_text(encoding='utf-8')
         check('export MS Project : XML avec tâches et lien', '<Project' in mspx and '<Name>Revue</Name>' in mspx, mspx[:300])
         files['export.xml'] = dl.value.path()
-        pg.click('button:has-text("Exporter")'); pg.check('#exp-f-png')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Exporter")'); pg.check('#exp-f-png')
         with pg.expect_download() as dl:
             close_dialog('Exporter')
         png = Path(dl.value.path()).read_bytes()
@@ -671,7 +810,7 @@ def main():
         replace_project()
         check('import MS Project : tâches relues', 'Revue' in pg.inner_text('#task-rows') and 'Conception' in pg.inner_text('#task-rows'))
         # Chiffrement : mot de passe court refusé, aller-retour réussi, mauvais mot de passe refusé
-        pg.click('button:has-text("Exporter")'); pg.check('#exp-f-json'); pg.check('#exp-protect')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Exporter")'); pg.check('#exp-f-json'); pg.check('#exp-protect')
         pg.fill('#exp-pwd', 'court'); pg.fill('#exp-pwd2', 'court')
         close_dialog('Exporter')
         check('mot de passe trop court refusé', '12' in pg.inner_text('#exp-err'), pg.inner_text('#exp-err'))
@@ -745,7 +884,7 @@ def main():
 
         # ── Langue ───────────────────────────────────────────────────────────────────────────
         pg.click('#btn-lang')
-        check('langue anglaise : libellés', pg.inner_text('button[data-arg="task"]') == '+ Add task' and pg.get_attribute('html', 'lang') == 'en')
+        check('langue anglaise : libellés', pg.inner_text('button[data-arg="task"]') == '+ Task' and pg.get_attribute('html', 'lang') == 'en')
         check('langue anglaise : dates', 'Mon 05 Jan 2026' in pg.inner_text('#kpis'), pg.inner_text('#kpis'))
         pg.click('#btn-lang')
 
@@ -759,6 +898,134 @@ def main():
         pg.click('#btn-theme')  # clair (défaut) → sombre
         check('thème sombre appliqué', pg.get_attribute('html', 'data-theme') == 'dark')
         axe_check(pg, 'vue principale en thème sombre')
+
+        # ── Changer de langue ne déplace pas les boutons (EF-158) ────────────────────────────
+        # À largeur égale, chaque contrôle des barres garde sa position (x, y, donc sa ligne) en français et en anglais.
+        BARS = """() => [...document.querySelectorAll('header.topbar :is(button, select, input, .g-label, h1, #project-label), #viewbar :is(button, select, input, .g-label, #view-count)')]
+          .filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect();
+            return [e.id || e.dataset.click + ':' + (e.dataset.arg || '') || e.textContent.trim(), Math.round(r.x), Math.round(r.y)]; })"""
+        for width in (1920, 1280, 1024):
+            pg.set_viewport_size({'width': width, 'height': 900}); pg.wait_for_timeout(150)
+            fr = pg.evaluate(BARS)
+            pg.click('#btn-lang'); pg.wait_for_timeout(150)
+            en = pg.evaluate(BARS)
+            pg.click('#btn-lang'); pg.wait_for_timeout(150)
+            moved = [(a[0], a[1:], b[1:]) for a, b in zip(fr, en) if abs(a[1] - b[1]) > 1 or abs(a[2] - b[2]) > 1]
+            check(f'EF-158 : à {width} px, changer de langue ne déplace aucun contrôle des barres ({len(fr)} contrôles)',
+                  len(fr) == len(en) and not moved, moved[:6])
+        hid = pg.evaluate("[...document.querySelectorAll('#btn-resolve, #btn-home')].map(b => [b.id, b.hidden, b.style.getPropertyValue('min-inline-size')])")
+        check('EF-158 : un bouton masqué au moment de la mesure a aussi sa largeur réservée', all(h[2].endswith('em') for h in hid), hid)
+        pg.set_viewport_size({'width': 1280, 'height': 900})
+
+        # ── Fenêtre ouverte : la page derrière ne défile pas (EF-159, tablette EX-16) ─────────
+        # Petit écran tactile (flux ordinaire, la page défile) : la molette ou le doigt sur une fenêtre fait défiler son
+        # contenu, jamais la page derrière, y compris une fois le contenu au bout. Toutes les fenêtres de la barre.
+        tctx = new_context(browser, viewport={'width': 690, 'height': 378}, has_touch=True, locale='fr-FR')
+        tp = tctx.new_page(); tp.goto(HTML.as_uri()); tp.wait_for_timeout(300)
+        tp.set_input_files('#file-input', str(Path(__file__).resolve().parent / 'fixtures' / 'legende-nombreuses-ressources.json'))
+        tp.wait_for_selector('dialog[open]'); tp.locator('dialog[open] button', has_text='Remplacer').first.click(); tp.wait_for_timeout(200)
+        cdp = tctx.new_cdp_session(tp) if BROWSER == 'chromium' else None
+        leaks = []
+        for act in ('openSettings', 'openResources', 'openCategories', 'openTags', 'openCalendar', 'openBaselines', 'openDashboard',
+                    'openReport', 'openPrint', 'openHelp', 'openLibrary', 'openColumns', 'openVersions'):
+            tp.evaluate("window.scrollTo(0, 40)")
+            tp.evaluate(f"document.querySelector('[data-click={act}]').click()")
+            try: tp.wait_for_selector('dialog[open]', timeout=3000)
+            except Exception: leaks.append((act, 'pas de fenêtre')); continue
+            tp.wait_for_timeout(100)
+            y0 = tp.evaluate('scrollY')
+            for part in ('.dialog-body', '.dialog-head'):
+                bx = tp.locator(f'dialog[open] {part}').first.bounding_box()
+                if not bx: continue
+                x, y = bx['x'] + bx['width'] / 2, bx['y'] + min(bx['height'] / 2, 40)
+                tp.mouse.move(x, y)
+                for _ in range(12): tp.mouse.wheel(0, 300); tp.wait_for_timeout(20)
+                if cdp:  # vrai glissé du doigt (Chromium seulement : Firefox piloté n'a pas d'événements tactiles)
+                    for _ in range(3):
+                        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y + 60}]})
+                        for i in range(1, 9):
+                            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y + 60 - i * 15}]}); tp.wait_for_timeout(16)
+                        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); tp.wait_for_timeout(120)
+            tp.wait_for_timeout(200)
+            y1 = tp.evaluate('scrollY')
+            if y1 != y0: leaks.append((act, y0, y1))
+            tp.keyboard.press('Escape'); tp.wait_for_timeout(100)
+            if tp.query_selector('dialog[open]'): leaks.append((act, 'Échap ne ferme pas')); tp.keyboard.press('Escape')
+        check('EF-159 : fenêtre ouverte, la molette et le doigt ne font pas défiler la page derrière (13 fenêtres)', not leaks, leaks)
+        tp.evaluate("document.querySelector('[data-click=openSettings]').click()"); tp.wait_for_selector('dialog[open]')
+        body = tp.locator('dialog[open] .dialog-body').bounding_box(); tp.mouse.move(body['x'] + 20, body['y'] + 20); tp.mouse.wheel(0, 200); tp.wait_for_timeout(200)
+        check('EF-159 : le contenu de la fenêtre défile lui-même', tp.evaluate("document.querySelector('dialog[open] .dialog-body').scrollTop") > 0)
+        tp.keyboard.press('Escape'); tp.wait_for_timeout(100)
+        lay = tp.evaluate("['list', 'gantt'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().width))")
+        check('EF-161 : écran tactile étroit, la liste et le Gantt prennent chacun toute la largeur (une colonne)', min(lay) >= 680, lay)
+        # Écran étroit (EF-161) : la liste et le Gantt ne défilent pas verticalement par eux-mêmes ; posé sur eux, le doigt
+        # ou la molette fait défiler la page (aucun blocage du défilement vertical).
+        # Molette d'abord sur les deux zones, puis le doigt : l'élan d'un glissé (inertie) perturberait la molette suivante.
+        # Vers le haut : la zone peut être en bas de la page, où il ne reste rien à faire défiler vers le bas.
+        stuck = []
+        def _at_end(sel):
+            tp.evaluate(f"document.querySelector('{sel}').scrollIntoView({{block: 'end'}})"); tp.wait_for_timeout(150)
+            bx = tp.locator(sel).bounding_box()
+            return tp.evaluate('scrollY'), bx['x'] + min(bx['width'] / 2, 200), 120
+        for sel in ('#list', '#gantt'):
+            y0, x, y = _at_end(sel); tp.mouse.move(x, y)
+            for _ in range(4): tp.mouse.wheel(0, -200); tp.wait_for_timeout(60)
+            tp.wait_for_timeout(500); y1 = tp.evaluate('scrollY')
+            if not y1 < y0 - 50: stuck.append(('molette', sel, y0, y1))
+        if cdp:  # vrai glissé du doigt (Chromium seulement)
+            for sel in ('#list', '#gantt'):
+                y0, x, y = _at_end(sel)
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+                for i in range(1, 9):
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y + i * 10}]}); tp.wait_for_timeout(16)
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); tp.wait_for_timeout(1000)
+                y1 = tp.evaluate('scrollY')
+                if not y1 < y0 - 30: stuck.append(('doigt', sel, y0, y1))
+        check('EF-161 : écran étroit, la molette et le doigt sur la liste ou le Gantt font défiler la page', not stuck, stuck)
+        tctx.close()
+        # ── Corps de fenêtre qui déborde : atteignable au clavier (EF-160, RGAA 12.13) ─────────
+        # 320 px de large : zoom 400 % d'un écran de 1280 px. 400 px de haut : au-dessus du seuil (20em) où toute la
+        # fenêtre défile ; c'est alors le corps seul qui défile. Un message n'a aucun contrôle dans son corps : sans arrêt
+        # de tabulation, le texte caché ne se lit pas au clavier (Chromium avant 130, Safari).
+        pg.set_viewport_size({'width': 320, 'height': 400})
+        import_file('cycle-long.json')
+        pg.wait_for_timeout(100)
+        body_attrs = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), b = d.querySelector('.dialog-body');
+            return { over: b.scrollHeight > b.clientHeight + 1, tab: b.getAttribute('tabindex'), role: b.getAttribute('role'),
+                     named: b.getAttribute('aria-labelledby') === d.querySelector('h2').id }; }""")
+        check('fenêtre longue à 400 % : le corps déborde', body_attrs['over'], body_attrs)
+        check('fenêtre longue à 400 % : le corps est un arrêt de tabulation nommé (tabindex 0, région, titre)',
+              body_attrs['tab'] == '0' and body_attrs['role'] == 'region' and body_attrs['named'], body_attrs)
+        axe_check(pg, 'message long à 400 %')
+        pg.keyboard.press('Shift+Tab')
+        check('fenêtre longue : Maj+Tab depuis « Valider » atteint le corps',
+              pg.evaluate("document.activeElement.classList.contains('dialog-body')"))
+        pg.keyboard.press('End')
+        pg.wait_for_timeout(400)  # défilement éventuellement animé
+        check('fenêtre longue : Fin fait défiler le corps au clavier',
+              pg.evaluate("document.activeElement.scrollTop > 0"))
+        check('fenêtre longue : le corps ne contient aucun contrôle (message seul)',
+              pg.evaluate("![...document.querySelectorAll('dialog[open]')].pop().querySelector('.dialog-body button, .dialog-body input, .dialog-body a')"))
+        # Écran agrandi : le corps ne déborde plus et n'est plus un arrêt de tabulation, sauf tant qu'il a le focus.
+        pg.set_viewport_size({'width': 1500, 'height': 950})
+        pg.wait_for_timeout(150)
+        check('corps agrandi mais focalisé : arrêt de tabulation gardé',
+              pg.evaluate("document.activeElement.getAttribute('tabindex') === '0'"))
+        pg.keyboard.press('Tab')
+        pg.wait_for_timeout(150)
+        check('corps qui ne déborde plus : attributs retirés quand le focus le quitte',
+              pg.evaluate("""(() => { const b = [...document.querySelectorAll('dialog[open]')].pop().querySelector('.dialog-body');
+                  return !b.hasAttribute('tabindex') && !b.hasAttribute('role') && !b.hasAttribute('aria-labelledby'); })()"""))
+        pg.keyboard.press('Escape')
+        pg.wait_for_selector('dialog[open]', state='detached')
+        # Écran très bas (zoom 400 % d'un écran de 1280 × 1024) : c'est toute la fenêtre qui défile, boutons compris.
+        pg.set_viewport_size({'width': 320, 'height': 256})
+        import_file('cycle-long.json')
+        pg.wait_for_timeout(100)
+        axe_check(pg, 'message long à 400 % sur un écran bas')
+        pg.keyboard.press('Escape')
+        pg.wait_for_selector('dialog[open]', state='detached')
+        pg.set_viewport_size({'width': 1500, 'height': 950})
 
         check('aucune erreur JavaScript pendant le parcours', not errors and not csp, (errors, csp))
         browser.close()

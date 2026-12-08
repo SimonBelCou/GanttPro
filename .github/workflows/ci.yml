@@ -75,6 +75,7 @@ jobs:
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_clic_change.py
+          python3 tests/test_v3_journal.py
           PERF_FACTOR=2 python3 tests/test_v3_recette.py
           PERF_FACTOR=2 python3 tests/test_v3_budget.py
           PERF_FACTOR=2 python3 tests/test_v3_recette_manuelle.py
@@ -108,6 +109,7 @@ jobs:
           npm install --no-save axe-core@4.14.0
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
+          python3 tests/test_v3_journal.py
           python3 tests/test_v3_budget.py
           python3 tests/test_v3_clic_change.py
 
@@ -138,5 +140,6 @@ jobs:
           npm install --no-save axe-core@4.14.0
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
+          python3 tests/test_v3_journal.py
           python3 tests/test_v3_budget.py
           python3 tests/test_v3_clic_change.py

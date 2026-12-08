@@ -1,0 +1,967 @@
+{
+ "format": 4,
+ "name": "Projet fictif à boucle longue",
+ "projectStart": "2026-01-05",
+ "tasks": [
+  {
+   "id": "T000",
+   "name": "Tâche fictive 0",
+   "dur": 1,
+   "deps": [
+    "T001"
+   ]
+  },
+  {
+   "id": "T001",
+   "name": "Tâche fictive 1",
+   "dur": 1,
+   "deps": [
+    "T002"
+   ]
+  },
+  {
+   "id": "T002",
+   "name": "Tâche fictive 2",
+   "dur": 1,
+   "deps": [
+    "T003"
+   ]
+  },
+  {
+   "id": "T003",
+   "name": "Tâche fictive 3",
+   "dur": 1,
+   "deps": [
+    "T004"
+   ]
+  },
+  {
+   "id": "T004",
+   "name": "Tâche fictive 4",
+   "dur": 1,
+   "deps": [
+    "T005"
+   ]
+  },
+  {
+   "id": "T005",
+   "name": "Tâche fictive 5",
+   "dur": 1,
+   "deps": [
+    "T006"
+   ]
+  },
+  {
+   "id": "T006",
+   "name": "Tâche fictive 6",
+   "dur": 1,
+   "deps": [
+    "T007"
+   ]
+  },
+  {
+   "id": "T007",
+   "name": "Tâche fictive 7",
+   "dur": 1,
+   "deps": [
+    "T008"
+   ]
+  },
+  {
+   "id": "T008",
+   "name": "Tâche fictive 8",
+   "dur": 1,
+   "deps": [
+    "T009"
+   ]
+  },
+  {
+   "id": "T009",
+   "name": "Tâche fictive 9",
+   "dur": 1,
+   "deps": [
+    "T010"
+   ]
+  },
+  {
+   "id": "T010",
+   "name": "Tâche fictive 10",
+   "dur": 1,
+   "deps": [
+    "T011"
+   ]
+  },
+  {
+   "id": "T011",
+   "name": "Tâche fictive 11",
+   "dur": 1,
+   "deps": [
+    "T012"
+   ]
+  },
+  {
+   "id": "T012",
+   "name": "Tâche fictive 12",
+   "dur": 1,
+   "deps": [
+    "T013"
+   ]
+  },
+  {
+   "id": "T013",
+   "name": "Tâche fictive 13",
+   "dur": 1,
+   "deps": [
+    "T014"
+   ]
+  },
+  {
+   "id": "T014",
+   "name": "Tâche fictive 14",
+   "dur": 1,
+   "deps": [
+    "T015"
+   ]
+  },
+  {
+   "id": "T015",
+   "name": "Tâche fictive 15",
+   "dur": 1,
+   "deps": [
+    "T016"
+   ]
+  },
+  {
+   "id": "T016",
+   "name": "Tâche fictive 16",
+   "dur": 1,
+   "deps": [
+    "T017"
+   ]
+  },
+  {
+   "id": "T017",
+   "name": "Tâche fictive 17",
+   "dur": 1,
+   "deps": [
+    "T018"
+   ]
+  },
+  {
+   "id": "T018",
+   "name": "Tâche fictive 18",
+   "dur": 1,
+   "deps": [
+    "T019"
+   ]
+  },
+  {
+   "id": "T019",
+   "name": "Tâche fictive 19",
+   "dur": 1,
+   "deps": [
+    "T020"
+   ]
+  },
+  {
+   "id": "T020",
+   "name": "Tâche fictive 20",
+   "dur": 1,
+   "deps": [
+    "T021"
+   ]
+  },
+  {
+   "id": "T021",
+   "name": "Tâche fictive 21",
+   "dur": 1,
+   "deps": [
+    "T022"
+   ]
+  },
+  {
+   "id": "T022",
+   "name": "Tâche fictive 22",
+   "dur": 1,
+   "deps": [
+    "T023"
+   ]
+  },
+  {
+   "id": "T023",
+   "name": "Tâche fictive 23",
+   "dur": 1,
+   "deps": [
+    "T024"
+   ]
+  },
+  {
+   "id": "T024",
+   "name": "Tâche fictive 24",
+   "dur": 1,
+   "deps": [
+    "T025"
+   ]
+  },
+  {
+   "id": "T025",
+   "name": "Tâche fictive 25",
+   "dur": 1,
+   "deps": [
+    "T026"
+   ]
+  },
+  {
+   "id": "T026",
+   "name": "Tâche fictive 26",
+   "dur": 1,
+   "deps": [
+    "T027"
+   ]
+  },
+  {
+   "id": "T027",
+   "name": "Tâche fictive 27",
+   "dur": 1,
+   "deps": [
+    "T028"
+   ]
+  },
+  {
+   "id": "T028",
+   "name": "Tâche fictive 28",
+   "dur": 1,
+   "deps": [
+    "T029"
+   ]
+  },
+  {
+   "id": "T029",
+   "name": "Tâche fictive 29",
+   "dur": 1,
+   "deps": [
+    "T030"
+   ]
+  },
+  {
+   "id": "T030",
+   "name": "Tâche fictive 30",
+   "dur": 1,
+   "deps": [
+    "T031"
+   ]
+  },
+  {
+   "id": "T031",
+   "name": "Tâche fictive 31",
+   "dur": 1,
+   "deps": [
+    "T032"
+   ]
+  },
+  {
+   "id": "T032",
+   "name": "Tâche fictive 32",
+   "dur": 1,
+   "deps": [
+    "T033"
+   ]
+  },
+  {
+   "id": "T033",
+   "name": "Tâche fictive 33",
+   "dur": 1,
+   "deps": [
+    "T034"
+   ]
+  },
+  {
+   "id": "T034",
+   "name": "Tâche fictive 34",
+   "dur": 1,
+   "deps": [
+    "T035"
+   ]
+  },
+  {
+   "id": "T035",
+   "name": "Tâche fictive 35",
+   "dur": 1,
+   "deps": [
+    "T036"
+   ]
+  },
+  {
+   "id": "T036",
+   "name": "Tâche fictive 36",
+   "dur": 1,
+   "deps": [
+    "T037"
+   ]
+  },
+  {
+   "id": "T037",
+   "name": "Tâche fictive 37",
+   "dur": 1,
+   "deps": [
+    "T038"
+   ]
+  },
+  {
+   "id": "T038",
+   "name": "Tâche fictive 38",
+   "dur": 1,
+   "deps": [
+    "T039"
+   ]
+  },
+  {
+   "id": "T039",
+   "name": "Tâche fictive 39",
+   "dur": 1,
+   "deps": [
+    "T040"
+   ]
+  },
+  {
+   "id": "T040",
+   "name": "Tâche fictive 40",
+   "dur": 1,
+   "deps": [
+    "T041"
+   ]
+  },
+  {
+   "id": "T041",
+   "name": "Tâche fictive 41",
+   "dur": 1,
+   "deps": [
+    "T042"
+   ]
+  },
+  {
+   "id": "T042",
+   "name": "Tâche fictive 42",
+   "dur": 1,
+   "deps": [
+    "T043"
+   ]
+  },
+  {
+   "id": "T043",
+   "name": "Tâche fictive 43",
+   "dur": 1,
+   "deps": [
+    "T044"
+   ]
+  },
+  {
+   "id": "T044",
+   "name": "Tâche fictive 44",
+   "dur": 1,
+   "deps": [
+    "T045"
+   ]
+  },
+  {
+   "id": "T045",
+   "name": "Tâche fictive 45",
+   "dur": 1,
+   "deps": [
+    "T046"
+   ]
+  },
+  {
+   "id": "T046",
+   "name": "Tâche fictive 46",
+   "dur": 1,
+   "deps": [
+    "T047"
+   ]
+  },
+  {
+   "id": "T047",
+   "name": "Tâche fictive 47",
+   "dur": 1,
+   "deps": [
+    "T048"
+   ]
+  },
+  {
+   "id": "T048",
+   "name": "Tâche fictive 48",
+   "dur": 1,
+   "deps": [
+    "T049"
+   ]
+  },
+  {
+   "id": "T049",
+   "name": "Tâche fictive 49",
+   "dur": 1,
+   "deps": [
+    "T050"
+   ]
+  },
+  {
+   "id": "T050",
+   "name": "Tâche fictive 50",
+   "dur": 1,
+   "deps": [
+    "T051"
+   ]
+  },
+  {
+   "id": "T051",
+   "name": "Tâche fictive 51",
+   "dur": 1,
+   "deps": [
+    "T052"
+   ]
+  },
+  {
+   "id": "T052",
+   "name": "Tâche fictive 52",
+   "dur": 1,
+   "deps": [
+    "T053"
+   ]
+  },
+  {
+   "id": "T053",
+   "name": "Tâche fictive 53",
+   "dur": 1,
+   "deps": [
+    "T054"
+   ]
+  },
+  {
+   "id": "T054",
+   "name": "Tâche fictive 54",
+   "dur": 1,
+   "deps": [
+    "T055"
+   ]
+  },
+  {
+   "id": "T055",
+   "name": "Tâche fictive 55",
+   "dur": 1,
+   "deps": [
+    "T056"
+   ]
+  },
+  {
+   "id": "T056",
+   "name": "Tâche fictive 56",
+   "dur": 1,
+   "deps": [
+    "T057"
+   ]
+  },
+  {
+   "id": "T057",
+   "name": "Tâche fictive 57",
+   "dur": 1,
+   "deps": [
+    "T058"
+   ]
+  },
+  {
+   "id": "T058",
+   "name": "Tâche fictive 58",
+   "dur": 1,
+   "deps": [
+    "T059"
+   ]
+  },
+  {
+   "id": "T059",
+   "name": "Tâche fictive 59",
+   "dur": 1,
+   "deps": [
+    "T060"
+   ]
+  },
+  {
+   "id": "T060",
+   "name": "Tâche fictive 60",
+   "dur": 1,
+   "deps": [
+    "T061"
+   ]
+  },
+  {
+   "id": "T061",
+   "name": "Tâche fictive 61",
+   "dur": 1,
+   "deps": [
+    "T062"
+   ]
+  },
+  {
+   "id": "T062",
+   "name": "Tâche fictive 62",
+   "dur": 1,
+   "deps": [
+    "T063"
+   ]
+  },
+  {
+   "id": "T063",
+   "name": "Tâche fictive 63",
+   "dur": 1,
+   "deps": [
+    "T064"
+   ]
+  },
+  {
+   "id": "T064",
+   "name": "Tâche fictive 64",
+   "dur": 1,
+   "deps": [
+    "T065"
+   ]
+  },
+  {
+   "id": "T065",
+   "name": "Tâche fictive 65",
+   "dur": 1,
+   "deps": [
+    "T066"
+   ]
+  },
+  {
+   "id": "T066",
+   "name": "Tâche fictive 66",
+   "dur": 1,
+   "deps": [
+    "T067"
+   ]
+  },
+  {
+   "id": "T067",
+   "name": "Tâche fictive 67",
+   "dur": 1,
+   "deps": [
+    "T068"
+   ]
+  },
+  {
+   "id": "T068",
+   "name": "Tâche fictive 68",
+   "dur": 1,
+   "deps": [
+    "T069"
+   ]
+  },
+  {
+   "id": "T069",
+   "name": "Tâche fictive 69",
+   "dur": 1,
+   "deps": [
+    "T070"
+   ]
+  },
+  {
+   "id": "T070",
+   "name": "Tâche fictive 70",
+   "dur": 1,
+   "deps": [
+    "T071"
+   ]
+  },
+  {
+   "id": "T071",
+   "name": "Tâche fictive 71",
+   "dur": 1,
+   "deps": [
+    "T072"
+   ]
+  },
+  {
+   "id": "T072",
+   "name": "Tâche fictive 72",
+   "dur": 1,
+   "deps": [
+    "T073"
+   ]
+  },
+  {
+   "id": "T073",
+   "name": "Tâche fictive 73",
+   "dur": 1,
+   "deps": [
+    "T074"
+   ]
+  },
+  {
+   "id": "T074",
+   "name": "Tâche fictive 74",
+   "dur": 1,
+   "deps": [
+    "T075"
+   ]
+  },
+  {
+   "id": "T075",
+   "name": "Tâche fictive 75",
+   "dur": 1,
+   "deps": [
+    "T076"
+   ]
+  },
+  {
+   "id": "T076",
+   "name": "Tâche fictive 76",
+   "dur": 1,
+   "deps": [
+    "T077"
+   ]
+  },
+  {
+   "id": "T077",
+   "name": "Tâche fictive 77",
+   "dur": 1,
+   "deps": [
+    "T078"
+   ]
+  },
+  {
+   "id": "T078",
+   "name": "Tâche fictive 78",
+   "dur": 1,
+   "deps": [
+    "T079"
+   ]
+  },
+  {
+   "id": "T079",
+   "name": "Tâche fictive 79",
+   "dur": 1,
+   "deps": [
+    "T080"
+   ]
+  },
+  {
+   "id": "T080",
+   "name": "Tâche fictive 80",
+   "dur": 1,
+   "deps": [
+    "T081"
+   ]
+  },
+  {
+   "id": "T081",
+   "name": "Tâche fictive 81",
+   "dur": 1,
+   "deps": [
+    "T082"
+   ]
+  },
+  {
+   "id": "T082",
+   "name": "Tâche fictive 82",
+   "dur": 1,
+   "deps": [
+    "T083"
+   ]
+  },
+  {
+   "id": "T083",
+   "name": "Tâche fictive 83",
+   "dur": 1,
+   "deps": [
+    "T084"
+   ]
+  },
+  {
+   "id": "T084",
+   "name": "Tâche fictive 84",
+   "dur": 1,
+   "deps": [
+    "T085"
+   ]
+  },
+  {
+   "id": "T085",
+   "name": "Tâche fictive 85",
+   "dur": 1,
+   "deps": [
+    "T086"
+   ]
+  },
+  {
+   "id": "T086",
+   "name": "Tâche fictive 86",
+   "dur": 1,
+   "deps": [
+    "T087"
+   ]
+  },
+  {
+   "id": "T087",
+   "name": "Tâche fictive 87",
+   "dur": 1,
+   "deps": [
+    "T088"
+   ]
+  },
+  {
+   "id": "T088",
+   "name": "Tâche fictive 88",
+   "dur": 1,
+   "deps": [
+    "T089"
+   ]
+  },
+  {
+   "id": "T089",
+   "name": "Tâche fictive 89",
+   "dur": 1,
+   "deps": [
+    "T090"
+   ]
+  },
+  {
+   "id": "T090",
+   "name": "Tâche fictive 90",
+   "dur": 1,
+   "deps": [
+    "T091"
+   ]
+  },
+  {
+   "id": "T091",
+   "name": "Tâche fictive 91",
+   "dur": 1,
+   "deps": [
+    "T092"
+   ]
+  },
+  {
+   "id": "T092",
+   "name": "Tâche fictive 92",
+   "dur": 1,
+   "deps": [
+    "T093"
+   ]
+  },
+  {
+   "id": "T093",
+   "name": "Tâche fictive 93",
+   "dur": 1,
+   "deps": [
+    "T094"
+   ]
+  },
+  {
+   "id": "T094",
+   "name": "Tâche fictive 94",
+   "dur": 1,
+   "deps": [
+    "T095"
+   ]
+  },
+  {
+   "id": "T095",
+   "name": "Tâche fictive 95",
+   "dur": 1,
+   "deps": [
+    "T096"
+   ]
+  },
+  {
+   "id": "T096",
+   "name": "Tâche fictive 96",
+   "dur": 1,
+   "deps": [
+    "T097"
+   ]
+  },
+  {
+   "id": "T097",
+   "name": "Tâche fictive 97",
+   "dur": 1,
+   "deps": [
+    "T098"
+   ]
+  },
+  {
+   "id": "T098",
+   "name": "Tâche fictive 98",
+   "dur": 1,
+   "deps": [
+    "T099"
+   ]
+  },
+  {
+   "id": "T099",
+   "name": "Tâche fictive 99",
+   "dur": 1,
+   "deps": [
+    "T100"
+   ]
+  },
+  {
+   "id": "T100",
+   "name": "Tâche fictive 100",
+   "dur": 1,
+   "deps": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T101",
+   "name": "Tâche fictive 101",
+   "dur": 1,
+   "deps": [
+    "T102"
+   ]
+  },
+  {
+   "id": "T102",
+   "name": "Tâche fictive 102",
+   "dur": 1,
+   "deps": [
+    "T103"
+   ]
+  },
+  {
+   "id": "T103",
+   "name": "Tâche fictive 103",
+   "dur": 1,
+   "deps": [
+    "T104"
+   ]
+  },
+  {
+   "id": "T104",
+   "name": "Tâche fictive 104",
+   "dur": 1,
+   "deps": [
+    "T105"
+   ]
+  },
+  {
+   "id": "T105",
+   "name": "Tâche fictive 105",
+   "dur": 1,
+   "deps": [
+    "T106"
+   ]
+  },
+  {
+   "id": "T106",
+   "name": "Tâche fictive 106",
+   "dur": 1,
+   "deps": [
+    "T107"
+   ]
+  },
+  {
+   "id": "T107",
+   "name": "Tâche fictive 107",
+   "dur": 1,
+   "deps": [
+    "T108"
+   ]
+  },
+  {
+   "id": "T108",
+   "name": "Tâche fictive 108",
+   "dur": 1,
+   "deps": [
+    "T109"
+   ]
+  },
+  {
+   "id": "T109",
+   "name": "Tâche fictive 109",
+   "dur": 1,
+   "deps": [
+    "T110"
+   ]
+  },
+  {
+   "id": "T110",
+   "name": "Tâche fictive 110",
+   "dur": 1,
+   "deps": [
+    "T111"
+   ]
+  },
+  {
+   "id": "T111",
+   "name": "Tâche fictive 111",
+   "dur": 1,
+   "deps": [
+    "T112"
+   ]
+  },
+  {
+   "id": "T112",
+   "name": "Tâche fictive 112",
+   "dur": 1,
+   "deps": [
+    "T113"
+   ]
+  },
+  {
+   "id": "T113",
+   "name": "Tâche fictive 113",
+   "dur": 1,
+   "deps": [
+    "T114"
+   ]
+  },
+  {
+   "id": "T114",
+   "name": "Tâche fictive 114",
+   "dur": 1,
+   "deps": [
+    "T115"
+   ]
+  },
+  {
+   "id": "T115",
+   "name": "Tâche fictive 115",
+   "dur": 1,
+   "deps": [
+    "T116"
+   ]
+  },
+  {
+   "id": "T116",
+   "name": "Tâche fictive 116",
+   "dur": 1,
+   "deps": [
+    "T117"
+   ]
+  },
+  {
+   "id": "T117",
+   "name": "Tâche fictive 117",
+   "dur": 1,
+   "deps": [
+    "T118"
+   ]
+  },
+  {
+   "id": "T118",
+   "name": "Tâche fictive 118",
+   "dur": 1,
+   "deps": [
+    "T119"
+   ]
+  },
+  {
+   "id": "T119",
+   "name": "Tâche fictive 119",
+   "dur": 1,
+   "deps": [
+    "T000"
+   ]
+  }
+ ]
+}

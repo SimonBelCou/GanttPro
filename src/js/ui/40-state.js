@@ -13,6 +13,9 @@ const App = {
   undo: [],
   redo: [],
   dirty: false,
+  // Garde-fou (décision V4) : nombre de champs inconnus ignorés à l'ouverture de ce projet. En mémoire seulement, jamais
+  // écrit dans le fichier ; tant qu'il n'est pas nul, le premier enregistrement demande confirmation (unknownGuard()).
+  unknown: 0,
   maskAmounts: false, // masquage des montants à l'écran (EF-125) : réglage de l'appareil, relu au démarrage
 };
 const UNDO_MAX = 50;
@@ -43,16 +46,17 @@ function normalizeOrder(project) {
 }
 
 /**
- * Appelle : Schedule.compute()
+ * Appelle : Journal.calc(), Schedule.compute()
  * Appelée par : commit(), loadProject(), Tabs.restore(), undoStep()
  */
 function recompute() {
   try {
     App.sched = Schedule.compute(App.project);
     App.calcError = null;
-  } catch {
+  } catch (e) {
+    Journal.calc(e, 'state'); // RangeError attendue (date au-delà de 2199) ou erreur imprévue (bandeau)
     App.sched = null;
-    App.calcError = 'calc.error'; // RangeError : date au-delà de 2199
+    App.calcError = 'calc.error';
   }
 }
 

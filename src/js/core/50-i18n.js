@@ -4,7 +4,7 @@
  * affiche toujours le résultat par textContent, jamais par innerHTML.
  *
  * Appelle : Dates
- * Appelée par : 28 modules et fichiers (voir Architecture.md)
+ * Appelée par : 30 modules et fichiers (voir Architecture.md)
  */
 const I18n = (() => {
   const FR = {
@@ -13,7 +13,8 @@ const I18n = (() => {
     // Barre du haut
     'top.project': 'Modifier le projet {name}',
     'top.start': 'Début projet',
-    'top.addTask': '+ Ajouter tâche', 'top.addMilestone': '+ Ajouter jalon', 'top.addSummary': '+ Ajouter récapitulative',
+    'top.addTask': '+ Ajouter tâche',
+    'top.btnTask': '+ Tâche', 'top.btnMilestone': '+ Jalon', 'top.btnSummary': '+ Récapitulative',
     'top.resources': 'Ressources', 'top.categories': 'Catégories', 'top.calendar': 'Calendrier',
     'top.undo': 'Annuler', 'top.redo': 'Rétablir',
     'top.new': 'Nouveau', 'top.import': 'Importer', 'top.export': 'Exporter',
@@ -23,7 +24,11 @@ const I18n = (() => {
     'top.links': 'Liens : {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflit', other: '{count} conflits' },
     'top.alerts': { one: '{count} alerte', other: '{count} alertes' },
-    'top.toolbar': 'Commandes',
+    // Groupes des barres par thème (EF-156)
+    'top.g.history': 'Historique', 'top.g.prefs': 'Préférences', 'top.file': 'Fichier',
+    'top.g.create': 'Créer', 'top.g.project': 'Projet', 'top.g.track': 'Suivi', 'top.g.load': 'Charge',
+    'view.g.find': 'Rechercher et filtrer', 'view.g.show': 'Afficher', 'view.g.list': 'Liste des tâches',
+    'lay.colsMenu': 'Colonnes', 'lay.colsChoose': 'Choisir les colonnes…',
     // Barre de chiffres
     'kpi.label': 'Chiffres du planning',
     'kpi.duration': 'Durée', 'kpi.days': { one: '{count} jour ouvré', other: '{count} jours ouvrés' },
@@ -100,7 +105,14 @@ const I18n = (() => {
     'color.pick': 'Couleur {n}',
     'dlg.new': 'Remplacer le projet ouvert par un nouveau projet ?', 'dlg.unsaved': 'Les modifications non exportées seront perdues.',
     'imp.title': "Aperçu de l'import", 'imp.replace': 'Remplacer le projet ouvert', 'imp.summary': '{tasks} tâches, {resources} ressources, {categories} catégories, {baselines} baselines ; début le {start} ; avancement moyen {pct} %.',
-    'imp.notice.unknown': { one: '{count} champ inconnu a été ignoré.', other: '{count} champs inconnus ont été ignorés.' },
+    'imp.notice.unknown': { one: '{count} champ inconnu a été ignoré : il vient probablement d’une version plus récente de GanttPro et sera perdu si vous réenregistrez ce projet.', other: '{count} champs inconnus ont été ignorés : ils viennent probablement d’une version plus récente de GanttPro et seront perdus si vous réenregistrez ce projet.' },
+    // Garde-fou des champs inconnus (décision V4 du 3 novembre 2026).
+    'unk.title': 'Données ignorées à l’ouverture',
+    'unk.loss': { one: 'Ce projet contenait {count} champ inconnu, venant probablement d’une version plus récente de GanttPro. Il n’est pas enregistré : il sera perdu.', other: 'Ce projet contenait {count} champs inconnus, venant probablement d’une version plus récente de GanttPro. Ils ne sont pas enregistrés : ils seront perdus.' },
+    'unk.file': 'Pour ne pas écraser le fichier d’origine, le fichier sera nommé « {name} ».',
+    'unk.lib': 'L’entrée d’origine de la bibliothèque est conservée : le projet est enregistré dans une nouvelle entrée.',
+    'unk.home': 'Le projet transmis par la page d’accueil sera remplacé.',
+    'unk.save': 'Enregistrer quand même',
     'imp.notice.resources': 'Ressources créées : {names}.', 'imp.notice.categories': 'Catégories créées : {names}.',
     'exp.notice': "Fichier exporté. Il n'est pas chiffré et contient les noms des ressources.",
     'exp.anonymize': 'Exporter sans noms de personnes',
@@ -108,7 +120,7 @@ const I18n = (() => {
     'imp.unreadable': "Ce fichier n'est pas un projet GanttPro lisible.",
     'imp.tooBig': 'Fichier trop volumineux (5 Mo au maximum).',
     'imp.noTasks': 'Le champ "tasks" est manquant ou invalide.',
-    'imp.newer': 'Ce fichier vient d\'une version plus récente de GanttPro.',
+    'imp.newer': 'Ce fichier est au format {format} : GanttPro {version} ou ultérieur est requis pour l’ouvrir.',
     'imp.tooMany': 'Trop d\'éléments « {what} » ({max} au maximum).',
     'imp.badId': 'Tâche n° {n} : identifiant invalide (A-Z, 0-9, ., _ ou -, 12 caractères au plus).',
     'imp.dupId': 'Identifiant de tâche en double : {id}.',
@@ -199,7 +211,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Valeurs de la courbe des coûts (cumul en montants)',
     'rule.columns': 'liste ordonnée de colonnes connues, sans doublon, avec « id » et « name »',
     'rule.rateOrder': 'deux lignes de taux ne peuvent pas avoir la même date de début',
-    'cols.button': 'Colonnes…',
     'cols.title': 'Colonnes de la liste',
     'cols.hint': 'Choisissez les colonnes affichées et leur ordre. Le choix est enregistré dans le projet (et dans ses exports) ; l\'identifiant et le nom sont obligatoires. « Figer » garde les premières colonnes affichées.',
     'cols.show': 'Afficher la colonne {name}',
@@ -381,7 +392,7 @@ const I18n = (() => {
     'rs.tasks': { one: '{count} tâche', other: '{count} tâches' }, 'rs.units': 'Taux', 'rs.load': 'Charge totale : {load} jours-personne.',
     'rs.capTooLow': 'Capacité : la tâche {task} est affectée à {units} % ; réduisez ce taux d\'abord.', 'rs.order': "La fin de l'absence précède son début.",
     'rs.absAdded': 'Absence ajoutée pour {name} ; planning recalculé.',
-    'view.label': 'Recherche et filtres', 'view.search': 'Rechercher', 'view.highlight': 'Surligner', 'view.filters': 'Filtres',
+    'view.label': 'Affichage', 'view.search': 'Rechercher', 'view.highlight': 'Surligner', 'view.filters': 'Filtres',
     'view.groupBy': 'Grouper par', 'view.group.none': 'Aucun', 'view.group.res': 'Ressource', 'view.group.cat': 'Catégorie', 'view.group.status': 'Statut',
     'view.count': '{shown} sur {total}', 'view.results': { one: '{count} résultat', other: '{count} résultats' },
     'view.groupTotals': '{count} élément(s), {dur} j, {pct} %', 'view.noRes': 'Sans ressource', 'view.noCat': 'Sans catégorie',
@@ -407,7 +418,7 @@ const I18n = (() => {
     'view.showTags': 'Étiquettes', 'view.collapseAll': 'Tout replier', 'view.expandAll': 'Tout déplier', 'view.sort': 'Trier', 'view.listHide': 'Replier la liste', 'view.listShow': 'Afficher la liste',
     'sort.warn': "Les tâches seront rangées pour que chaque prédécesseur soit avant ses successeurs. L'ordre de la liste fixe la priorité du nivellement : le planning peut changer.", 'sort.done': 'Liste triée selon les dépendances.',
     'col.resize': 'Largeur de la colonne {col} (flèches gauche et droite ; Début pour rétablir)',
-    'lay.splitter': 'Largeur de la liste des tâches (flèches gauche et droite ; Début pour rétablir)', 'lay.freeze': 'Figer', 'lay.freeze.0': 'Aucune colonne', 'lay.freeze.1': 'La première colonne', 'lay.freeze.2': 'Les deux premières colonnes',
+    'lay.splitter': 'Largeur de la liste des tâches (flèches gauche et droite ; Début pour rétablir)', 'lay.legendSplitter': 'Hauteur de la légende (flèches haut et bas ; Début pour rétablir)', 'lay.sizePx': '{n} pixels', 'lay.freeze': 'Figer', 'lay.freeze.0': 'Aucune colonne', 'lay.freeze.1': 'La première colonne', 'lay.freeze.2': 'Les deux premières colonnes',
     'lay.colsReset': 'Largeurs par défaut', 'lay.colsResetDone': 'Largeurs de colonnes rétablies.', 'lay.full': 'Plein écran du Gantt', 'lay.fullExit': 'Quitter le plein écran', 'lay.fullOn': 'Plein écran du Gantt. Échap pour quitter.', 'lay.fullOff': 'Plein écran quitté.',
     'bulk.intro': { one: '{count} tâche ou jalon. Seuls les champs remplis sont appliqués.', other: '{count} tâches ou jalons. Seuls les champs remplis sont appliqués.' },
     'bulk.keep': '— ne pas changer —', 'bulk.keepShort': 'inchangé', 'bulk.resMode': 'Ressource', 'bulk.resAdd': 'Ajouter', 'bulk.resReplace': 'Remplacer toutes les ressources par', 'bulk.resRemove': 'Retirer',
@@ -424,6 +435,7 @@ const I18n = (() => {
     'load.value': '{pct} % ({load} j-p chargés pour {avail} j-p disponibles)', 'load.chartLabel': 'Charge de {name} par période ; détail dans le tableau des valeurs.',
     'load.legendOk': 'Occupation', 'load.legendOver': 'Surcharge (▲)', 'load.legendAbsent': 'Absence (hachures)', 'load.legendCap': 'Capacité (100 %)',
     'load.empty': 'Aucune ressource ou aucune tâche planifiée.', 'load.capacity': '(capacité {cap} %)', 'load.values': 'Occupation par période et par ressource',
+    'rep.footer': 'Rapport établi avec GanttPro {version}.',
     'rep.title': "Rapport d'état", 'rep.preview': 'Aperçu du rapport', 'rep.date': 'Rapport du {date}', 'rep.light': 'Voyant : {light}',
     'rep.light.red': 'ROUGE (retard critique ou dérive de plus de 5 jours ouvrés)', 'rep.light.orange': 'ORANGE (retard ou dérive de 1 à 5 jours ouvrés)', 'rep.light.green': 'VERT (dans les temps)',
     'rep.drift': 'fin du projet {days} j ouvrés par rapport à {name}', 'rep.kpis': 'Indicateurs',
@@ -504,9 +516,19 @@ const I18n = (() => {
     'auto.enable3': 'La copie est supprimée quand vous exportez ou enregistrez le projet, ou quand vous fermez son onglet. Tout peut être effacé dans Réglages.', 'auto.enableBtn': 'Activer', 'auto.disabled': 'Sauvegarde automatique désactivée ; les copies ont été supprimées.',
     'set.tips': 'Afficher les raccourcis clavier au survol des boutons', 'set.tipsOn': 'Raccourcis affichés au survol.', 'set.tipsOff': 'Raccourcis masqués au survol.', 'set.title': 'Réglages', 'set.lang': 'Langue', 'set.theme': 'Thème', 'set.autosave': 'Sauvegarde automatique sur cet appareil', 'set.autosaveHint': 'Désactivée par défaut. Permet de retrouver un travail non exporté après une fermeture accidentelle.',
     'set.recProtect': 'Protéger la sauvegarde automatique par mot de passe', 'set.recPwdEnter': 'Saisir le mot de passe', 'set.recPwdHint': 'Le mot de passe de la sauvegarde automatique est demandé à chaque ouverture de GanttPro ; il reste en mémoire seulement.',
-    'set.data': 'Données sur cet appareil', 'set.dataHint': "Bibliothèque, modèles, sauvegardes automatiques et réglages. Les fichiers exportés ne sont jamais touchés.",
-    'set.clearAll': "Effacer toutes les données de l'application sur cet appareil", 'set.clearConfirm1': 'La bibliothèque, les modèles, les sauvegardes automatiques et les réglages seront supprimés définitivement de cet appareil.',
+    'set.data': 'Données sur cet appareil', 'set.dataHint': "Bibliothèque, modèles, sauvegardes automatiques, journal d'erreurs et réglages. Les fichiers exportés ne sont jamais touchés.",
+    'set.clearAll': "Effacer toutes les données de l'application sur cet appareil", 'set.clearConfirm1': "La bibliothèque, les modèles, les sauvegardes automatiques, le journal d'erreurs et les réglages seront supprimés définitivement de cet appareil.",
     'set.clearConfirm2': 'Les projets ouverts et les fichiers exportés ne sont pas touchés.', 'set.clearBtn': 'Tout effacer', 'set.cleared': 'Toutes les données de GanttPro sur cet appareil ont été effacées.',
+    // Journal local d'erreurs (EF-152)
+    'app.unexpected': 'Erreur inattendue.',
+    'log.title': "Journal d'erreurs", 'log.banner': 'Erreur inattendue (réf. {ref}). Exportez votre projet.', 'log.export': 'Exporter le journal', 'log.dismiss': 'Fermer le message',
+    'log.keep': 'Conserver le journal sur cet appareil',
+    'log.keepHint': "Le journal ne contient que des codes d'erreur, jamais le contenu des projets ni les noms des ressources. Sans cette option, il est oublié à la fermeture de la page. 30 jours et 200 lignes au plus.",
+    'log.count': { one: '{count} ligne dans le journal.', other: '{count} lignes dans le journal.' },
+    'log.view': 'Voir le journal', 'log.clear': 'Effacer le journal', 'log.clearConfirm': 'Toutes les lignes du journal seront supprimées, en mémoire et sur cet appareil.', 'log.clearBtn': 'Effacer',
+    'log.cleared': 'Journal effacé.', 'log.empty': 'Le journal est vide.', 'log.on': 'Le journal est conservé sur cet appareil.', 'log.off': "Le journal n'est plus conservé sur cet appareil.",
+    'log.exported': 'Journal exporté.', 'log.caption': 'Lignes du journal, de la plus récente à la plus ancienne',
+    'log.c.ts': 'Date (UTC)', 'log.c.lvl': 'Niveau', 'log.c.act': 'Action', 'log.c.code': 'Code', 'log.c.msg': 'Message', 'log.c.cmp': 'Composant', 'log.c.ref': 'Référence', 'log.c.at': 'Origine',
     'home.back': '← Accueil', 'home.save': 'Sauvegarder', 'home.saved': "Copie du projet remise à la page d'accueil.",
     'help.title': 'Aide', 'help.about': 'À propos', 'help.version': 'GanttPro, version {version}',
     'help.license': "Logiciel libre sous licence MIT. Il fonctionne entièrement dans votre navigateur, sans serveur et sans connexion.",
@@ -536,7 +558,8 @@ const I18n = (() => {
   const EN = {
     'app.skip': 'Skip to schedule',
     'top.project': 'Edit project {name}', 'top.start': 'Project start',
-    'top.addTask': '+ Add task', 'top.addMilestone': '+ Add milestone', 'top.addSummary': '+ Add summary task',
+    'top.addTask': '+ Add task',
+    'top.btnTask': '+ Task', 'top.btnMilestone': '+ Milestone', 'top.btnSummary': '+ Summary task',
     'top.resources': 'Resources', 'top.categories': 'Categories', 'top.calendar': 'Calendar',
     'top.undo': 'Undo', 'top.redo': 'Redo', 'top.new': 'New', 'top.import': 'Import', 'top.export': 'Export',
     'top.zoomOut': 'Zoom out', 'top.zoomIn': 'Zoom in', 'top.zoomReset': 'Zoom to 100%', 'top.zoom': 'Zoom {pct}%',
@@ -544,7 +567,11 @@ const I18n = (() => {
     'top.lang': 'Français', 'top.langLabel': 'Passer en français',
     'top.links': 'Links: {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflict', other: '{count} conflicts' }, 'top.alerts': { one: '{count} alert', other: '{count} alerts' },
-    'top.toolbar': 'Commands',
+    // Theme bars (EF-156)
+    'top.g.history': 'History', 'top.g.prefs': 'Preferences', 'top.file': 'File',
+    'top.g.create': 'Create', 'top.g.project': 'Project', 'top.g.track': 'Tracking', 'top.g.load': 'Workload',
+    'view.g.find': 'Search and filter', 'view.g.show': 'Show', 'view.g.list': 'Task list',
+    'lay.colsMenu': 'Columns', 'lay.colsChoose': 'Choose columns…',
     'kpi.label': 'Schedule figures', 'kpi.duration': 'Duration', 'kpi.days': { one: '{count} working day', other: '{count} working days' },
     'kpi.start': 'Start', 'kpi.end': 'Finish', 'kpi.holidays': 'Holidays and days off', 'kpi.critical': 'Critical path', 'kpi.progress': 'Overall progress', 'kpi.none': 'none',
     'list.label': 'Task list', 'col.id': 'ID', 'col.name': 'Activity', 'col.start': 'Start', 'col.end': 'End', 'col.cat': 'Category', 'col.rstart': 'Actual start', 'col.rend': 'Actual end', 'col.dur': 'Duration', 'col.deps': 'Dependencies', 'col.res': 'Resource', 'col.status': 'Status',
@@ -598,11 +625,18 @@ const I18n = (() => {
     'dlg.new': 'Replace the open project with a new one?', 'dlg.unsaved': 'Changes that were not exported will be lost.',
     'imp.title': 'Import preview', 'imp.replace': 'Replace the open project',
     'imp.summary': '{tasks} tasks, {resources} resources, {categories} categories, {baselines} baselines; starts {start}; average progress {pct}%.',
-    'imp.notice.unknown': { one: '{count} unknown field was ignored.', other: '{count} unknown fields were ignored.' },
+    'imp.notice.unknown': { one: '{count} unknown field was ignored: it probably comes from a newer version of GanttPro and will be lost if you save this project again.', other: '{count} unknown fields were ignored: they probably come from a newer version of GanttPro and will be lost if you save this project again.' },
+    'rep.footer': 'Report produced with GanttPro {version}.',
+    'unk.title': 'Data ignored on opening',
+    'unk.loss': { one: 'This project contained {count} unknown field, probably from a newer version of GanttPro. It is not saved: it will be lost.', other: 'This project contained {count} unknown fields, probably from a newer version of GanttPro. They are not saved: they will be lost.' },
+    'unk.file': 'To keep the original file, the file will be named “{name}”.',
+    'unk.lib': 'The original library entry is kept: the project is saved in a new entry.',
+    'unk.home': 'The project passed by the home page will be replaced.',
+    'unk.save': 'Save anyway',
     'imp.notice.resources': 'Resources created: {names}.', 'imp.notice.categories': 'Categories created: {names}.',
     'exp.notice': 'File exported. It is not encrypted and contains resource names.', 'exp.anonymize': 'Export without personal names',
     'imp.unreadable': 'This file is not a readable GanttPro project.', 'imp.tooBig': 'File too large (5 MB maximum).',
-    'imp.noTasks': 'The "tasks" field is missing or invalid.', 'imp.newer': 'This file comes from a newer version of GanttPro.',
+    'imp.noTasks': 'The "tasks" field is missing or invalid.', 'imp.newer': 'This file uses format {format}: GanttPro {version} or later is required to open it.',
     'imp.tooMany': 'Too many “{what}” items ({max} maximum).', 'imp.badId': 'Task #{n}: invalid ID (A-Z, 0-9, ., _ or -, at most 12 characters).',
     'imp.dupId': 'Duplicate task ID: {id}.', 'imp.field': '{obj}{n}: invalid field “{field}” ({rule}).',
     'imp.rangeOrder': '{obj}: range #{n} — the end is before the start.', 'imp.noWorkday': 'Calendar: no working day in the week.',
@@ -679,7 +713,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Cost curve values (cumulative amounts)',
     'rule.columns': 'ordered list of known columns, without duplicates, including "id" and "name"',
     'rule.rateOrder': 'two rate lines cannot start on the same date',
-    'cols.button': 'Columns…',
     'cols.title': 'List columns',
     'cols.hint': 'Choose the columns shown and their order. The choice is saved in the project (and in its exports); the identifier and the name are required. “Freeze” keeps the first columns shown.',
     'cols.show': 'Show the {name} column',
@@ -841,7 +874,7 @@ const I18n = (() => {
     'rs.tasks': { one: '{count} task', other: '{count} tasks' }, 'rs.units': 'Units', 'rs.load': 'Total workload: {load} person-days.',
     'rs.capTooLow': 'Capacity: task {task} is assigned at {units}%; reduce that rate first.', 'rs.order': 'The absence ends before it starts.',
     'rs.absAdded': 'Absence added for {name}; schedule recalculated.',
-    'view.label': 'Search and filters', 'view.search': 'Search', 'view.highlight': 'Highlight', 'view.filters': 'Filters',
+    'view.label': 'View', 'view.search': 'Search', 'view.highlight': 'Highlight', 'view.filters': 'Filters',
     'view.groupBy': 'Group by', 'view.group.none': 'None', 'view.group.res': 'Resource', 'view.group.cat': 'Category', 'view.group.status': 'Status',
     'view.count': '{shown} of {total}', 'view.results': { one: '{count} result', other: '{count} results' },
     'view.groupTotals': '{count} item(s), {dur} d, {pct}%', 'view.noRes': 'No resource', 'view.noCat': 'No category',
@@ -867,7 +900,7 @@ const I18n = (() => {
     'view.showTags': 'Tags', 'view.collapseAll': 'Collapse all', 'view.expandAll': 'Expand all', 'view.sort': 'Sort', 'view.listHide': 'Hide the list', 'view.listShow': 'Show the list',
     'sort.warn': 'Tasks will be ordered so that each predecessor comes before its successors. The list order sets the levelling priority: the schedule may change.', 'sort.done': 'List sorted by dependencies.',
     'col.resize': 'Width of column {col} (left and right arrows; Home to reset)',
-    'lay.splitter': 'Width of the task list (left and right arrows; Home to reset)', 'lay.freeze': 'Freeze', 'lay.freeze.0': 'No column', 'lay.freeze.1': 'The first column', 'lay.freeze.2': 'The first two columns',
+    'lay.splitter': 'Width of the task list (left and right arrows; Home to reset)', 'lay.legendSplitter': 'Height of the legend (up and down arrows; Home to reset)', 'lay.sizePx': '{n} pixels', 'lay.freeze': 'Freeze', 'lay.freeze.0': 'No column', 'lay.freeze.1': 'The first column', 'lay.freeze.2': 'The first two columns',
     'lay.colsReset': 'Default widths', 'lay.colsResetDone': 'Column widths reset.', 'lay.full': 'Full-screen Gantt', 'lay.fullExit': 'Exit full screen', 'lay.fullOn': 'Full-screen Gantt. Press Escape to exit.', 'lay.fullOff': 'Full screen closed.',
     'bulk.intro': { one: '{count} task or milestone. Only filled fields are applied.', other: '{count} tasks or milestones. Only filled fields are applied.' },
     'bulk.keep': '— no change —', 'bulk.keepShort': 'unchanged', 'bulk.resMode': 'Resource', 'bulk.resAdd': 'Add', 'bulk.resReplace': 'Replace all resources with', 'bulk.resRemove': 'Remove',
@@ -964,9 +997,19 @@ const I18n = (() => {
     'auto.enable3': 'The copy is deleted when you export or save the project, or close its tab. Everything can be erased in Settings.', 'auto.enableBtn': 'Turn on', 'auto.disabled': 'Automatic backup turned off; copies were deleted.',
     'set.tips': 'Show keyboard shortcuts when hovering buttons', 'set.tipsOn': 'Shortcuts shown on hover.', 'set.tipsOff': 'Shortcuts hidden on hover.', 'set.title': 'Settings', 'set.lang': 'Language', 'set.theme': 'Theme', 'set.autosave': 'Automatic backup on this device', 'set.autosaveHint': 'Off by default. Lets you recover unexported work after an accidental close.',
     'set.recProtect': 'Protect the automatic backup with a password', 'set.recPwdEnter': 'Enter the password', 'set.recPwdHint': 'The automatic backup password is asked each time GanttPro opens; it is only kept in memory.',
-    'set.data': 'Data on this device', 'set.dataHint': 'Library, templates, automatic backups and settings. Exported files are never affected.',
-    'set.clearAll': 'Erase all application data on this device', 'set.clearConfirm1': 'The library, templates, automatic backups and settings will be permanently deleted from this device.',
+    'set.data': 'Data on this device', 'set.dataHint': 'Library, templates, automatic backups, error log and settings. Exported files are never affected.',
+    'set.clearAll': 'Erase all application data on this device', 'set.clearConfirm1': 'The library, templates, automatic backups, error log and settings will be permanently deleted from this device.',
     'set.clearConfirm2': 'Open projects and exported files are not affected.', 'set.clearBtn': 'Erase everything', 'set.cleared': 'All GanttPro data on this device was erased.',
+    // Local error log (EF-152)
+    'app.unexpected': 'Unexpected error.',
+    'log.title': 'Error log', 'log.banner': 'Unexpected error (ref. {ref}). Export your project.', 'log.export': 'Export the log', 'log.dismiss': 'Close the message',
+    'log.keep': 'Keep the log on this device',
+    'log.keepHint': 'The log only holds error codes, never project content or resource names. Without this option, it is forgotten when the page closes. 30 days and 200 lines at most.',
+    'log.count': { one: '{count} line in the log.', other: '{count} lines in the log.' },
+    'log.view': 'View the log', 'log.clear': 'Erase the log', 'log.clearConfirm': 'All log lines will be deleted, in memory and on this device.', 'log.clearBtn': 'Erase',
+    'log.cleared': 'Log erased.', 'log.empty': 'The log is empty.', 'log.on': 'The log is kept on this device.', 'log.off': 'The log is no longer kept on this device.',
+    'log.exported': 'Log exported.', 'log.caption': 'Log lines, most recent first',
+    'log.c.ts': 'Date (UTC)', 'log.c.lvl': 'Level', 'log.c.act': 'Action', 'log.c.code': 'Code', 'log.c.msg': 'Message', 'log.c.cmp': 'Component', 'log.c.ref': 'Reference', 'log.c.at': 'Origin',
     'home.back': '← Home', 'home.save': 'Save', 'home.saved': 'Project copy handed to the home page.',
     'help.title': 'Help', 'help.about': 'About', 'help.version': 'GanttPro, version {version}',
     'help.license': 'Free software under the MIT licence. It runs entirely in your browser, with no server and no connection.',
@@ -1026,13 +1069,13 @@ const I18n = (() => {
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
    * Appelle : aucune
-   * Appelée par : 15 fonctions (usage général)
+   * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
    * Appelle : aucune
-   * Appelée par : I18n.t()
+   * Appelée par : I18n.tIn()
    */
   function fill(str, params) {
     return str.replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -1040,16 +1083,25 @@ const I18n = (() => {
 
   /**
    * Message traduit. Une entrée {one, other} choisit selon params.count.
-   * Appelle : I18n.fill()
+   * Appelle : I18n.tIn()
    * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(), t()
    */
-  function t(key, params = {}) {
-    let v = CATALOGS[lang][key];
+  function t(key, params = {}) { return tIn(lang, key, params); }
+
+  /**
+   * Message traduit dans la langue l (« fr » ou « en »), quelle que soit la langue choisie. Sert à mesurer la largeur
+   * d'un libellé dans chaque langue (EF-158) ; une langue inconnue se lit comme le français.
+   * Appelle : I18n.fill()
+   * Appelée par : I18n.t(), labelVariants()
+   */
+  function tIn(l, key, params = {}) {
+    const cat = CATALOGS[l] || FR;
+    let v = cat[key];
     if (v === undefined) v = FR[key];
     if (v === undefined) return key;
     if (typeof v === 'object') {
       const n = Number(params.count) || 0;
-      const one = lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1;
+      const one = l === 'en' ? Math.abs(n) === 1 : Math.abs(n) < 2;
       v = one ? v.one : v.other;
     }
     return fill(v, params);
@@ -1058,8 +1110,7 @@ const I18n = (() => {
   /**
    * Message d'une erreur de contrôle (Model.Invalid) : {key, params}.
    * Appelle : I18n.group(), I18n.t()
-   * Appelée par : action « verRestore », calendarWindow(), doExport(), importFile(), importText(), initHome(),
-   *   newFromTemplate(), openLibrary(), pasteInternal(), pasteText(), sheetWizard()
+   * Appelée par : calendarWindow(), Journal.failure()
    */
   function error(e) {
     const p = { ...e.params };
@@ -1168,5 +1219,5 @@ const I18n = (() => {
    * Appelée par : calPreview()
    */
   const monthName = m => MONTHS[lang][m - 1];
-  return { dateTime, dayName, monthName, t, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
+  return { dateTime, dayName, monthName, t, tIn, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
 })();
