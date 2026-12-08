@@ -35,6 +35,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [fichier-trop-recent.md](fichier-trop-recent.md) | Refus d'un fichier d'une version plus récente, lecture des anciens fichiers (RG-65) | #32 | 5 minutes | faite le 8 décembre 2026 |
 | [champs-inconnus-garde-fou.md](champs-inconnus-garde-fou.md) | Avertissement et confirmation avant de perdre des données inconnues (EF-154) | #32 | 15 minutes | faite le 8 décembre 2026 |
 | [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | à faire le jour de la publication 3.0.0 |
+| [fenetres-02-corps-long-clavier.md](fenetres-02-corps-long-clavier.md) | Un long message qui déborde se rejoint avec Tab et défile au clavier (EF-160) | #34 | 6 minutes | à faire |
 
 ## Ordre conseillé
 

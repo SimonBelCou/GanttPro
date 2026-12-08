@@ -40,6 +40,14 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   image pendant un glisser ou un redimensionnement ; valeur annoncée avec son unité (`aria-valuetext`) sur les deux séparateurs.
 - Corrections des revues accessibilité et écoconception : légende et alertes ne sont un arrêt de tabulation que si elles
   débordent, liste d'alertes nommée, panneaux dépliants dans le flux sur écran étroit, nom du projet abrégé (complet au survol).
+### Corps de fenêtre atteignable au clavier quand il déborde
+- **EF-160** (RGAA 12.13, WCAG 2.1.1) : quand le corps d'une fenêtre déborde (fort zoom, petit écran, long message), il
+  devient un arrêt de tabulation annoncé comme une région nommée par le titre de la fenêtre, et défile au clavier. Corrige
+  la règle axe `scrollable-region-focusable` sur `Dialog.message` et les fenêtres dont le corps ne contient que du texte
+  (Chromium avant 130, Safari). Défaut relevé par la revue `accessibilite-check` de la PR #33.
+- `Dialog.watchScrollStop` (`src/js/ui/30-dialog.js`) ; test dans `tests/test_v3.py` (message long à 400 % de zoom,
+  contrôlé par axe, sous Chromium et Firefox) ; fichier d'essai `tests/fixtures/refus-boucle-longue.json` ; fiche
+  `docs/recettes/fenetres-02-corps-long-clavier.md`.
 
 ### Journal local d'erreurs (PR #31)
 - **EF-152, RG-60 à RG-64** : journal d'erreurs pseudonymisé (refus `imp.*`, `pwd.*`, `store.*`, `calc.error`, erreur

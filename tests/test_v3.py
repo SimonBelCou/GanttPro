@@ -119,6 +119,8 @@ def main():
     write('badid.json', project(tasks=[{'id': "');alert(1);//", 'name': 'x', 'dur': 1}]))
     write('badcolor.json', project(resources=[{'name': 'Alice', 'color': 'red" onmouseover="window.__xss=9'}]))
     write('cycle.json', project(tasks=[{'id': 'A', 'name': 'a', 'dur': 1, 'deps': ['B']}, {'id': 'B', 'name': 'b', 'dur': 1, 'deps': ['A']}]))
+    # Boucle de 120 tâches : le message de refus est assez long pour déborder d'une fenêtre à 400 % de zoom (EF-160).
+    write('cycle-long.json', project(tasks=[{'id': f'T{i:03d}', 'name': f't{i}', 'dur': 1, 'deps': [f'T{(i + 1) % 120:03d}']} for i in range(120)]))
     write('huge.json', '{"tasks":[],"pad":"' + 'x' * (5 * 1024 * 1024 + 10) + '"}')
     write('conflict.json', project(tasks=[
         {'id': 'A', 'name': 'Conception', 'dur': 5, 'res': 'Alice'},
@@ -947,6 +949,49 @@ def main():
                 if not y1 < y0 - 30: stuck.append(('doigt', sel, y0, y1))
         check('EF-161 : écran étroit, la molette et le doigt sur la liste ou le Gantt font défiler la page', not stuck, stuck)
         tctx.close()
+        # ── Corps de fenêtre qui déborde : atteignable au clavier (EF-160, RGAA 12.13) ─────────
+        # 320 px de large : zoom 400 % d'un écran de 1280 px. 400 px de haut : au-dessus du seuil (20em) où toute la
+        # fenêtre défile ; c'est alors le corps seul qui défile. Un message n'a aucun contrôle dans son corps : sans arrêt
+        # de tabulation, le texte caché ne se lit pas au clavier (Chromium avant 130, Safari).
+        pg.set_viewport_size({'width': 320, 'height': 400})
+        import_file('cycle-long.json')
+        pg.wait_for_timeout(100)
+        body_attrs = pg.evaluate("""() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), b = d.querySelector('.dialog-body');
+            return { over: b.scrollHeight > b.clientHeight + 1, tab: b.getAttribute('tabindex'), role: b.getAttribute('role'),
+                     named: b.getAttribute('aria-labelledby') === d.querySelector('h2').id }; }""")
+        check('fenêtre longue à 400 % : le corps déborde', body_attrs['over'], body_attrs)
+        check('fenêtre longue à 400 % : le corps est un arrêt de tabulation nommé (tabindex 0, région, titre)',
+              body_attrs['tab'] == '0' and body_attrs['role'] == 'region' and body_attrs['named'], body_attrs)
+        axe_check(pg, 'message long à 400 %')
+        pg.keyboard.press('Shift+Tab')
+        check('fenêtre longue : Maj+Tab depuis « Valider » atteint le corps',
+              pg.evaluate("document.activeElement.classList.contains('dialog-body')"))
+        pg.keyboard.press('End')
+        pg.wait_for_timeout(400)  # défilement éventuellement animé
+        check('fenêtre longue : Fin fait défiler le corps au clavier',
+              pg.evaluate("document.activeElement.scrollTop > 0"))
+        check('fenêtre longue : le corps ne contient aucun contrôle (message seul)',
+              pg.evaluate("![...document.querySelectorAll('dialog[open]')].pop().querySelector('.dialog-body button, .dialog-body input, .dialog-body a')"))
+        # Écran agrandi : le corps ne déborde plus et n'est plus un arrêt de tabulation, sauf tant qu'il a le focus.
+        pg.set_viewport_size({'width': 1500, 'height': 950})
+        pg.wait_for_timeout(150)
+        check('corps agrandi mais focalisé : arrêt de tabulation gardé',
+              pg.evaluate("document.activeElement.getAttribute('tabindex') === '0'"))
+        pg.keyboard.press('Tab')
+        pg.wait_for_timeout(150)
+        check('corps qui ne déborde plus : attributs retirés quand le focus le quitte',
+              pg.evaluate("""(() => { const b = [...document.querySelectorAll('dialog[open]')].pop().querySelector('.dialog-body');
+                  return !b.hasAttribute('tabindex') && !b.hasAttribute('role') && !b.hasAttribute('aria-labelledby'); })()"""))
+        pg.keyboard.press('Escape')
+        pg.wait_for_selector('dialog[open]', state='detached')
+        # Écran très bas (zoom 400 % d'un écran de 1280 × 1024) : c'est toute la fenêtre qui défile, boutons compris.
+        pg.set_viewport_size({'width': 320, 'height': 256})
+        import_file('cycle-long.json')
+        pg.wait_for_timeout(100)
+        axe_check(pg, 'message long à 400 % sur un écran bas')
+        pg.keyboard.press('Escape')
+        pg.wait_for_selector('dialog[open]', state='detached')
+        pg.set_viewport_size({'width': 1500, 'height': 950})
 
         check('aucune erreur JavaScript pendant le parcours', not errors and not csp, (errors, csp))
         browser.close()

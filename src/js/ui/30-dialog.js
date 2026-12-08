@@ -25,7 +25,7 @@ const Dialog = (() => {
    *   (Ctrl + Z, Ctrl + Y) restent permis tant que toutes les fenêtres ouvertes sont vivantes (voir canUndo()).
    * @param {boolean|(() => boolean)} [o.guard] formulaire dont la saisie serait perdue : true = un champ a été modifié ; fonction = état « modifié » calculé par l'appelant. La croix et Échap demandent alors confirmation.
    * @returns {Promise<string>} valeur du bouton choisi, ou 'cancel'
-   * Appelle : Dialog.confirm(), h(), I18n.t()
+   * Appelle : Dialog.confirm(), Dialog.watchScrollStop(), h(), I18n.t()
    * Appelée par : 33 fonctions (usage général)
    */
   function open({ title, body = [], actions = [], onAction, size, guard, maskTool, live }) {
@@ -46,10 +46,12 @@ const Dialog = (() => {
         h('div', { class: 'actions' }, buttons));
       const dlg = h('dialog', { class: ['dialog', size], aria: { labelledby: id + '-title' } }, form);
       let done = false;
+      let unwatch = () => {}; // surveillance du débordement du corps (EF-160), posée après showModal()
       const finish = value => {
         if (done) return;
         done = true;
         lives.delete(dlg);
+        unwatch();
         if (dlg.open) dlg.close();
         dlg.remove();
         if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
@@ -83,9 +85,52 @@ const Dialog = (() => {
       if (live) lives.set(dlg, { paint: live, close: () => finish('cancel') });
       document.body.append(dlg);
       dlg.showModal();
+      unwatch = watchScrollStop(dlg.querySelector('.dialog-body'), id + '-title');
       const first = dlg.querySelector('[autofocus]') || dlg.querySelector('input, select, textarea, button:not(.dlg-x)') || closeX;
       if (first) first.focus();
     });
+  }
+
+  /**
+   * Corps de fenêtre qui déborde (fort zoom, petit écran, long message) : il devient un arrêt de tabulation nommé par le
+   * titre de la fenêtre (tabindex 0, région), pour défiler au clavier même quand il ne contient aucun contrôle (EF-160,
+   * RGAA 12.13, axe « scrollable-region-focusable »). Chromium avant 130 et Safari ne rendent pas eux-mêmes une zone qui
+   * défile focalisable. Même principe que la légende et les alertes (EF-155) : la mesure est refaite à l'image suivante
+   * quand le corps change de taille (fenêtre, zoom) ou de contenu (fenêtre qui se redessine), jamais à chaque événement.
+   * Une zone qui ne déborde plus garde ses attributs tant qu'elle a le focus (sinon il partirait sur body), puis les perd
+   * quand le focus la quitte.
+   * @param {HTMLElement} body corps de la fenêtre (.dialog-body)
+   * @param {string} titleId identifiant du titre h2 de la fenêtre
+   * @returns {() => void} arrête la surveillance (à la fermeture)
+   * Appelle : aucune
+   * Appelée par : Dialog.open()
+   */
+  function watchScrollStop(body, titleId) {
+    let pending = 0;
+    const measure = () => {
+      pending = 0;
+      if (!body.isConnected) return;
+      if (body.scrollHeight > body.clientHeight + 1) {
+        body.setAttribute('tabindex', '0');
+        body.setAttribute('role', 'region');
+        body.setAttribute('aria-labelledby', titleId);
+      } else if (document.activeElement !== body) {
+        body.removeAttribute('tabindex');
+        body.removeAttribute('role');
+        body.removeAttribute('aria-labelledby');
+      }
+    };
+    const schedule = () => { if (!pending) pending = requestAnimationFrame(measure); };
+    const resize = new ResizeObserver(schedule);
+    const mutate = new MutationObserver(schedule);
+    resize.observe(body);
+    // open et hidden : une section repliable (details) ou masquée change la hauteur du contenu sans changer celle du corps.
+    mutate.observe(body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['open', 'hidden'] });
+    // Le focus quitte un corps qui ne débordait plus : on peut alors retirer l'arrêt de tabulation gardé pour lui.
+    // Seule la sortie du corps lui-même compte, pas celle des contrôles qu'il contient (une mesure de moins à chaque Tab).
+    body.addEventListener('focusout', ev => { if (ev.target === body) schedule(); });
+    schedule();
+    return () => { resize.disconnect(); mutate.disconnect(); if (pending) cancelAnimationFrame(pending); };
   }
 
   /**

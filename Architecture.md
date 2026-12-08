@@ -297,7 +297,7 @@ Chaque fonction de niveau module, et chaque module, porte à la fin de son comme
 | `10-storage.js` | `Settings`, `Store`, mémoire de session : seul accès au stockage |
 | `15-errlog.js` | `Journal` : journal en mémoire, écriture par `Store` sur option, gestionnaires globaux `error` et `unhandledrejection`, `failure()` / `calc()` / `store()` (refus attendu ou erreur imprévue), bandeau, fenêtre et export du journal |
 | `20-actions.js` | Table `ACTIONS` : un écouteur par type d'événement relie `data-click`, `data-change`, `data-input`, `data-submit` aux actions |
-| `30-dialog.js` | `Dialog.open`, `message`, `confirm` : fenêtres natives titrées, focus piégé ; seul le corps défile (en-tête et boutons fixes). Fenêtres « vivantes » (option `live`) : `canUndo` autorise Ctrl + Z / Ctrl + Y quand toutes les fenêtres ouvertes le sont, `repaintLive` les redessine après `undoStep()` ; `announceTop` annonce dans la fenêtre du dessus (appelée par `announce()`) |
+| `30-dialog.js` | `Dialog.open`, `message`, `confirm` : fenêtres natives titrées, focus piégé ; seul le corps défile (en-tête et boutons fixes) ; `watchScrollStop` en fait un arrêt de tabulation nommé quand il déborde (EF-160). Fenêtres « vivantes » (option `live`) : `canUndo` autorise Ctrl + Z / Ctrl + Y quand toutes les fenêtres ouvertes le sont, `repaintLive` les redessine après `undoStep()` ; `announceTop` annonce dans la fenêtre du dessus (appelée par `announce()`) |
 | `40-state.js` | `App` (état), `commit()`, `recompute()`, annulation (50 pas) |
 | `41-money.js` | Affichage des montants, masquage |
 | `50-render.js` | Barres du haut (états des boutons), chiffres, alertes, liste (une ligne par `listRow()`, valeurs communes dans `listContext()`), grille, légende ; `render()` et `renderAll()` |
