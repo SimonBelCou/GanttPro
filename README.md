@@ -130,7 +130,7 @@ THIRD_PARTY_LICENSES.md   ← Licences des polices intégrées (SIL OFL 1.1)
 python3 tools/build.py                       # assemble GanttPro.html depuis src/
 python3 tests/test_build.py                  # fichier assemblé identique sous Windows et Linux
 node --test tests/core/*.test.mjs            # moteur et scénarios chiffrés (sans dépendance)
-pip install playwright==1.65.3 && python3 -m playwright install chromium firefox webkit
+pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
 npm ci                                       # outils Node épinglés par package-lock.json
 npm run lint                                 # ESLint : outils, tests et script assemblé
 python3 tests/test_v3.py

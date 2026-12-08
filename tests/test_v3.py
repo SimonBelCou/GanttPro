@@ -2,7 +2,7 @@
 """Tests de bout en bout de GanttPro v3 (GanttPro.html) : Chromium, Firefox ou WebKit headless, CSP réellement appliquée.
 
     python3 tools/build.py
-    pip install playwright==1.64.1 && python3 -m playwright install chromium firefox webkit
+    pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
     npm ci                                  # audit d'accessibilité (WCAG 2.1 AA)
     python3 tests/test_v3.py                   # Chromium (défaut)
     BROWSER=firefox python3 tests/test_v3.py   # Firefox (décision O4 du 3 novembre 2026)

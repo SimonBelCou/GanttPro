@@ -11,6 +11,10 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 ## Non publié
 
 ### Outils et CI
+- **Audit des dépendances Python** : `requirements-dev.txt` déclare Playwright et ses dépendances en versions exactes ;
+  la CI les installe par `pip install -r requirements-dev.txt` et lance `pip-audit --strict`. Dependabot suit aussi
+  npm et pip, avec 7 jours de carence pour les mises à jour de version. Essai de Semgrep : aucune remarque sur le code ;
+  le choix d'un outil de SAST en CI (Semgrep ou CodeQL) attend la décision du propriétaire du produit.
 - **ESLint, `package.json` et lockfile, plafond de 1 Mo** : les outils Node (eslint 10.16.0, @eslint/js 10.0.1,
   globals 17.15.0, axe-core 4.14.1, acorn 8.19.0) sont déclarés en versions exactes dans `package.json` et verrouillés
   par `package-lock.json` ; la CI les installe par `npm ci --ignore-scripts`, lance `npm audit --audit-level=high` et

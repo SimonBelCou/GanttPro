@@ -83,7 +83,7 @@ correctif, fusion après recette, mention dans `CHANGELOG.md`.
 ```bash
 python3 tools/build.py --check && python3 tests/test_build.py
 node --test tests/core/*.test.mjs
-pip install playwright==1.65.3 && python3 -m playwright install chromium firefox webkit
+pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
 npm ci && npm run lint
 node tools/dependances.mjs --check && node --test tests/test_dependances.mjs
 python3 tests/test_v3.py && python3 tests/test_v3_espace.py && python3 tests/test_v3_clic_change.py && python3 tests/test_v3_journal.py && python3 tests/test_v3_recette.py

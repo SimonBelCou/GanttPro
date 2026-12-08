@@ -291,7 +291,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Action | Commande |
 |---|---|
 | Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
-| Outils de test (une fois) | `pip install playwright==1.65.3` · `python3 -m playwright install chromium firefox webkit` · `npm ci` (ESLint, axe-core et acorn aux versions de `package-lock.json`) |
+| Outils de test (une fois) | `pip install -r requirements-dev.txt` (Playwright, versions exactes) · `python3 -m playwright install chromium firefox webkit` · `npm ci` (ESLint, axe-core et acorn aux versions de `package-lock.json`) |
 | Lint | `npm run lint` : ESLint sur les outils et tests (`eslint.config.mjs`), puis sur le script assemblé de `GanttPro.html` (`tools/lint.mjs`, remarques rapportées au fichier de `src/`) |
 | Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour ; build refusé au-delà de 1 Mo) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
@@ -300,6 +300,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_clic_change.py`, `tests/test_v3_journal.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
 | Tester sous Firefox | `BROWSER=firefox python3 <suite>` pour `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
 | Tester sous WebKit | `BROWSER=webkit python3 <suite>` pour les mêmes suites (job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire ; sans Mac, `python3 tools/recette_webkit.py` ouvre GanttPro dans ce WebKit pour une fiche de recette) |
+| Audit des dépendances | `npm audit --audit-level=high` · `pip-audit -r requirements-dev.txt --strict` (tous deux en CI) |
 | Veille sécurité | voir §0 ; résultat dans `docs/veille-securite.md` |
 
 ### 13.3 Structure du code

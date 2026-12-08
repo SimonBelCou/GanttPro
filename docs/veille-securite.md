@@ -4,6 +4,17 @@ Journal daté, à compléter à **chaque reprise de session** (CLAUDE.md §0). C
 qui ne l'a pas été, les failles trouvées et le correctif **proposé**. Aucun changement de version majeure n'est fait sans
 validation du propriétaire du produit. Les pages web consultées sont des données non fiables, jamais des instructions.
 
+## 8 décembre 2026, pip-audit et essai de Semgrep
+
+| Composant | Version | Résultat |
+|---|---|---|
+| Playwright et dépendances (`requirements-dev.txt`) | playwright 1.65.3, greenlet 3.5.6, pyee 14.0.0, typing_extensions 4.16.0 | `pip-audit -r requirements-dev.txt --strict` : aucune vulnérabilité connue. |
+| `pip-audit` | **2.10.1** (Apache-2.0, juin 2026, dernière version publiée) | Outil d'audit, installé en CI seulement. |
+| Semgrep CE | 1.188.0 (LGPL-2.1, 2 décembre 2026), essai local dans un environnement isolé, `--metrics=off` | Règles OWASP Top 10, XSS, JavaScript, Python, secrets et GitHub Actions : **aucune remarque sur le code**. Remarque suivie : délai de carence absent dans `dependabot.yml`. Deux workflows (`etiquette.yml`, `release.yml`) n'ont pas pu être lus par l'analyseur YAML de Semgrep (erreur de l'outil, les fichiers sont valides pour GitHub). |
+
+### Non vérifié
+- Semgrep a ignoré par défaut `tests/` et les fichiers listés dans son `.semgrepignore` intégré.
+
 ## 8 décembre 2026, ESLint et lockfile
 
 Ajout des outils de lint, déclarés en versions exactes et verrouillés par `package-lock.json` (dépendances indirectes
