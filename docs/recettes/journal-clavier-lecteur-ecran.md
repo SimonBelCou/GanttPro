@@ -4,7 +4,7 @@
 **Fichier à ouvrir :** `tests/fixtures/journal-import-refuse.json`, à importer une fois pour que le journal contienne au moins une ligne.
 **Durée :** 10 minutes.
 
-Pour provoquer une erreur inattendue, tapez dans la console du navigateur (F12, onglet « Console » ; si vous collez la commande et que le navigateur affiche un avertissement, tapez d'abord la phrase qu'il demande, « autoriser le collage » dans Firefox en français, sans Entrée, puis collez à nouveau ; le plus simple reste de taper la commande) : `setTimeout(() => { throw new Error('essai') })` puis Entrée.
+Pour provoquer une erreur inattendue, tapez dans la console du navigateur (F12, onglet « Console »). **Tapez la commande au clavier** plutôt que de la coller : le navigateur bloque le premier collage et ce qu'on tape ensuite part comme du code. Commande : `setTimeout(() => { throw new Error('essai') })` puis Entrée (ou « Exécuter » si la console en a un).
 
 - [ ] 1. Provoquez une erreur, lecteur d'écran allumé. → Attendu : le bandeau est lu dès qu'il apparaît : « Erreur inattendue (réf. …). Exportez votre projet. »
 - [ ] 2. Allez sur la croix du bandeau avec Tab. → Attendu : elle est lue « Fermer le message ». Appuyez sur Entrée : le bandeau disparaît et le focus revient où il était.
