@@ -4,7 +4,7 @@
 **Fichier à ouvrir :** `tests/fixtures/journal-import-refuse.json` (deux ressources portent le même nom fictif, « Camille Exemple »).
 **Durée :** 10 minutes.
 
-Avant de commencer : Réglages ⚙ → « Effacer toutes les données de l'application sur cet appareil » → « Tout effacer ». Pour provoquer une erreur inattendue sans vrai défaut, on utilise la console du navigateur (touche F12, onglet « Console »).
+Avant de commencer : Réglages ⚙ → « Effacer toutes les données de l'application sur cet appareil » → « Tout effacer ». Pour provoquer une erreur inattendue sans vrai défaut, on utilise la console du navigateur (touche F12, onglet « Console » ; si vous collez une commande et que le navigateur refuse, tapez d'abord `allow pasting` puis Entrée).
 
 - [ ] 1. Ouvrez Réglages ⚙. → Attendu : une partie « Journal d'erreurs » ; la case « Conserver le journal sur cet appareil » est décochée ; on lit « 0 ligne dans le journal. » ; les boutons « Exporter le journal » et « Effacer le journal » sont grisés. Fermez la fenêtre.
 - [ ] 2. Importez `journal-import-refuse.json`. → Attendu : le message « Deux ressources portent le nom Camille Exemple. » ; le projet ouvert ne change pas. Fermez le message.

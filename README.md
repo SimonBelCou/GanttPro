@@ -118,6 +118,7 @@ python3 tests/test_v3_espace.py
 python3 tests/test_v3_journal.py
 BROWSER=firefox python3 tests/test_v3.py      # mêmes parcours sous Firefox
 BROWSER=firefox python3 tests/test_v3_espace.py
+BROWSER=firefox python3 tests/test_v3_journal.py
 python3 tests/test_v3_recette.py             # PERF_FACTOR=2 sur une machine lente
 python3 tests/test_v3_budget.py              # budget, valeur acquise, colonnes, taux des ressources
 python3 tests/test_v3_recette_manuelle.py    # projets d'essai de la recette manuelle (tests/fixtures/)

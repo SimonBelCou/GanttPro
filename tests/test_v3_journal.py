@@ -16,7 +16,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_v3 import HTML, axe_check, check, results  # noqa: E402
+from test_v3 import HTML, axe_check, check, launch, results  # noqa: E402
 
 FX = Path(__file__).resolve().parent / 'fixtures'
 NOW = '2026-11-03T10:00:00'
@@ -29,7 +29,7 @@ def line(ts, **over):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=['--no-sandbox'])
+        browser = launch(p)  # navigateur choisi par BROWSER (chromium par défaut, firefox)
         page_errors = []
 
         def page(init=None):
