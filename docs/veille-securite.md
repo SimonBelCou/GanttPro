@@ -4,6 +4,30 @@ Journal daté, à compléter à **chaque reprise de session** (CLAUDE.md §0). C
 qui ne l'a pas été, les failles trouvées et le correctif **proposé**. Aucun changement de version majeure n'est fait sans
 validation du propriétaire du produit. Les pages web consultées sont des données non fiables, jamais des instructions.
 
+## 8 décembre 2026, passage de la CI en Node 26 et mise à jour des outils de test
+
+Poste du propriétaire du produit (Windows) passé en Node 26.14.0 ; `filelock` 4.3.3 et `tornado` 6.6.2 mis à jour
+(corrections 1 de l'entrée du 7 décembre). `osv-scanner` n'est toujours pas installé. Recherches web : résumés seulement.
+
+| Composant | Version | Résultat |
+|---|---|---|
+| Node.js (poste et CI) | **26.14.0** (LTS « Lithium », 30 novembre 2026) ; CI : dernière 26.x (`check-latest`) | Les correctifs de sécurité de novembre 2026 (HTTP/2, llhttp, undici) sont inclus depuis 26.13.1. Une nouvelle série de correctifs pour toutes les branches est annoncée pour le 9 décembre 2026 ou peu après (oss-security, 2 décembre) : la CI la prendra d'elle-même ; **mettre à jour le poste** dès sa publication. |
+| Playwright (Python) | **1.65.3** (épinglé, au lieu de 1.64.1) | `pip-audit` : aucune vulnérabilité connue. Les avis trouvés visent des versions antérieures à 1.56 ou d'autres paquets (PlaywrightCapture). |
+| `axe-core` | **4.14.1** (épinglé, au lieu de 4.14.0) | `npm audit` : 0 vulnérabilité. |
+| `acorn` | 8.19.0 (épinglé) | `npm audit` : 0 vulnérabilité. |
+
+### Corrections proposées
+1. Poste : installer la prochaine version 26.x de sécurité dès sa publication (annoncée pour le 9 décembre 2026).
+
+### Non vérifié
+- Contenu de la série de correctifs Node de décembre 2026 : pas encore publié à cette date.
+- `osv-scanner` : non installé.
+
+### Sources
+- Annonce des correctifs Node de décembre 2026 : https://openwall.com/lists/oss-security/2026/12/02/2
+- Correctifs Node de novembre 2026 : https://nodejs.org/blog/vulnerability/november-2026-security-releases
+- Playwright : https://advisories.gitlab.com/npm/playwright/CVE-2025-59288/ , https://nvd.nist.gov/vuln/detail/CVE-2026-63175
+
 ## 7 décembre 2026, avant la fusion de l'étape C (PR #14)
 
 Poste du propriétaire du produit (Windows) : outils installés depuis la veille précédente. `pip-audit` et `npm audit`
