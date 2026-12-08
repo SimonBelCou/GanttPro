@@ -76,7 +76,7 @@ préfixe inférieur ; un appel vers un module de préfixe supérieur n'a lieu qu
 | Interface (`ui`) | `src/js/ui/` | Rendu, fenêtres, gestes, fichiers, stockage, démarrage | Oui |
 | Styles | `src/styles/` | Polices intégrées (base64) et feuille de style, thèmes clair et sombre | — |
 | Gabarit | `src/index.html` | Squelette de la page, zones, marqueurs de construction | — |
-| Outils | `tools/build.py`, `tools/dependances.mjs` | Assemblage, contrôles, CSP ; dépendances entre fonctions, commentaires et graphe | — |
+| Outils | `tools/build.py`, `tools/dependances.mjs`, `tools/recette_webkit.py` | Assemblage, contrôles, CSP ; dépendances entre fonctions, commentaires et graphe ; fenêtre WebKit pour recetter « Safari » sans Mac | — |
 | Tests | `tests/` | Moteur (`core/`), bout en bout (`test_v3*.py`), fichiers d'essai fictifs (`fixtures/`) | — |
 
 Règle de séparation : le moteur ne lit ni n'écrit rien d'extérieur ; il reçoit un projet et rend un résultat. L'interface

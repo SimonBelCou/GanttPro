@@ -28,7 +28,7 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [perf-01-regroupement.md](perf-01-regroupement.md) | Regrouper 1 000 tâches est plus rapide ; la liste et le Gantt s'affichent exactement comme avant | #28 | 7 minutes | faite le 7 décembre 2026 |
 | [courbes-pv-ev-ac.md](courbes-pv-ev-ac.md) | Courbes PV / EV / AC de l'onglet Budget (EF-151) | #30 | 10 minutes | faite le 8 décembre 2026 |
 | [rapport-valeur-acquise-points-seuls.md](rapport-valeur-acquise-points-seuls.md) | Bloc « Valeur acquise » du rapport avec des points de situation seuls (X2) | #30 | 5 minutes | faite le 8 décembre 2026 |
-| [webkit-01-clic-apres-saisie.md](webkit-01-clic-apres-saisie.md) | Sous Safari, le premier clic sur un bouton compte juste après la saisie de la date « Début projet » | #23 | 5 minutes | à faire |
+| [webkit-01-clic-apres-saisie.md](webkit-01-clic-apres-saisie.md) | Sous Safari, le premier clic sur un bouton compte juste après la saisie de la date « Début projet » | #23 | 5 minutes | faite le 8 décembre 2026 (WebKit Playwright sous Windows) |
 
 ## Ordre conseillé
 
