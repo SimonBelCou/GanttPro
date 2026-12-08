@@ -655,6 +655,11 @@ Départ : `valeur-acquise-passe.json`, onglet **Budget**, section **Points de si
 - [ ] 4. **Rapport d'état** : *Attendu :* le bloc Budget affiche CPI et SPI avec leur voyant, sans aucun montant ; en cochant « Inclure les montants », PV, EV, AC, CV, SV et l'EAC (BAC / CPI) s'ajoutent.
 - [ ] 5. Aucun point ne se crée tout seul : rouvrez le projet, la liste est telle que vous l'avez laissée.
 
+### Budget 21 — Courbes PV / EV / AC et rapport avec des points seuls (EF-151, RG-59, R-101)
+
+Parcours remplacé par deux fiches courtes (règle du 4 novembre 2026) : `docs/recettes/courbes-pv-ev-ac.md` et
+`docs/recettes/rapport-valeur-acquise-points-seuls.md` (index : `docs/recettes/README.md`).
+
 ## Partie B — Colonnes de la liste
 
 Exigences : EF-143 à EF-146, RG-52, RG-53. Scénarios : R-89 à R-91. Fichier : `colonnes-personnalisees.json`.

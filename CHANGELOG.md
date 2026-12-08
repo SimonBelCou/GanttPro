@@ -37,6 +37,18 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 - `Specs_fonctionnelles.md` : exigences détaillées EF-131 à EF-146 (valeur acquise de l'étape B en 5.23, colonnes de la
   liste en 5.24), écrites d'après le code, jusque-là décrites seulement par EX-39 et EX-40. Aucun changement de code.
 
+### Budget, fin de l'étape B : courbes PV / EV / AC (PR #30)
+- Onglet Budget, section « Courbes PV / EV / AC » : PV continue par période sur la baseline de référence, EV (ronds) et AC
+  (carrés) aux seuls points de situation et à aujourd'hui, légende par forme et texte, tableau des valeurs, raison
+  affichée sans baseline de référence (EF-151, RG-59, R-101, décisions B1 et B2 du 3 novembre 2026). Moteur
+  `Evm.curves` ; `sCurveChart`, `curveLegend` et `curveTable` deviennent paramétrables (séries, identifiants).
+- Corrigé : le bloc « Valeur acquise » du rapport d'état disparaissait pour un projet qui n'a que des points de situation
+  (après un export sans montants) ; il reste et liste les CPI et SPI des points (décision X2, A.8 ligne 16).
+- Recette : fiches `docs/recettes/courbes-pv-ev-ac.md` et `docs/recettes/rapport-valeur-acquise-points-seuls.md`, fichier d'essai `tests/fixtures/valeur-acquise-courbes.json`.
+- Revues `eco-check` et `accessibilite-check` : grille bornée au projet (un point ancien ne l'allonge plus), calcul de la
+  valeur acquise partagé, vert de l'EV assombri à #148f68 (3:1, RGAA 3.3), cadres et boutons « Afficher les valeurs »
+  nommés par leur courbe, formes de la légende visibles en couleurs forcées.
+
 ### Performances
 - **Regroupement de 1 000 tâches sous 100 ms (EX-25, décision X1 du 3 novembre 2026)** : liste et Gantt construits sans le
   coût générique de `h()`, textes répétés calculés une fois par affichage, index `Map` dans `View.group`. Affichage identique
