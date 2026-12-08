@@ -31,6 +31,10 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [journal-refus-et-erreur-inattendue.md](journal-refus-et-erreur-inattendue.md) | Un fichier refusé et une erreur inattendue sont notés sans aucun nom ; bandeau, tableau, export | #31 | 10 min | faite le 8 décembre 2026 |
 | [journal-conserver-et-effacer.md](journal-conserver-et-effacer.md) | Conserver le journal sur l'appareil, l'effacer seul ou avec toutes les données | #31 | 8 min | faite le 8 décembre 2026 |
 | [journal-clavier-lecteur-ecran.md](journal-clavier-lecteur-ecran.md) | Bandeau et fenêtre du journal au clavier, au lecteur d'écran, en thème sombre et en anglais | #31 | 10 min | faite le 8 décembre 2026 |
+| [version-affichee.md](version-affichee.md) | Numéro de version dans l'onglet, l'aide, le rapport et le fichier enregistré (EF-153) | #32 | 5 minutes | faite le 8 décembre 2026 |
+| [fichier-trop-recent.md](fichier-trop-recent.md) | Refus d'un fichier d'une version plus récente, lecture des anciens fichiers (RG-65) | #32 | 5 minutes | faite le 8 décembre 2026 |
+| [champs-inconnus-garde-fou.md](champs-inconnus-garde-fou.md) | Avertissement et confirmation avant de perdre des données inconnues (EF-154) | #32 | 15 minutes | faite le 8 décembre 2026 |
+| [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | à faire le jour de la publication 3.0.0 |
 
 ## Ordre conseillé
 

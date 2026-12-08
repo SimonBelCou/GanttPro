@@ -1,5 +1,5 @@
 /* Réglages (EF-104), aide et à propos (EF-57, EF-58) et page d'accueil facultative (EF-56). */
-const APP_VERSION = '3.0.0';
+const APP_VERSION = Model.APP_VERSION; // source unique : fichier VERSION, injecté par tools/build.py
 
 /**
  * Appelle : Editor.isOpen(), Editor.open(), I18n.getLang(), I18n.setLang(), Recovery.paint(), render(),
@@ -184,8 +184,10 @@ async function initHome() {
   try {
     const r = Model.parseFile(raw);
     if (r.encrypted) throw new Model.Invalid('imp.unreadable');
-    Tabs.replace(r.project, { dirty: false });
+    Tabs.replace(r.project, { dirty: false, unknown: r.notices.unknown });
     announce(t('imp.opened', { name: r.project.name }));
+    // Garde-fou V4 : pas de fenêtre de résultat d'import ici, l'avertissement est donné dans un message.
+    if (r.notices.unknown) await Dialog.message(t('unk.title'), t('imp.notice.unknown', { count: r.notices.unknown }));
   } catch (e) {
     await Dialog.message(t('top.import'), Journal.failure(e, 'open', 'home'));
   }
@@ -193,13 +195,14 @@ async function initHome() {
 
 /**
  * Appelle : Dialog.message(), HomeLink.saveProject(), Journal.store(), Model.serialize(), Recovery.clearCurrent(),
- *   render(), t(), toast()
+ *   render(), t(), toast(), unknownGuard()
  * Appelée par : action « goHome », action « homeSave »
  */
-function homeSave() {
+async function homeSave() {
+  if (!(await unknownGuard('home'))) return false;
   const r = HomeLink.saveProject(JSON.stringify(Model.serialize(App.project, { withVersions: true })));
   if (r !== 'ok') { Journal.store(r, 'home'); Dialog.message(t('home.save'), r === 'full' ? t('store.full') : t('store.off')); return false; }
-  App.dirty = false;
+  App.dirty = false; App.unknown = 0;
   Recovery.clearCurrent();
   render();
   toast(t('home.saved'));
@@ -215,8 +218,8 @@ action('homeSave', () => homeSave());
  * Appelle : homeSave()
  * Appelée par : l'événement « goHome » (table ACTIONS)
  */
-action('goHome', () => {
-  if (!Home.url || !homeSave()) return;
+action('goHome', async () => {
+  if (!Home.url || !(await homeSave())) return;
   window.location.assign(Home.url); // adresse déjà validée : même origine, http(s) ou file
 });
 /**
