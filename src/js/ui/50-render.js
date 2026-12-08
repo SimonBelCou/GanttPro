@@ -718,7 +718,7 @@ function renderAll() {
   renderAlerts();
   const fl = flags();
   const items = viewItems();
-  renderViewbar(items);
+  renderViewbar();
   renderSelbar();
   renderListToggle();
   reserveLabelWidths(false); // après les textes des barres, avant les mesures de la mise en page

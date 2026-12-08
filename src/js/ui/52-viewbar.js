@@ -64,7 +64,7 @@ function filterOptions() {
  *   viewFilters()
  * Appelée par : renderAll()
  */
-function renderViewbar(items) {
+function renderViewbar() {
   const v = App.view, f = viewFilters();
   const search = $('search');
   if (document.activeElement !== search && search.value !== v.query) search.value = v.query;

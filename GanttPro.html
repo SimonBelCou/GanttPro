@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W97IXWPeCSYZ+SESbIq5XHLtBuUDry82iG31UH+rLAA='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jhbttibPKvM+/Gw+4zBzqjLFKMLTcMJcUb+1FzfHAX4='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -2129,6 +2129,8 @@ const Model = (() => {
       project.columns = cols.slice();
     }
     if (P.present('baselineRef') && (typeof raw.baselineRef !== 'string' || raw.baselineRef.length > 64)) fail('imp.field', { obj: 'project', field: 'baselineRef', rule: 'rule.ident' });
+    // Voulu : la devise importée ne doit contenir aucun caractère de contrôle (liste blanche, A08).
+    // eslint-disable-next-line no-control-regex
     if (/[\u0000-\u001f\u007f]/.test(project.currency)) fail('imp.field', { obj: 'project', field: 'currency', rule: 'rule.text', min: 1, max: LIMITS.currency });
     if (project.id && !/^[A-Za-z0-9._-]+$/.test(project.id)) fail('imp.field', { obj: 'project', field: 'id', rule: 'rule.ident' });
 
@@ -2565,7 +2567,7 @@ const Budget = (() => {
   function parse(text, symbol = '') {
     let s = String(text == null ? '' : text);
     if (symbol) s = s.split(symbol).join('');
-    s = s.replace(/[\s  ]/g, '');
+    s = s.replace(/[\s\u00a0\u202f]/g, '');
     if (s === '') return { ok: true, cents: 0 };
     if (s[0] === '-' || s[0] === '−') return /^[-−]\d+([.,]\d*)?$/.test(s) ? { ok: false, reason: 'negative' } : { ok: false, reason: 'format' };
     const m = /^(\d+)(?:([.,])(\d*))?$/.exec(s);
@@ -4877,7 +4879,9 @@ const Xml = (() => {
    * Appelée par : (initialisation de Exchange), (initialisation de Xlsx), Exchange, Xlsx
    */
   function escape(s) {
-    return String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '')
+    // Voulu : XML 1.0 interdit ces caractères de contrôle ; on les retire avant d'échapper le texte.
+    // eslint-disable-next-line no-control-regex
+    return String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
@@ -7697,7 +7701,7 @@ function renderAll() {
   renderAlerts();
   const fl = flags();
   const items = viewItems();
-  renderViewbar(items);
+  renderViewbar();
   renderSelbar();
   renderListToggle();
   reserveLabelWidths(false); // après les textes des barres, avant les mesures de la mise en page
@@ -7839,7 +7843,7 @@ function filterOptions() {
  *   viewFilters()
  * Appelée par : renderAll()
  */
-function renderViewbar(items) {
+function renderViewbar() {
   const v = App.view, f = viewFilters();
   const search = $('search');
   if (document.activeElement !== search && search.value !== v.query) search.value = v.query;
@@ -8723,9 +8727,8 @@ action('duplicateTask', () => {
   if (App.multi.size > 1) { ACTIONS.duplicateSelection(); return; }
   const id = App.selected;
   if (!taskById(id)) return;
-  let ids = null;
   const trial = clone(App.project);
-  ids = duplicateBlock(trial, id);
+  const ids = duplicateBlock(trial, id);
   if (!ids) { Dialog.message(t('edit.duplicate'), t('err.limit', { max: Model.LIMITS.tasks, what: 'tâches' })); return; }
   try { Schedule.compute(trial); } catch (e) { Journal.calc(e, 'shortcuts'); announce(t('calc.error')); return; }
   commit(p => { duplicateBlock(p, id); });
@@ -8928,12 +8931,6 @@ action('deleteTask', async () => {
 });
 
 /* ── Hiérarchie (EF-59, EF-60) ──────────────────────────────────────────────────────────── */
-/**
- * Hauteur d'un sous-arbre (0 pour une feuille).
- * Appelle : aucune
- * Appelée par : aucune dans le code (point d'entrée ou appel dynamique)
- */
-function heightOf(id, tasks) { const kids = tasks.filter(x => x.parent === id); return kids.length ? 1 + Math.max(...kids.map(k => heightOf(k.id, tasks))) : 0; }
 /**
  * Appelle : ancestorsOf()
  * Appelée par : hierarchyChange()
@@ -10006,6 +10003,8 @@ async function editProjectWindow() {
         return false;
       }
       const cur = currency.value.trim();
+      // Voulu : même règle que Model.sanitize pour la devise (aucun caractère de contrôle).
+      // eslint-disable-next-line no-control-regex
       if (!cur || cur.length > Model.LIMITS.currency || /[\u0000-\u001f\u007f]/.test(cur)) {
         const err = $('p-currency-err');
         err.textContent = t('err.text', { field: t('proj.currency'), min: 1, max: Model.LIMITS.currency }); err.hidden = false;
@@ -12260,7 +12259,7 @@ function copyText(text) {
   const fallback = () => {
     const ta = h('textarea', { class: 'sr-only', aria: { hidden: 'true' } });
     ta.value = text; document.body.append(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+    let ok; try { ok = document.execCommand('copy'); } catch { ok = false; }
     ta.remove();
     return ok;
   };
@@ -12801,7 +12800,7 @@ async function askPassword(title, hint) {
   const inp = h('input', { type: 'password', id: 'ask-pwd', autocomplete: 'current-password' });
   const v = await Dialog.open({ title, body: [h('p', { text: hint }), h('div', { class: 'field' }, h('label', { for: 'ask-pwd', text: t('pwd.label') }), inp)],
     actions: [{ label: t('dlg.cancel'), value: 'cancel' }, { label: t('dlg.ok'), value: 'ok', kind: 'primary' }],
-    onAction: val => { pwd = inp.value; inp.value = ''; return true; } });
+    onAction: () => { pwd = inp.value; inp.value = ''; return true; } });
   return v === 'ok' ? pwd : null;
 }
 

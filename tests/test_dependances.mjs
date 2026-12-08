@@ -1,7 +1,7 @@
 // Outil tools/dependances.mjs (CLAUDE.md §6, Specs_fonctionnelles.md annexe C.1) : lignes « Appelle / Appelée par »
 // écrites dans les commentaires et graphe d'Architecture.md. Les sources analysées sont un petit dépôt FICTIF créé
 // dans un dossier temporaire ; le dépôt réel est contrôlé à part par « node tools/dependances.mjs --check ».
-// Dépend d'acorn : `npm install --no-save acorn@8.19.0` (voir la CI). Lancer : node --test tests/test_dependances.mjs
+// Dépend d'acorn : `npm ci` (outils épinglés par package-lock.json). Lancer : node --test tests/test_dependances.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -76,7 +76,7 @@ test('D-05 une fonction appelée par plus de 12 fonctions est notée « usage g�
 test('D-06 le graphe et le tableau d\'Architecture.md sont générés entre les marqueurs', () => {
   const root = fixture(); run(root);
   const arch = read(root, 'Architecture.md');
-  assert.match(arch, /```mermaid\nflowchart LR\n  B --> A\n```/);
+  assert.match(arch, /```mermaid\nflowchart LR\n {2}B --> A\n```/);
   assert.match(arch, /\| `20-ui\.js` \| `B` \|/);
 });
 

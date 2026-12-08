@@ -211,7 +211,7 @@ function copyText(text) {
   const fallback = () => {
     const ta = h('textarea', { class: 'sr-only', aria: { hidden: 'true' } });
     ta.value = text; document.body.append(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+    let ok; try { ok = document.execCommand('copy'); } catch { ok = false; }
     ta.remove();
     return ok;
   };

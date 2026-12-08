@@ -11,7 +11,7 @@ const eur = x => Math.round(x * 100);
 function project(tasks, extra = {}) {
   const p = Model.newProject('2026-01-05', 1);
   p.tasks = tasks.map(t => ({
-    type: 'task', name: t.id, parent: '', dur: 5, deps: [], assign: [], cat: '', pct: 0, forcedStart: '', notBefore: '', deadline: '',
+    type: 'task', name: t.id, parent: '', dur: 5, assign: [], cat: '', pct: 0, forcedStart: '', notBefore: '', deadline: '',
     realStart: '', realEnd: '', tags: [], notes: '', comments: [], collapsed: false, budget: 0, actual: 0, ...t,
     deps: (t.deps || []).map(d => ({ id: d, type: 'FS', lag: 0 })),
   }));

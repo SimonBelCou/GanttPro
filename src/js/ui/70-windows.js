@@ -49,6 +49,8 @@ async function editProjectWindow() {
         return false;
       }
       const cur = currency.value.trim();
+      // Voulu : même règle que Model.sanitize pour la devise (aucun caractère de contrôle).
+      // eslint-disable-next-line no-control-regex
       if (!cur || cur.length > Model.LIMITS.currency || /[\u0000-\u001f\u007f]/.test(cur)) {
         const err = $('p-currency-err');
         err.textContent = t('err.text', { field: t('proj.currency'), min: 1, max: Model.LIMITS.currency }); err.hidden = false;

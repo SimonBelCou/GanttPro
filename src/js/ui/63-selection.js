@@ -146,12 +146,6 @@ action('deleteTask', async () => {
 
 /* ── Hiérarchie (EF-59, EF-60) ──────────────────────────────────────────────────────────── */
 /**
- * Hauteur d'un sous-arbre (0 pour une feuille).
- * Appelle : aucune
- * Appelée par : aucune dans le code (point d'entrée ou appel dynamique)
- */
-function heightOf(id, tasks) { const kids = tasks.filter(x => x.parent === id); return kids.length ? 1 + Math.max(...kids.map(k => heightOf(k.id, tasks))) : 0; }
-/**
  * Appelle : ancestorsOf()
  * Appelée par : hierarchyChange()
  */

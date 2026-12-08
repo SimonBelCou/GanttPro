@@ -276,7 +276,7 @@ async function askPassword(title, hint) {
   const inp = h('input', { type: 'password', id: 'ask-pwd', autocomplete: 'current-password' });
   const v = await Dialog.open({ title, body: [h('p', { text: hint }), h('div', { class: 'field' }, h('label', { for: 'ask-pwd', text: t('pwd.label') }), inp)],
     actions: [{ label: t('dlg.cancel'), value: 'cancel' }, { label: t('dlg.ok'), value: 'ok', kind: 'primary' }],
-    onAction: val => { pwd = inp.value; inp.value = ''; return true; } });
+    onAction: () => { pwd = inp.value; inp.value = ''; return true; } });
   return v === 'ok' ? pwd : null;
 }
 

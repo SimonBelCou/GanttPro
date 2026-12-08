@@ -11,13 +11,13 @@ const eur = x => Math.round(x * 100); // euros d'exemple -> centimes
 function project(tasks, extra = {}) {
   const p = Model.newProject('2026-01-05', 1);
   p.tasks = tasks.map(t => ({
-    type: 'task', name: t.id, parent: '', dur: 5, deps: [], assign: [], cat: '', pct: 0, forcedStart: '', notBefore: '', deadline: '',
+    type: 'task', name: t.id, parent: '', dur: 5, assign: [], cat: '', pct: 0, forcedStart: '', notBefore: '', deadline: '',
     realStart: '', realEnd: '', tags: [], notes: '', comments: [], collapsed: false, budget: 0, actual: 0, ...t,
     deps: (t.deps || []).map(d => ({ id: d, type: 'FS', lag: 0 })),
   }));
   return Object.assign(p, extra);
 }
-const norm = s => s.replace(/[  ]/g, ' ');
+const norm = s => s.replace(/[\u00a0\u202f]/g, ' ');
 const file = (o = {}) => ({ format: 3, name: 'T', projectStart: '2026-01-05', tasks: [{ id: 'A', name: 'a', type: 'task', dur: 5 }], ...o });
 
 test('R-71 saisie d\'un montant : virgule ou point, deux décimales au plus, bornes', () => {
