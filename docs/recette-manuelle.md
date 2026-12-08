@@ -50,6 +50,7 @@ comportement existant.
 | `taux-historique.json` | Un profil dont le taux passe de 400,00 € à 420,00 € le 08/01/2026, et un prestataire externe à taux nominatif de 700,00 € | Taux 5, 7 |
 | `taux-sans-taux.json` | Trois ressources dont deux sans taux (un profil sans ligne de taux, une ressource sans profil) | Taux 6 |
 | `refus-taux-negatif.json`, `refus-taux-profil-inconnu.json` | Deux fichiers refusés : taux négatif, profil qui n'existe pas | Taux 8 |
+| `refus-boucle-longue.json` | Fichier refusé : boucle de dépendances de 120 tâches fictives, message assez long pour déborder à fort zoom | `docs/recettes/fenetres-02-corps-long-clavier.md` |
 | `journal-import-refuse.json` | Fichier refusé : deux ressources portent le même nom fictif (« Camille Exemple ») ; le refus est journalisé sans le nom | `docs/recettes/journal-*.md` |
 
 ### Quand rejouer quoi
