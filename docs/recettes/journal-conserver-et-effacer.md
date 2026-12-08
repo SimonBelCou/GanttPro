@@ -4,7 +4,7 @@
 **Fichier à ouvrir :** aucun (on part d'un GanttPro vide).
 **Durée :** 8 minutes.
 
-Pour provoquer une erreur inattendue, tapez dans la console du navigateur (F12, onglet « Console » ; si vous collez la commande au lieu de la taper et que le navigateur refuse, tapez d'abord `allow pasting` puis Entrée) : `setTimeout(() => { throw new Error('essai') })` puis Entrée.
+Pour provoquer une erreur inattendue, tapez dans la console du navigateur (F12, onglet « Console » ; si vous collez la commande et que le navigateur affiche un avertissement, tapez d'abord la phrase qu'il demande, « autoriser le collage » dans Firefox en français, sans Entrée, puis collez à nouveau ; le plus simple reste de taper la commande) : `setTimeout(() => { throw new Error('essai') })` puis Entrée.
 
 - [ ] 1. Réglages ⚙ → cochez « Conserver le journal sur cet appareil ». → Attendu : le lecteur d'écran annonce « Le journal est conservé sur cet appareil. » ; la case reste cochée.
 - [ ] 2. Fermez les Réglages, provoquez une erreur, attendez le bandeau, rechargez la page (F5) et rouvrez Réglages ⚙. → Attendu : « 1 ligne dans le journal. »
