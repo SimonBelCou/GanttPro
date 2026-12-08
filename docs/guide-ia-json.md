@@ -46,7 +46,7 @@ INFORMATIONS DU PROJET
 - Tâches, ordre et contraintes : [notes de réunion, liste de tâches, jalons, échéances]
 
 RÈGLES DU FORMAT (à respecter strictement)
-1. Racine : { "format": 3, "name", "desc", "emoji", "projectStart", "calendar", "leveling", "currency", "provision", "etc", "evmGreen", "evmRed",
+1. Racine : { "format": 4, "name", "desc", "emoji", "projectStart", "calendar", "leveling", "currency", "provision", "etc", "evmGreen", "evmRed",
    "profiles", "resources", "categories", "tasks" } (tous facultatifs sauf "format", "name", "projectStart" et "tasks").
    Ne mets ni "id", ni "createdAt", ni "baselines", ni "baselineRef", ni "statusPoints", ni "versions".
 2. "emoji" : l'un de 🚁 🚀 🏗️ 💡 🎯 📱 🌍 ⚙️ 🔬 🎨 🏭 📦 🔧 🛸 🌿 🏆 📊 🔐 🚂 💊 📁.
@@ -139,7 +139,7 @@ accepté, la construction échouerait.
 <!-- exemple-valide -->
 ```json
 {
-  "format": 3,
+  "format": 4,
   "name": "Exemple de projet",
   "desc": "Hypothèses : durées estimées lors de la réunion de lancement.",
   "emoji": "🎯",

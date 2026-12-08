@@ -24,7 +24,7 @@ Mesures en place :
 | A05 – Mauvaise configuration | `Content-Security-Policy` stricte **sans `'unsafe-inline'`** : script et feuille de style autorisés par empreinte SHA-256, `default-src 'none'`, `connect-src 'none'` (aucune requête réseau), `form-action 'none'`, `base-uri 'none'`, `object-src 'none'` |
 | A08 – Intégrité des données | Tout fichier, toute version restaurée, tout projet relu du stockage passe par le même contrôle par liste blanche : types, longueurs, identifiants `[A-Z0-9._-]`, dates 1970-2199, boucles de dépendances, limites (5 Mo, 1 000 tâches) ; un fichier invalide est refusé en entier |
 | A02 – Données au repos | Chiffrement facultatif par mot de passe (PBKDF2-SHA256 600 000 itérations, AES-256-GCM, Web Crypto) |
-| A06 – Composants vulnérables | Aucune dépendance d'exécution ; polices intégrées (pas de CDN) ; Dependabot pour les actions de la CI |
+| A06 – Composants vulnérables | Aucune dépendance d'exécution ; polices intégrées (pas de CDN) ; outils de développement épinglés (`package-lock.json`, `requirements-dev.txt`), audités en CI (`npm audit`, `pip-audit`) et suivis par Dependabot avec les actions de la CI |
 | A09 – Journalisation | Journal local d'erreurs **pseudonymisé** (EF-152, RG-60 à RG-64) : champs de listes fermées seulement (code du catalogue, action, composant, type d'erreur, « fonction:ligne »), jamais de message d'exception, de nom, de contenu de projet ni de chemin ; en mémoire, conservé sur l'appareil seulement sur option (30 jours, 200 lignes), exporté par l'utilisateur, jamais envoyé. Le build refuse toujours `console.*` |
 | Données personnelles (RGPD) | Aucun cookie, aucun traceur, aucun envoi ; stockage local seulement à la demande ; effacement complet depuis les réglages ; montants et taux exclus des exports par défaut, taux nominatifs retirés d'un export « sans noms de personnes » |
 
@@ -67,8 +67,9 @@ Détail des mesures :
 - Tout projet importé ou relu passe par `Model.sanitize` / `Model.parseFile`.
 - Lancer `node tools/dependances.mjs` après toute modification de code (commentaires de dépendances, contrôlés en CI).
 - Lancer les tests (`node --test tests/core/*.test.mjs`, `tests/test_v3.py`, `tests/test_v3_espace.py`,
-  `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py`) : import malveillant, CSP réellement appliquée, parcours clavier, accessibilité.
+  `tests/test_v3_clic_change.py`, `tests/test_v3_journal.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py`) : import malveillant, CSP réellement appliquée, parcours clavier, accessibilité.
 - Détection de secrets dans la CI (gitleaks), détection de secrets et blocage à l'envoi activés sur GitHub.
+- Lint (`npm run lint`, ESLint) et analyse de sécurité du code (CodeQL, `.github/workflows/codeql.yml`) à chaque pull request.
 - Règle d'ensemble sur `main` : pull request et vérification CI `verifier` verte obligatoires ; suppression et envoi forcé
   interdits. **Aucune approbation n'est exigée** (mainteneur unique) : la validation est la recette manuelle du
   propriétaire du produit (voir `PCA.md`, §4).

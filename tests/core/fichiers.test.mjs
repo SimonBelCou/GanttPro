@@ -256,6 +256,12 @@ test('guide IA : l\'exemple de fichier est accepté sans champ ignoré ni ressou
   assert.doesNotThrow(() => Schedule.compute(r.project));
 });
 
+test('guide IA : le format demandé est celui qu\'écrit GanttPro', () => {
+  const asked = [...guideIA.matchAll(/"format": (\d+)/g)].map(x => Number(x[1]));
+  assert.ok(asked.length >= 2, 'règle et exemple attendus');
+  assert.deepEqual(asked, asked.map(() => Model.FORMAT));
+});
+
 test('guide IA : les règles citées correspondent aux contrôles', () => {
   const ok = JSON.parse(guideIA.match(/<!-- exemple-valide -->\s*```json\n([\s\S]*?)\n```/)[1]);
   const mut = fn => { const c = JSON.parse(JSON.stringify(ok)); fn(c); return c; };
