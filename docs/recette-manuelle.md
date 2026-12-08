@@ -5,8 +5,9 @@ Ce document guide, pas à pas, la validation de **tout l'outil** par le proprié
 - **Partie A — Recette générale** : les parcours G1 à G15 couvrent l'ensemble des fonctions. On les rejoue en entier
   avant une version majeure, et en partie quand une mise à jour touche une zone précise (le tableau « Quand rejouer quoi »
   l'indique).
-- **Partie B — Mises à jour** : un chapitre par évolution (Budget, étapes A et B, pour l'instant), à suivre pour valider cette
-  évolution seule.
+- **Partie B — Mises à jour** : un chapitre par évolution (Budget étapes A et B, Colonnes de la liste, Taux des
+  ressources), à suivre pour valider cette évolution seule. Le « Contrôle final de la mise à jour », en fin de document,
+  vaut pour chacune.
 
 Il est complété à chaque évolution visible (règle 5 de `CLAUDE.md`) : **une mise à jour n'est livrée qu'avec son
 parcours à jour et ses fichiers d'essai**, et les parcours généraux sont adaptés si la mise à jour change un
@@ -40,11 +41,15 @@ comportement existant.
 | `projet-atlas-budget.json` | Projet complet de 49 éléments avec budgets, coûts réels, provision, un montant en millions, une baseline prise avant des dépassements, 4 conflits voulus | B13, et tout parcours sur un grand projet |
 | `projet-noms-pieges.json` | Trois tâches dont le nom ressemble à du code (`<img onerror…>`, `=1+1`, guillemets) | G12 7, G15 6 |
 | `projet-1000-taches.json` | 1 000 tâches fictives liées, pour la fluidité | G15 7 |
-| `budget-*.json`, `refus-*.json`, `tableur-montants.csv` | Budget (partie B) | B |
+| `budget-*.json`, `refus-montant-*.json`, `refus-jalon-avec-montant.json`, `tableur-montants.csv` | Budget (partie B) | B |
 | `valeur-acquise-passe.json` | Projet daté de 2025 : tout est planifié, avancement 55 %, CPI 1,16, SPI 0,55, ETC saisi | B16, B19, B20 |
 | `valeur-acquise-futur.json` | Projet daté de 2035 : rien n'est encore planifié, SPI « non calculable », CPI 0,50 | B17 |
 | `colonnes-personnalisees.json` | Projet de 2025 sans montant, dont la liste affiche six colonnes dans un ordre choisi (Activité, N°, Début, Fin, Statut, Budget) | Colonnes 1 |
 | `valeur-acquise-derive.json` | Projet de 2025 avec deux baselines (initiale et replanifiée), une tâche ajoutée depuis | B15, B18 |
+| `taux-profils-base.json` | Trois tâches, deux profils de coût (Analyste 400,00 € et Développeur 450,00 € par jour), BAC saisi 14 500,00 €, coût des ressources 13 000,00 € | Taux 2 à 4, 7, 9 |
+| `taux-historique.json` | Un profil dont le taux passe de 400,00 € à 420,00 € le 08/01/2026, et un prestataire externe à taux nominatif de 700,00 € | Taux 5, 7 |
+| `taux-sans-taux.json` | Trois ressources dont deux sans taux (un profil sans ligne de taux, une ressource sans profil) | Taux 6 |
+| `refus-taux-negatif.json`, `refus-taux-profil-inconnu.json` | Deux fichiers refusés : taux négatif, profil qui n'existe pas | Taux 8 |
 
 ### Quand rejouer quoi
 
@@ -53,7 +58,8 @@ comportement existant.
 | Le calcul des dates, des liens, du calendrier | G2, G4, G9 |
 | Les ressources, la charge, le nivellement | G5, G6 |
 | La liste, la grille, les gestes | G3, G6, G7, Colonnes 1 |
-| Les fichiers (export, import, chiffrement) | G12, G13 |
+| Les fichiers (export, import, chiffrement) | G12, G13, Taux 7 |
+| Les ressources, leurs taux et le coût | G5, Taux 1 à 10 |
 | Le tableau de bord, le rapport, l'impression | G10, G11 |
 | L'interface en général (thème, langue, clavier, accessibilité) | G14, G15 |
 
@@ -376,7 +382,7 @@ Départ : `projet-exemple.json` ouvert.
 
 ## Partie B — Mises à jour : Budget, étapes A et B
 
-*Étape B (valeur acquise) : parcours Budget 15 à 20, fichiers `valeur-acquise-*.json`, exigences EF-131 à EF-141, RG-44 à RG-51, scénarios R-80 à R-82 et R-85 à R-88.*
+*Étape B (valeur acquise) : parcours Budget 15 à 20, fichiers `valeur-acquise-*.json`, exigences EF-131 à EF-142, RG-44 à RG-51, scénarios R-80 à R-82 et R-85 à R-88.*
 
 Exigences : EF-112 à EF-127, RG-35 à RG-43. Scénarios : R-71 à R-84.
 Fichiers (dans `tests/fixtures/`) : `budget-base.json`, `budget-avec-baseline.json`, `budget-montants-geants.json`, `budget-sans-montant.json`,
@@ -456,7 +462,8 @@ Départ : `budget-base.json` ouvert.
 
 - [ ] 1. Cliquez **Masquer les montants** (barre du haut). *Attendu :* le bouton paraît enfoncé ; la colonne
   affiche `••••` partout ; aucun chiffre de montant n'est visible.
-- [ ] 2. Ouvrez la fiche d'Etude. *Attendu :* les champs budget et coût réel sont **désactivés**.
+- [ ] 2. Ouvrez la fiche d'Etude. *Attendu :* budget et coût réel affichent `••••` et ne se modifient pas. Le détail (texte lu
+  « montant masqué », fenêtre du projet, taux) est validé par la fiche [`recettes/montants-masques-texte.md`](recettes/montants-masques-texte.md).
 - [ ] 3. Ouvrez le tableau de bord, onglet Budget. *Attendu :* tuiles, tableau des catégories et valeurs de la
   courbe sont masqués.
 - [ ] 4. Rechargez la page (F5). *Attendu :* le masquage est conservé (réglage mémorisé sur votre poste).
@@ -621,7 +628,7 @@ Départ : ouvrez `valeur-acquise-futur.json` (projet daté de 2035), onglet **Bu
 - [ ] 2. Dans le tableau des prévisions, la ligne AC + ETC dit « non calculable (reste à faire non saisi) ».
 - [ ] 3. Le diagramme CPI / SPI n'a pas de point courant et sa description dit que la position n'est pas calculable.
 
-### Budget 18 — Référence : baseline ou planning actuel (EF-131, RG-44, RG-47, R-87)
+### Budget 18 — Référence : baseline ou planning actuel (EF-132, RG-44, RG-47, R-87)
 
 Départ : ouvrez `valeur-acquise-derive.json`, onglet **Budget**. (La tâche « Recette » a été ajoutée depuis la baseline initiale ; « Realisation » a changé de budget et de durée.)
 
@@ -635,7 +642,7 @@ Départ : `valeur-acquise-passe.json`, **Projet** (clic sur le nom du projet).
 
 - [ ] 1. Dans le groupe **Valeur acquise**, mettez le seuil vert à `80` et le seuil rouge à `90`, **Enregistrer**. *Attendu :* refus avec un message (le seuil rouge ne dépasse pas le vert), le champ fautif reçoit le focus.
 - [ ] 2. Mettez vert `120`, rouge `110`, vide l'ETC, **Enregistrer**. *Attendu :* onglet Budget : CPI `1,16` passe à « ▲ à surveiller » ; la ligne AC + ETC devient « non calculable ».
-- [ ] 3. Saisissez un ETC de `50`, enregistrez. *Attendu :* AC + ETC = `240,00 €`. Avec **Masquer les montants**, le champ ETC est désactivé et affiche `••••`.
+- [ ] 3. Saisissez un ETC de `50`, enregistrez. *Attendu :* AC + ETC = `240,00 €`. Avec **Masquer les montants**, l'ETC affiche `••••` et ne se modifie pas (détail : fiche `recettes/montants-masques-texte.md`).
 - [ ] 4. Barre du haut, **Annuler**. *Attendu :* les seuils reviennent à leur valeur précédente.
 
 ### Budget 20 — Points de situation (EF-141, RG-51, R-88)
@@ -647,6 +654,11 @@ Départ : `valeur-acquise-passe.json`, onglet **Budget**, section **Points de si
 - [ ] 3. Enregistrez un point, puis **Exporter** sans montants et réimportez le fichier. *Attendu :* le projet n'a plus aucun montant, mais l'onglet **Budget** du tableau de bord reste présent grâce au point de situation ; dans **Points de situation**, la ligne garde sa date, son libellé, CPI `1,16` et SPI `0,55` (PV, EV, AC et ETC ne sont plus dans le fichier). Un projet sans montant et sans point n'a pas d'onglet Budget.
 - [ ] 4. **Rapport d'état** : *Attendu :* le bloc Budget affiche CPI et SPI avec leur voyant, sans aucun montant ; en cochant « Inclure les montants », PV, EV, AC, CV, SV et l'EAC (BAC / CPI) s'ajoutent.
 - [ ] 5. Aucun point ne se crée tout seul : rouvrez le projet, la liste est telle que vous l'avez laissée.
+
+### Budget 21 — Courbes PV / EV / AC et rapport avec des points seuls (EF-151, RG-59, R-101)
+
+Parcours remplacé par deux fiches courtes (règle du 4 novembre 2026) : `docs/recettes/courbes-pv-ev-ac.md` et
+`docs/recettes/rapport-valeur-acquise-points-seuls.md` (index : `docs/recettes/README.md`).
 
 ## Partie B — Colonnes de la liste
 
@@ -680,18 +692,8 @@ Départ : ouvrez `colonnes-personnalisees.json` (projet fictif sans montant dont
 - [ ] 12. Clavier : dans la fenêtre, Tab parcourt cases et boutons ; Espace coche ; Entrée active ↑ et ↓ ; Échap ferme
   et rend le focus à **Colonnes…**.
 
-### Clic juste après une saisie (correctif du 4 novembre 2026, PCA §6) — à faire dans Safari ou sur iPad
-*Exigences : EX-16 ; journal C du 4 novembre 2026.*
+## Partie B — Taux des ressources (étape C)
 
-- [ ] 1. *État de départ :* GanttPro ouvert dans Safari (ou sur iPad), projet quelconque, thème clair.
-- [ ] 2. Cliquez dans la **date de début** du projet et changez-la.
-- [ ] 3. Sans rien faire d'autre, cliquez **une seule fois** sur le bouton **Thème**. *Attendu :* le thème change au premier clic.
-- [ ] 4. Même essai avec **Langue**, **Liens** et le bouton de la liste. *Attendu :* chacun réagit au premier clic.
-
-### Contrôle final de la mise à jour
-
-- [ ] Aucune erreur visible, aucun message inattendu pendant les parcours.
-- [ ] Navigation au clavier possible dans les nouvelles fenêtres et l'onglet Budget ; thème sombre lisible.
-- [ ] Rien ne part vers l'extérieur (l'application fonctionne hors connexion).
-
-Validé par : ______________________  Date : ____ / ____ / ________
+La recette de l'étape C est désormais en **fiches courtes** dans `docs/recettes/` (10 étapes et 15 minutes au plus chacune) :
+voir `docs/recettes/README.md` (index, ordre conseillé, statut). Fiches « Taux 1 » à « Taux 14 », puis « Taux 15 — Contrôle final de la mise à jour ».
+Exigences : EF-147 à EF-150, RG-54 à RG-58, EX-41. Scénarios : R-92 à R-100. Fichiers d'essai : `tests/fixtures/taux-*.json`, `refus-taux-*.json`.

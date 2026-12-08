@@ -4,32 +4,34 @@
  * « •••• » (nom accessible « montant masqué »), sans toucher aux données ni aux fichiers (RG-41).
  *
  * Appelle : App, Budget, I18n
- * Appelée par : 50-render.js, 64-bulk.js, 70-windows.js, 72-baselines.js, 76-budget.js, 77-report.js, 78-print.js,
- *   80-files.js, Editor, Tooltip
+ * Appelée par : 50-render.js, 64-bulk.js, 70-windows.js, 71-rates.js, 71-resource-sheet.js, 72-baselines.js,
+ *   76-budget.js, 77-report.js, 78-print.js, 80-files.js, Editor, Tooltip
  */
 const Money = (() => {
   const DOTS = '••••';
   /**
    * Appelle : aucune
-   * Appelée par : bulkWindow(), Editor.budgetEditor(), Editor.validate(), Money.opts(), sheetWizard()
+   * Appelée par : action « rlField », bulkWindow(), Editor.budgetEditor(), Editor.validate(), Money.opts(),
+   *   rateLinesEditor(), sheetWizard()
    */
   const symbol = () => (App.project && App.project.currency) || '€';
   /**
    * Appelle : aucune
-   * Appelée par : bulkWindow(), Editor.budgetEditor(), Editor.validate(), editProjectWindow(), Money.node(),
-   *   Money.spoken(), Money.text()
+   * Appelée par : action « rlAdd », action « rlField », action « rlRemove », action « rsOwnClear », bulkWindow(),
+   *   Editor.budgetEditor(), Editor.validate(), editProjectWindow(), Money.node(), Money.text(), rateLinesEditor(),
+   *   resourceCostSection()
    */
   const masked = () => !!App.maskAmounts;
   /**
    * Appelle : I18n.getLang(), Money.symbol()
-   * Appelée par : Money.node(), Money.plain(), Money.spoken(), Money.text()
+   * Appelée par : Money.node(), Money.plain(), Money.text()
    */
   const opts = () => ({ lang: I18n.getLang(), symbol: symbol() });
 
   /**
    * Texte brut (infobulles, annonces) : « •••• » si masqué.
    * Appelle : Budget.format(), Budget.formatCompact(), Money.masked(), Money.opts()
-   * Appelée par : Editor.summaryText(), paintBudget()
+   * Appelée par : Editor.summaryText(), moneyAxis(), paintBudget(), paintEvmCurves()
    */
   function text(cents, { compact = false } = {}) {
     if (masked()) return DOTS;
@@ -43,18 +45,12 @@ const Money = (() => {
   function plain(cents, { compact = false } = {}) {
     return compact ? Budget.formatCompact(cents, opts()) : Budget.format(cents, opts());
   }
-  /**
-   * Texte pour un lecteur d'écran : le montant complet, ou « montant masqué ».
-   * Appelle : Budget.format(), I18n.t(), Money.masked(), Money.opts()
-   * Appelée par : aucune dans le code (point d'entrée ou appel dynamique)
-   */
-  const spoken = cents => (masked() ? I18n.t('amt.masked') : Budget.format(cents, opts()));
 
   /**
    * Nœud d'un montant. Masqué : « •••• » visible, « montant masqué » pour les lecteurs d'écran. Compact : le texte
    * abrégé est visible et le lecteur d'écran lit ce texte puis le montant complet entre parenthèses (RG-43).
    * Appelle : Budget.format(), Budget.formatCompact(), h(), I18n.t(), Money.masked(), Money.opts()
-   * Appelée par : baselinesWindow(), lineNode(), moneyCell(), paintBudget(), paintEvm(), Tooltip.show()
+   * Appelée par : 14 fonctions (usage général)
    */
   function node(cents, { compact = false, cls = '' } = {}) {
     if (masked()) return h('span', { class: ['money', 'masked', cls] }, h('span', { aria: { hidden: 'true' }, text: DOTS }), h('span', { class: 'sr-only', text: I18n.t('amt.masked') }));
@@ -63,7 +59,20 @@ const Money = (() => {
     return h('span', { class: ['money', 'compact', cls] }, shown, h('span', { class: 'sr-only', text: ` (${Budget.format(cents, opts())})` }));
   }
 
-  return { DOTS, symbol, masked, text, plain, spoken, node };
+  /**
+   * Champ de montant pendant le masquage (EF-125, décision du 3 novembre 2026) : un texte « •••• » lu « montant masqué »,
+   * même rendu que Money.node(), à la place d'un champ désactivé qui contiendrait « •••• ». <output> est un élément
+   * « étiquetable » : le <label for> du champ reste relié et nomme la valeur. Il n'est pas focalisable, comme le champ
+   * désactivé qu'il remplace. aria-live="off" : <output> est une région « status », rien n'est annoncé quand la fenêtre
+   * est redessinée. attrs : id, aria (label, describedby).
+   * Appelle : h(), Money.node()
+   * Appelée par : Editor.budgetEditor(), editProjectWindow(), rateLinesEditor()
+   */
+  function field(attrs = {}) {
+    return h('output', { ...attrs, class: 'masked-field', aria: { ...(attrs.aria || {}), live: 'off' } }, node(0));
+  }
+
+  return { symbol, masked, text, plain, node, field };
 })();
 
 /**

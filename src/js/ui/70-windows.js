@@ -2,7 +2,7 @@
 
 /**
  * Appelle : $(), Budget.format(), Budget.parse(), Budget.toInput(), commit(), Dialog.open(), h(), I18n.getLang(),
- *   Money.masked(), t()
+ *   Money.field(), Money.masked(), t()
  * Appelée par : action « editProject »
  */
 async function editProjectWindow() {
@@ -16,7 +16,9 @@ async function editProjectWindow() {
   // Budget (EF-114) : symbole de la devise, unique pour le projet et sans conversion, et provision globale.
   const masked = Money.masked();
   const currency = h('input', { type: 'text', id: 'p-currency', value: p.currency || '€', maxlength: Model.LIMITS.currency, autocomplete: 'off', aria: { describedby: 'p-currency-err' } });
-  const provision = h('input', { type: 'text', id: 'p-provision', value: masked ? Money.DOTS : Budget.toInput(p.provision || 0, I18n.getLang()), inputmode: 'decimal', autocomplete: 'off', disabled: masked, aria: { describedby: 'p-provision-err' } });
+  // Masqué : un texte « •••• » (Money.field) relié à son étiquette, à la place du champ (EF-125).
+  const provision = masked ? Money.field({ id: 'p-provision' })
+    : h('input', { type: 'text', id: 'p-provision', value: Budget.toInput(p.provision || 0, I18n.getLang()), inputmode: 'decimal', autocomplete: 'off', aria: { describedby: 'p-provision-err' } });
   const budgetBox = h('fieldset', { class: 'sub' }, h('legend', { text: t('f.budgetGroup') }),
     h('p', { class: 'hint', text: t('proj.budgetNote') }),
     h('div', { class: 'field' }, h('label', { for: 'p-currency', text: t('proj.currency') }), currency, h('p', { class: 'field-error', id: 'p-currency-err', hidden: true })),
@@ -25,7 +27,8 @@ async function editProjectWindow() {
   // Valeur acquise : seuils des voyants CPI / SPI (en %) et reste à faire estimé (ETC), propres au projet.
   const evmGreen = h('input', { type: 'text', id: 'p-evmgreen', value: String(p.evmGreen), inputmode: 'numeric', autocomplete: 'off', aria: { describedby: 'p-evm-err' } });
   const evmRed = h('input', { type: 'text', id: 'p-evmred', value: String(p.evmRed), inputmode: 'numeric', autocomplete: 'off', aria: { describedby: 'p-evm-err' } });
-  const etc = h('input', { type: 'text', id: 'p-etc', value: masked ? Money.DOTS : (p.etc == null ? '' : Budget.toInput(p.etc, I18n.getLang())), inputmode: 'decimal', autocomplete: 'off', disabled: masked, aria: { describedby: 'p-etc-err' } });
+  const etc = masked ? Money.field({ id: 'p-etc' })
+    : h('input', { type: 'text', id: 'p-etc', value: p.etc == null ? '' : Budget.toInput(p.etc, I18n.getLang()), inputmode: 'decimal', autocomplete: 'off', aria: { describedby: 'p-etc-err' } });
   const evmBox = h('fieldset', { class: 'sub' }, h('legend', { text: t('proj.evmGroup') }),
     h('p', { class: 'hint', text: t('proj.evmNote') }),
     h('div', { class: 'field' }, h('label', { for: 'p-evmgreen', text: t('proj.evmGreen') }), evmGreen),
@@ -96,7 +99,8 @@ async function editProjectWindow() {
 /**
  * Contrôle d'un nom de ressource ou de catégorie : obligatoire, 100 caractères, unique (casse ignorée).
  * Appelle : t()
- * Appelée par : action « catAdd », action « catField », action « resAdd », action « resField »
+ * Appelée par : action « catAdd », action « catField », action « profAdd », action « profName », action « resAdd »,
+ *   action « resField »
  */
 function nameError(list, id, value, label) {
   const v = value.trim();
@@ -106,17 +110,18 @@ function nameError(list, id, value, label) {
 }
 
 /**
- * Appelle : clear(), Dialog.open(), h(), safeColor(), t()
+ * Appelle : clear(), Dialog.open(), h(), profileSelect(), Rates.inUse(), rateTodayNode(), safeColor(), t()
  * Appelée par : action « openResources », action « resAdd », action « resDelete », action « resField »,
- *   resourceSheet()
+ *   profilesWindow(), refreshRateViews(), resourceSheet()
  */
 function resourcesWindow() {
   const body = h('div', { id: 'res-win' });
   const paint = () => {
     clear(body);
     body.append(h('p', { class: 'hint', text: t('res.privacy') }));
+    const showRates = Rates.inUse(App.project); // étape C : rien de nouveau tant que le projet n'a ni profil ni taux (EF-147)
     const table = h('table', { class: 'manage' },
-      h('thead', {}, h('tr', {}, [t('res.name'), t('res.role'), t('res.capacity'), t('res.color'), '', ''].map(x => h('th', { scope: 'col', text: x })))));
+      h('thead', {}, h('tr', {}, [t('res.name'), t('res.role'), t('res.capacity'), t('res.color'), ...(showRates ? [t('rt.profile'), t('rt.rateCol')] : []), '', ''].map(x => h('th', { scope: 'col', text: x })))));
     const tb = h('tbody');
     App.project.resources.forEach(r => {
       const used = App.project.tasks.filter(x => x.assign.some(a => a.res === r.id)).length;
@@ -127,18 +132,20 @@ function resourcesWindow() {
         Model.PALETTE.map((c, i) => h('option', { value: c, selected: c === r.color }, t('color.pick', { n: i + 1 }))));
       const sw = h('span', { class: 'swatch', aria: { hidden: 'true' } }); sw.style.setProperty('background', safeColor(r.color));
       tb.append(h('tr', {},
-        h('td', {}, nameIn, h('p', { class: 'field-error', id: 'rerr-' + r.id, hidden: true })),
+        h('td', {}, nameIn, h('p', { class: 'field-error', id: 'rerr-' + r.id, role: 'alert', hidden: true })),
         h('td', {}, roleIn), h('td', {}, capIn), h('td', {}, sw, color),
+        showRates ? h('td', {}, profileSelect(r)) : null, showRates ? h('td', {}, rateTodayNode(r)) : null,
         h('td', { text: t('res.tasks', { count: used }) }),
         h('td', {}, h('button', { type: 'button', data: { click: 'openResourceSheet', arg: r.id } }, `${t('rs.open')} ${r.name}`),
           ' ', h('button', { type: 'button', class: 'danger', data: { click: 'resDelete', arg: r.id } }, `${t('edit.delete')} ${r.name}`))));
     });
     table.append(tb);
-    body.append(table, h('button', { type: 'button', data: { click: 'resAdd' } }, t('res.add')));
+    body.append(table, h('button', { type: 'button', data: { click: 'resAdd' } }, t('res.add')), ' ',
+      h('button', { type: 'button', id: 'btn-profiles', data: { click: 'openProfiles' } }, t('rt.open')));
   };
   resourcesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('dlg.resources'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('dlg.resources'), body: [body], size: 'wide', live: paint, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { resourcesWindow.paint = null; });
 }
 
@@ -181,7 +188,7 @@ action('resAdd', () => {
   const used = new Set(App.project.resources.map(r => r.color));
   const color = Model.PALETTE.find(c => !used.has(c)) || Model.PALETTE[0];
   let id = 1; while (resById('R' + id)) id++;
-  commit(p => p.resources.push({ id: 'R' + id, name, role: '', color, capacity: 100, absences: [] }));
+  commit(p => p.resources.push({ id: 'R' + id, name, role: '', color, capacity: 100, absences: [], profile: '', rates: [] }));
   resourcesWindow.paint && resourcesWindow.paint();
   const inputs = document.querySelectorAll('#res-win tbody tr:last-child input');
   if (inputs[0]) { inputs[0].focus(); inputs[0].select(); }
@@ -232,7 +239,7 @@ function categoriesWindow() {
   };
   categoriesWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('dlg.categories'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  return Dialog.open({ title: t('dlg.categories'), body: [body], size: 'wide', live: paint, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { categoriesWindow.paint = null; });
 }
 
@@ -394,7 +401,7 @@ function tagsWindow() {
   };
   tagsWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('tags.title'), body: [body], actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
+  return Dialog.open({ title: t('tags.title'), body: [body], live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
 }
 /**
  * Appelle : tagsWindow()
