@@ -73,6 +73,7 @@ input.upper { text-transform: uppercase; font-family: 'Fira Code', monospace; }
 @media (max-width: 900px) { .disclosure { flex-wrap: wrap; } .disc-panel { position: static; flex-basis: 100%; min-width: 0; box-shadow: none; } }
 .disc-panel .field-inline { justify-content: space-between; color: var(--text); }
 .brand { font-size: 1.15rem; letter-spacing: .02em; }
+:is(.tbar, #viewbar) :is(span, label)[data-i18n] { display: inline-block; } /* largeur réservée possible (EF-158) */
 .project-label { font-weight: 600; background: transparent; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* nom complet dans le nom accessible */
 .field-inline { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); }
 .field-inline { flex-wrap: wrap; max-width: 100%; }

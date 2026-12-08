@@ -235,7 +235,7 @@ function initKeyboard() {
 }
 
 /**
- * Appelle : 28 fonctions
+ * Appelle : 29 fonctions
  * Appelée par : (initialisation de 99-main.js)
  */
 function init() {
@@ -246,6 +246,7 @@ function init() {
   App.maskAmounts = Settings.get('mask') === 'on';
   initActions();
   initDisclosures();
+  initLabelWidths();
   initKeyboard();
   Tooltip.init();
   initViewbar();

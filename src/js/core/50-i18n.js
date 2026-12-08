@@ -4,7 +4,7 @@
  * affiche toujours le résultat par textContent, jamais par innerHTML.
  *
  * Appelle : Dates
- * Appelée par : 29 modules et fichiers (voir Architecture.md)
+ * Appelée par : 30 modules et fichiers (voir Architecture.md)
  */
 const I18n = (() => {
   const FR = {
@@ -1069,13 +1069,13 @@ const I18n = (() => {
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
    * Appelle : aucune
-   * Appelée par : 16 fonctions (usage général)
+   * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
    * Appelle : aucune
-   * Appelée par : I18n.t()
+   * Appelée par : I18n.tIn()
    */
   function fill(str, params) {
     return str.replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -1083,16 +1083,25 @@ const I18n = (() => {
 
   /**
    * Message traduit. Une entrée {one, other} choisit selon params.count.
-   * Appelle : I18n.fill()
+   * Appelle : I18n.tIn()
    * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(), t()
    */
-  function t(key, params = {}) {
-    let v = CATALOGS[lang][key];
+  function t(key, params = {}) { return tIn(lang, key, params); }
+
+  /**
+   * Message traduit dans la langue l (« fr » ou « en »), quelle que soit la langue choisie. Sert à mesurer la largeur
+   * d'un libellé dans chaque langue (EF-158) ; une langue inconnue se lit comme le français.
+   * Appelle : I18n.fill()
+   * Appelée par : I18n.t(), labelVariants()
+   */
+  function tIn(l, key, params = {}) {
+    const cat = CATALOGS[l] || FR;
+    let v = cat[key];
     if (v === undefined) v = FR[key];
     if (v === undefined) return key;
     if (typeof v === 'object') {
       const n = Number(params.count) || 0;
-      const one = lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1;
+      const one = l === 'en' ? Math.abs(n) === 1 : Math.abs(n) < 2;
       v = one ? v.one : v.other;
     }
     return fill(v, params);
@@ -1210,5 +1219,5 @@ const I18n = (() => {
    * Appelée par : calPreview()
    */
   const monthName = m => MONTHS[lang][m - 1];
-  return { dateTime, dayName, monthName, t, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
+  return { dateTime, dayName, monthName, t, tIn, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
 })();

@@ -22,6 +22,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   commandes (Créer, Projet, Suivi, Charge), barre « Affichage » (recherche, liens, montants, zoom, liste et « Colonnes ▾ »,
   plein écran). Groupes `role="group"` nommés (FR/EN), plus de `nav` de commandes ; listes dépliantes au motif
   « disclosure » (nouveau module `src/js/ui/51-disclosure.js`). Libellés de création raccourcis (« + Tâche »).
+- **Changer de langue ne déplace pas les boutons** (EF-158, A.9 ligne 8, écart de recette du 8 décembre 2026) : chaque
+  libellé des barres réserve la largeur de sa traduction la plus longue, mesurée dans la page (nouveau module
+  `src/js/ui/53-labelwidth.js`, `I18n.tIn()`), au lancement et au changement de langue seulement.
 - **Hauteur réglable entre le planning et la légende** (EF-157, A.9 ligne 6, décision E7) : barre horizontale à faire
   glisser, au clavier par les flèches haut et bas, double-clic ou Début pour la hauteur automatique ; planning d'au moins
   200 px, légende d'au moins une ligne ; réglage de la session, non enregistré. Le plafond automatique de la légende
@@ -70,6 +73,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   moteur trouvé ; aucun changement de code livré.
 
 ### Documentation et organisation
+- **Smartphone hors périmètre pour le moment** (décision du propriétaire du produit du 8 décembre 2026, journal C.1) :
+  GanttPro vise l'ordinateur et la tablette (EX-16) ; sur téléphone, consultation seulement. README (compatibilité) mis à
+  jour ; aucun changement de code.
 - **Premier test de restauration du PCA** (contrôle sur clone neuf, Windows) et **mesure d'EX-15 sans `PERF_FACTOR`** : résultats, écarts et corrections proposées dans `PCA.md` §5 ; ligne n° 5 de l'annexe C.2 mise à jour. Aucun code ni seuil modifié.
 - **Plan d'audit RGAA 4.1** (`docs/plan-audit-rgaa.md`, EX-05, écart C.2 n° 4) : périmètre et échantillon de 24 écrans avec
   fichiers d'essai, méthode par thématique (axe-core / manuel / non applicable), protocole manuel (NVDA, clavier, zoom,

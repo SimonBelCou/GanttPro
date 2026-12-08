@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JwYO7Fy5y0gjSn9ICVTZ25Y8DhHzi1uloBJMpxevqj8='; style-src 'sha256-yf0mteIR5sQ+czNqbYN5ipxNcFURQNadpFpQa23tkcU='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Stj86b0MeOoLdQ6/UcqYH3ktToVrhcCDd5BXdJbmLz8='; style-src 'sha256-PyF5q8279spMSDruJb0Hw2o5xJ2orX0yh5SpOE3p4kk='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -89,6 +89,7 @@ input.upper { text-transform: uppercase; font-family: 'Fira Code', monospace; }
 @media (max-width: 900px) { .disclosure { flex-wrap: wrap; } .disc-panel { position: static; flex-basis: 100%; min-width: 0; box-shadow: none; } }
 .disc-panel .field-inline { justify-content: space-between; color: var(--text); }
 .brand { font-size: 1.15rem; letter-spacing: .02em; }
+:is(.tbar, #viewbar) :is(span, label)[data-i18n] { display: inline-block; } /* largeur réservée possible (EF-158) */
 .project-label { font-weight: 600; background: transparent; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* nom complet dans le nom accessible */
 .field-inline { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); }
 .field-inline { flex-wrap: wrap; max-width: 100%; }
@@ -3424,7 +3425,7 @@ const Rates = (() => {
  * affiche toujours le résultat par textContent, jamais par innerHTML.
  *
  * Appelle : Dates
- * Appelée par : 29 modules et fichiers (voir Architecture.md)
+ * Appelée par : 30 modules et fichiers (voir Architecture.md)
  */
 const I18n = (() => {
   const FR = {
@@ -4489,13 +4490,13 @@ const I18n = (() => {
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
    * Appelle : aucune
-   * Appelée par : 16 fonctions (usage général)
+   * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
    * Appelle : aucune
-   * Appelée par : I18n.t()
+   * Appelée par : I18n.tIn()
    */
   function fill(str, params) {
     return str.replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -4503,16 +4504,25 @@ const I18n = (() => {
 
   /**
    * Message traduit. Une entrée {one, other} choisit selon params.count.
-   * Appelle : I18n.fill()
+   * Appelle : I18n.tIn()
    * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(), t()
    */
-  function t(key, params = {}) {
-    let v = CATALOGS[lang][key];
+  function t(key, params = {}) { return tIn(lang, key, params); }
+
+  /**
+   * Message traduit dans la langue l (« fr » ou « en »), quelle que soit la langue choisie. Sert à mesurer la largeur
+   * d'un libellé dans chaque langue (EF-158) ; une langue inconnue se lit comme le français.
+   * Appelle : I18n.fill()
+   * Appelée par : I18n.t(), labelVariants()
+   */
+  function tIn(l, key, params = {}) {
+    const cat = CATALOGS[l] || FR;
+    let v = cat[key];
     if (v === undefined) v = FR[key];
     if (v === undefined) return key;
     if (typeof v === 'object') {
       const n = Number(params.count) || 0;
-      const one = lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1;
+      const one = l === 'en' ? Math.abs(n) === 1 : Math.abs(n) < 2;
       v = one ? v.one : v.other;
     }
     return fill(v, params);
@@ -4630,7 +4640,7 @@ const I18n = (() => {
    * Appelée par : calPreview()
    */
   const monthName = m => MONTHS[lang][m - 1];
-  return { dateTime, dayName, monthName, t, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
+  return { dateTime, dayName, monthName, t, tIn, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
 })();
 
 // ── js/core/55-errlog.js ──
@@ -7600,7 +7610,7 @@ function render() {
   applyShortcutTips();
 }
 /**
- * Appelle : 16 fonctions
+ * Appelle : 17 fonctions
  * Appelée par : render()
  */
 function renderAll() {
@@ -7616,6 +7626,7 @@ function renderAll() {
   renderViewbar(items);
   renderSelbar();
   renderListToggle();
+  reserveLabelWidths(false); // après les textes des barres, avant les mesures de la mise en page
   renderList(items, fl);
   renderGantt(items, fl);
   refreshLayout();
@@ -7911,6 +7922,86 @@ function initViewbar() {
     const inField = ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable]');
     if (ev.key === '/' && !inField && !document.querySelector('dialog[open]')) { ev.preventDefault(); $('search').focus(); }
   });
+}
+
+// ── js/ui/53-labelwidth.js ──
+/*
+ * Largeur réservée des libellés des barres (EF-158) : à largeur de fenêtre égale, changer de langue ne déplace aucun
+ * bouton ni contrôle des barres du haut et de la barre « Affichage ». Chaque libellé reçoit la largeur de sa traduction
+ * la plus longue (français ou anglais), mesurée dans la page et non codée en dur : les libellés gardent leur police, leur
+ * marge et leur flèche « ▾ ». La largeur est posée en em (style.setProperty, pas d'attribut style) : elle suit le zoom du
+ * texte. Les barres peuvent toujours passer à la ligne (petits écrans, zoom de 200 %, RGAA 10.11).
+ * Coût : quelques mises en page forcées, seulement au lancement, au chargement des polices et au changement de langue,
+ * jamais à chaque affichage (EX-25). Les textes essayés sont remis aussitôt, avant tout affichage à l'écran.
+ */
+let labelWidthsLang = null; // langue pour laquelle les largeurs ont été posées
+const LABEL_LANGS = ['fr', 'en'];
+// Libellés écrits par le code (et non par data-i18n) : toutes leurs formes possibles, dans une langue donnée (tr).
+const LABEL_FORMS = {
+  'btn-theme': tr => ['system', 'light', 'dark'].map(x => tr('top.theme', { theme: tr('theme.' + x) })),
+  'btn-lang': tr => [tr('top.lang')],
+  'btn-links': tr => ['on', 'off'].map(s => tr('top.links', { state: tr('state.' + s) })),
+  'btn-list': tr => [tr('view.listShow'), tr('view.listHide')],
+};
+
+/**
+ * Textes possibles d'un libellé dans toutes les langues ; tableau vide si le libellé n'est pas traduit.
+ * Appelle : I18n.tIn()
+ * Appelée par : reserveLabelWidths()
+ */
+function labelVariants(el) {
+  const forms = LABEL_FORMS[el.id];
+  if (forms) return LABEL_LANGS.flatMap(l => forms((k, p) => I18n.tIn(l, k, p)));
+  return el.dataset.i18n ? LABEL_LANGS.map(l => I18n.tIn(l, el.dataset.i18n)) : [];
+}
+
+/**
+ * Pose sur chaque libellé des barres la largeur de sa forme la plus longue. Une option de liste mesure sa liste.
+ * Un bouton masqué par son attribut hidden (« Résoudre », retour à la page d'accueil…) est montré le temps de la mesure,
+ * pour avoir sa largeur le jour où il apparaît ; un libellé sans boîte (barre masquée) garde sa largeur précédente.
+ * Toutes les écritures sont groupées, puis toutes les lectures, à chaque tour (GR491_Frontend_9).
+ * force : remesurer même si la langue n'a pas changé (polices).
+ * Appelle : I18n.getLang(), labelVariants()
+ * Appelée par : initLabelWidths(), renderAll()
+ */
+function reserveLabelWidths(force) {
+  if (!force && labelWidthsLang === I18n.getLang()) return;
+  labelWidthsLang = I18n.getLang();
+  const items = [];
+  for (const bar of document.querySelectorAll('header.topbar .tbar, #viewbar')) {
+    for (const el of bar.querySelectorAll('[data-i18n], [id]')) {
+      if (el.closest('.disc-panel')) continue; // listes dépliantes : posées par-dessus, elles ne poussent rien
+      const texts = labelVariants(el);
+      if (!texts.length) continue;
+      items.push({ el, box: el.tagName === 'OPTION' ? el.parentElement : el, texts, keep: el.textContent });
+    }
+  }
+  const boxes = new Map(); // boîte mesurée → { w : largeur maximale en px, em : taille de police, was : réserve précédente }
+  for (const it of items) {
+    if (boxes.has(it.box)) continue;
+    boxes.set(it.box, { w: 0, em: parseFloat(getComputedStyle(it.box).fontSize), was: it.box.style.getPropertyValue('min-inline-size'), hid: it.box.hidden });
+  }
+  for (const [box, b] of boxes) { box.style.removeProperty('min-inline-size'); if (b.hid) box.hidden = false; }
+  const rounds = Math.max(0, ...items.map(it => it.texts.length));
+  for (let k = 0; k < rounds; k++) {
+    for (const it of items) if (k < it.texts.length) it.el.textContent = it.texts[k]; // la dernière forme reste en place
+    for (const [box, b] of boxes) b.w = Math.max(b.w, box.getBoundingClientRect().width);
+  }
+  for (const it of items) it.el.textContent = it.keep;
+  for (const [box, b] of boxes) {
+    if (b.hid) box.hidden = true;
+    const v = b.w > 0 && b.em > 0 ? (b.w / b.em).toFixed(4) + 'em' : b.was;
+    if (v) box.style.setProperty('min-inline-size', v);
+  }
+}
+
+/**
+ * Remesure une fois les polices intégrées prêtes : la première mesure peut précéder leur chargement.
+ * Appelle : reserveLabelWidths()
+ * Appelée par : init()
+ */
+function initLabelWidths() {
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => reserveLabelWidths(true));
 }
 
 // ── js/ui/55-tooltip.js ──
@@ -14209,7 +14300,7 @@ function initKeyboard() {
 }
 
 /**
- * Appelle : 28 fonctions
+ * Appelle : 29 fonctions
  * Appelée par : (initialisation de 99-main.js)
  */
 function init() {
@@ -14220,6 +14311,7 @@ function init() {
   App.maskAmounts = Settings.get('mask') === 'on';
   initActions();
   initDisclosures();
+  initLabelWidths();
   initKeyboard();
   Tooltip.init();
   initViewbar();

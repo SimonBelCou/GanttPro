@@ -301,6 +301,7 @@ Chaque fonction de niveau module, et chaque module, porte à la fin de son comme
 | `40-state.js` | `App` (état), `commit()`, `recompute()`, annulation (50 pas) |
 | `41-money.js` | Affichage des montants, masquage |
 | `50-render.js` | Barres du haut (états des boutons), chiffres, alertes, liste (une ligne par `listRow()`, valeurs communes dans `listContext()`), grille, légende ; `render()` et `renderAll()` |
+| `53-labelwidth.js` | Largeur réservée des libellés des barres (EF-158) : `reserveLabelWidths()` mesure chaque libellé dans ses deux langues (`I18n.tIn()`) et pose la plus grande largeur en em ; `initLabelWidths()` remesure après le chargement des polices |
 | `51-disclosure.js` | Listes dépliantes « Fichier ▾ » et « Colonnes ▾ » des barres (motif « disclosure », EF-156) : `toggleDisclosure`, `closeDisclosures()`, `initDisclosures()` |
 | `52-viewbar.js`, `55-tooltip.js` | Recherche et filtres ; infobulles |
 | `60-editor.js` à `66-layout.js` | Panneau d'édition, raccourcis, sélection, actions groupées, gestes, mise en page (séparateurs liste / Gantt et planning / légende avec un code commun `bindSeparator`, colonnes figées, plein écran, légende repliable en plein écran ; l'écran fixe est en CSS, `10-base.css`, la barre de la légende n'y pose qu'une variable `--legend-h`) |
@@ -321,6 +322,7 @@ Dépendance de l'interface vers le moteur : l'interface appelle le moteur, jamai
 | `40-state.js` | `Model`, `Schedule` |
 | `50-render.js` | `Budget`, `Columns`, `Dates`, `I18n`, `Metrics` |
 | `52-viewbar.js` | `Dates`, `I18n`, `View` |
+| `53-labelwidth.js` | `I18n` |
 | `55-tooltip.js` | `I18n` |
 | `62-shortcuts.js` | `Dates`, `I18n`, `Model`, `Schedule` |
 | `63-selection.js` | `Columns`, `Model` |

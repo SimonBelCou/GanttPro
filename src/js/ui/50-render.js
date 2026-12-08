@@ -705,7 +705,7 @@ function render() {
   applyShortcutTips();
 }
 /**
- * Appelle : 16 fonctions
+ * Appelle : 17 fonctions
  * Appelée par : render()
  */
 function renderAll() {
@@ -721,6 +721,7 @@ function renderAll() {
   renderViewbar(items);
   renderSelbar();
   renderListToggle();
+  reserveLabelWidths(false); // après les textes des barres, avant les mesures de la mise en page
   renderList(items, fl);
   renderGantt(items, fl);
   refreshLayout();

@@ -863,6 +863,24 @@ def main():
         check('thème sombre appliqué', pg.get_attribute('html', 'data-theme') == 'dark')
         axe_check(pg, 'vue principale en thème sombre')
 
+        # ── Changer de langue ne déplace pas les boutons (EF-158) ────────────────────────────
+        # À largeur égale, chaque contrôle des barres garde sa position (x, y, donc sa ligne) en français et en anglais.
+        BARS = """() => [...document.querySelectorAll('header.topbar :is(button, select, input, .g-label, h1, #project-label), #viewbar :is(button, select, input, .g-label, #view-count)')]
+          .filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect();
+            return [e.id || e.dataset.click + ':' + (e.dataset.arg || '') || e.textContent.trim(), Math.round(r.x), Math.round(r.y)]; })"""
+        for width in (1920, 1280, 1024):
+            pg.set_viewport_size({'width': width, 'height': 900}); pg.wait_for_timeout(150)
+            fr = pg.evaluate(BARS)
+            pg.click('#btn-lang'); pg.wait_for_timeout(150)
+            en = pg.evaluate(BARS)
+            pg.click('#btn-lang'); pg.wait_for_timeout(150)
+            moved = [(a[0], a[1:], b[1:]) for a, b in zip(fr, en) if abs(a[1] - b[1]) > 1 or abs(a[2] - b[2]) > 1]
+            check(f'EF-158 : à {width} px, changer de langue ne déplace aucun contrôle des barres ({len(fr)} contrôles)',
+                  len(fr) == len(en) and not moved, moved[:6])
+        hid = pg.evaluate("[...document.querySelectorAll('#btn-resolve, #btn-home')].map(b => [b.id, b.hidden, b.style.getPropertyValue('min-inline-size')])")
+        check('EF-158 : un bouton masqué au moment de la mesure a aussi sa largeur réservée', all(h[2].endswith('em') for h in hid), hid)
+        pg.set_viewport_size({'width': 1280, 'height': 900})
+
         check('aucune erreur JavaScript pendant le parcours', not errors and not csp, (errors, csp))
         browser.close()
 
