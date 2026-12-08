@@ -297,8 +297,8 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
 | Dépendances entre fonctions | `node tools/dependances.mjs` (écrit les commentaires et le graphe) · `--check` (CI) · test : `node --test tests/test_dependances.mjs` |
 | Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_clic_change.py`, `tests/test_v3_journal.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
-| Tester sous Firefox | `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py`, `BROWSER=firefox python3 tests/test_v3_journal.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
-| Tester sous WebKit | `BROWSER=webkit python3 tests/test_v3.py`, `BROWSER=webkit python3 tests/test_v3_espace.py` et `BROWSER=webkit python3 tests/test_v3_budget.py` (comme Firefox ; job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire) |
+| Tester sous Firefox | `BROWSER=firefox python3 <suite>` pour `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
+| Tester sous WebKit | `BROWSER=webkit python3 <suite>` pour les mêmes suites (job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire ; sans Mac, `python3 tools/recette_webkit.py` ouvre GanttPro dans ce WebKit pour une fiche de recette) |
 | Veille sécurité | voir §0 ; résultat dans `docs/veille-securite.md` |
 
 ### 13.3 Structure du code
@@ -343,8 +343,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
    puis `node tools/dependances.mjs` (commentaires « Appelle / Appelée par » et graphe) et `node --test tests/test_dependances.mjs`.
 3. `python3 tests/test_v3.py`, `python3 tests/test_v3_espace.py`, `python3 tests/test_v3_clic_change.py`, `python3 tests/test_v3_journal.py`, `python3 tests/test_v3_recette.py`, `python3 tests/test_v3_budget.py`, `python3 tests/test_v3_recette_manuelle.py`
    (`npm install --no-save axe-core@4.14.1 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
-   puis `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py`, `BROWSER=firefox python3 tests/test_v3_journal.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (Firefox, bloquant en CI),
-   puis `BROWSER=webkit python3 tests/test_v3.py`, `BROWSER=webkit python3 tests/test_v3_espace.py` et `BROWSER=webkit python3 tests/test_v3_budget.py` (WebKit, bloquant en CI).
+   puis, sous Firefox puis sous WebKit (bloquants en CI), `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` avec `BROWSER=firefox`, puis `BROWSER=webkit`.
 4. Une nouvelle exigence ou un défaut corrigé = un test de plus.
    `python3 tests/test_build.py` contrôle aussi l'injection de la version et `tools/version.py` ; `python3 tools/build.py
    --check` vérifie que `VERSION` concorde avec la première section datée de `CHANGELOG.md`.

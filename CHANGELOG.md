@@ -11,6 +11,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 ## Non publié
 
 ### Outils et CI
+- **Ménage du 8 décembre 2026** : documents remis à jour après les fusions du jour (état du chantier dans
+  `docs/reprise-budget.md`, écarts 3 et 10 de Specs C.2, commandes de test Firefox et WebKit alignées sur la CI dans
+  `CLAUDE.md` et `README.md`, branches remplacées par leurs numéros de PR) ; branches et copies de travail fusionnées supprimées.
 - **CI en Node 26 (LTS « Lithium »)** au lieu de Node 22, alignée sur le poste du propriétaire du produit ; outils de test
   mis à jour : **Playwright 1.65.3** (au lieu de 1.64.1) et **axe-core 4.14.1** (au lieu de 4.14.0), en CI et dans les
   commandes de `CLAUDE.md`, `README.md` et `PCA.md`. Veille du 8 décembre 2026.
@@ -28,7 +31,7 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   navigateur masque (« Script error. »). Elles sont notées `app.unexpected`, sans type ni origine, avec le bandeau
   (RG-63). Tests : `tests/test_v3_journal.py` ; fiche `docs/recettes/webkit-02-erreur-masquee.md`.
 
-### Ergonomie de l'écran principal (branche `claude/ergonomie-ecran-979ec7`)
+### Ergonomie de l'écran principal (PR #33)
 - **Légende fixée en bas de la fenêtre** (EF-155, A.9) : toujours visible et dépliée dans la vue normale, la liste et le
   Gantt prennent la hauteur restante ; défilement interne d'une légende ou d'une liste d'alertes longue ; repliable par son
   titre en plein écran du Gantt (`aria-expanded`). En CSS seul à partir de 901 × 560 px ; flux ordinaire en dessous (EX-04).

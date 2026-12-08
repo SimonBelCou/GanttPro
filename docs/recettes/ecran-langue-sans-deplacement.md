@@ -20,4 +20,4 @@ En cas d'écart : notez le numéro de l'étape, la largeur de la fenêtre, la la
 
 ## Références
 
-EF-158, EF-156 ; décision A.9 (ligne 8) et journal C.1 du 8 décembre 2026 ; écart noté sur la fiche `ecran-listes-fichier-et-colonnes.md`. Branche `claude/ergonomie-ecran-979ec7`.
+EF-158, EF-156 ; décision A.9 (ligne 8) et journal C.1 du 8 décembre 2026 ; écart noté sur la fiche `ecran-listes-fichier-et-colonnes.md`. PR #33.

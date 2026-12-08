@@ -108,6 +108,7 @@ Un défaut d'accessibilité ? Ouvrez une issue.
 GanttPro.html             ← Application livrée (assemblée par tools/build.py, ne pas modifier à la main)
 src/                      ← Sources : js/core (moteur), js/ui (interface), styles, index.html
 tools/build.py            ← Assemble GanttPro.html, calcule la CSP, refuse les constructions dangereuses
+tools/version.py          ← Concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette
 tools/dependances.mjs     ← Dépendances entre fonctions : commentaires « Appelle / Appelée par » et graphe (contrôlé en CI)
 tools/recette_webkit.py   ← Ouvre GanttPro dans une fenêtre WebKit pour faire la recette « Safari » sans Mac ni iPad
 tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium, Firefox, WebKit)
@@ -134,14 +135,17 @@ npm install --no-save axe-core@4.14.1 acorn@8.19.0   # accessibilité et dépend
 python3 tests/test_v3.py
 python3 tests/test_v3_espace.py
 python3 tests/test_v3_journal.py
+python3 tests/test_v3_clic_change.py
 BROWSER=firefox python3 tests/test_v3.py      # mêmes parcours sous Firefox
 BROWSER=firefox python3 tests/test_v3_espace.py
 BROWSER=firefox python3 tests/test_v3_journal.py
 BROWSER=firefox python3 tests/test_v3_budget.py
+BROWSER=firefox python3 tests/test_v3_clic_change.py
 BROWSER=webkit python3 tests/test_v3.py       # mêmes parcours sous WebKit
 BROWSER=webkit python3 tests/test_v3_espace.py
 BROWSER=webkit python3 tests/test_v3_journal.py
 BROWSER=webkit python3 tests/test_v3_budget.py
+BROWSER=webkit python3 tests/test_v3_clic_change.py
 python3 tests/test_v3_recette.py             # PERF_FACTOR=2 sur une machine lente
 python3 tests/test_v3_budget.py              # budget, valeur acquise, colonnes, taux des ressources
 python3 tests/test_v3_recette_manuelle.py    # projets d'essai de la recette manuelle (tests/fixtures/)

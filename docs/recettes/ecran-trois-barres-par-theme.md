@@ -18,4 +18,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-156, EF-155 ; 4.1, 4.2 ; décisions A.9 (ligne 4). Branche `claude/ergonomie-ecran-979ec7`.
+EF-156, EF-155 ; 4.1, 4.2 ; décisions A.9 (ligne 4). PR #33.
