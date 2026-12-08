@@ -30,6 +30,16 @@ jobs:
           # Prend la dernière 26.x publiée (LTS) plutôt qu'une version déjà présente sur le runner (correctifs de sécurité).
           check-latest: true
 
+      # Outils Node épinglés par package-lock.json (ESLint, axe-core, acorn) ; --ignore-scripts : aucun script
+      # d'installation exécuté (intégrité de la chaîne, A08). L'application elle-même n'a aucune dépendance.
+      - name: Outils de développement installés depuis le lockfile, audit des dépendances
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+
+      - name: Lint (ESLint sur les outils et tests, puis sur le script assemblé, remarques rapportées au fichier source)
+        run: npm run lint
+
       - name: Fichier assemblé à jour et sans construction interdite (GanttPro.html, CSP par empreinte)
         run: python3 tools/build.py --check
 
@@ -58,7 +68,6 @@ jobs:
 
       - name: Dépendances entre fonctions à jour (commentaires « Appelle / Appelée par » et graphe d'Architecture.md)
         run: |
-          npm install --no-save acorn@8.19.0 axe-core@4.14.1
           node tools/dependances.mjs --check
           node --test tests/test_dependances.mjs
 
@@ -71,7 +80,6 @@ jobs:
         run: |
           pip install playwright==1.65.3   # version épinglée (veille du 8 décembre 2026)
           python3 -m playwright install --with-deps chromium
-          npm install --no-save axe-core@4.14.1 acorn@8.19.0
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_clic_change.py
@@ -106,7 +114,7 @@ jobs:
         run: |
           pip install playwright==1.65.3   # même version que le job « verifier »
           python3 -m playwright install --with-deps firefox
-          npm install --no-save axe-core@4.14.1
+          npm ci --ignore-scripts
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_journal.py
@@ -137,7 +145,7 @@ jobs:
         run: |
           pip install playwright==1.65.3   # même version que les autres jobs
           python3 -m playwright install --with-deps webkit
-          npm install --no-save axe-core@4.14.1
+          npm ci --ignore-scripts
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_journal.py

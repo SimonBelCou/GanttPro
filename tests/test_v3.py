@@ -3,7 +3,7 @@
 
     python3 tools/build.py
     pip install playwright==1.64.1 && python3 -m playwright install chromium firefox webkit
-    npm install --no-save axe-core          # audit d'accessibilité (WCAG 2.1 AA)
+    npm ci                                  # audit d'accessibilité (WCAG 2.1 AA)
     python3 tests/test_v3.py                   # Chromium (défaut)
     BROWSER=firefox python3 tests/test_v3.py   # Firefox (décision O4 du 3 novembre 2026)
     BROWSER=webkit python3 tests/test_v3.py    # WebKit de Playwright (décision O6 du 4 novembre 2026)
