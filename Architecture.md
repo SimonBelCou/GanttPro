@@ -121,7 +121,7 @@ Quatre lieux de conservation, tous contrôlés par `src/js/ui/10-storage.js` (le
 
 « Réglages > Effacer toutes les données » supprime tout ce qui porte le préfixe `ganttpro.`.
 
-### Journal local d'erreurs (EF-151)
+### Journal local d'erreurs (EF-152)
 
 ```mermaid
 sequenceDiagram
@@ -205,7 +205,7 @@ pour 1 000 tâches). L'interface n'écrit jamais dans `App.project` autrement.
 | `45-view.js` | `View` | Recherche, filtres, regroupements : affichage seulement |
 | `46-rates.js` | `Rates` | Taux des ressources : lignes datées, normalisation, coût par jour ouvré (EF-147 à EF-150) |
 | `50-i18n.js` | `I18n` | Catalogues français et anglais, pluriels, messages d'erreur |
-| `55-errlog.js` | `ErrLog` | Journal d'erreurs sans DOM : construction et contrôle des lignes par liste blanche, pile réduite à « fonction:ligne », rotation et purge, relecture tolérante, export JSON Lines (EF-151) |
+| `55-errlog.js` | `ErrLog` | Journal d'erreurs sans DOM : construction et contrôle des lignes par liste blanche, pile réduite à « fonction:ligne », rotation et purge, relecture tolérante, export JSON Lines (EF-152) |
 | `60-xml.js` | `Xml` | Lecteur XML minimal sans DOCTYPE ni entités |
 | `61-zip.js` | `Zip` | Écriture sans compression, lecture bornée (200 fichiers, 50 Mo) |
 | `62-csv.js` | `Csv` | CSV et texte tabulé, neutralisation des formules |

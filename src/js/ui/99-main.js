@@ -236,7 +236,7 @@ function initKeyboard() {
  * Appelée par : (initialisation de 99-main.js)
  */
 function init() {
-  Journal.init(); // en premier : les erreurs du lancement sont aussi journalisées (EF-151)
+  Journal.init(); // en premier : les erreurs du lancement sont aussi journalisées (EF-152)
   const lang = Settings.get('lang') || ((navigator.language || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr');
   I18n.setLang(lang);
   applyTheme();

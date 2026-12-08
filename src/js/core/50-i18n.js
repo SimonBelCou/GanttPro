@@ -491,7 +491,7 @@ const I18n = (() => {
     'set.data': 'Données sur cet appareil', 'set.dataHint': "Bibliothèque, modèles, sauvegardes automatiques, journal d'erreurs et réglages. Les fichiers exportés ne sont jamais touchés.",
     'set.clearAll': "Effacer toutes les données de l'application sur cet appareil", 'set.clearConfirm1': "La bibliothèque, les modèles, les sauvegardes automatiques, le journal d'erreurs et les réglages seront supprimés définitivement de cet appareil.",
     'set.clearConfirm2': 'Les projets ouverts et les fichiers exportés ne sont pas touchés.', 'set.clearBtn': 'Tout effacer', 'set.cleared': 'Toutes les données de GanttPro sur cet appareil ont été effacées.',
-    // Journal local d'erreurs (EF-151)
+    // Journal local d'erreurs (EF-152)
     'app.unexpected': 'Erreur inattendue.',
     'log.title': "Journal d'erreurs", 'log.banner': 'Erreur inattendue (réf. {ref}). Exportez votre projet.', 'log.export': 'Exporter le journal', 'log.dismiss': 'Fermer le message',
     'log.keep': 'Conserver le journal sur cet appareil',
@@ -945,7 +945,7 @@ const I18n = (() => {
     'set.data': 'Data on this device', 'set.dataHint': 'Library, templates, automatic backups, error log and settings. Exported files are never affected.',
     'set.clearAll': 'Erase all application data on this device', 'set.clearConfirm1': 'The library, templates, automatic backups, error log and settings will be permanently deleted from this device.',
     'set.clearConfirm2': 'Open projects and exported files are not affected.', 'set.clearBtn': 'Erase everything', 'set.cleared': 'All GanttPro data on this device was erased.',
-    // Local error log (EF-151)
+    // Local error log (EF-152)
     'app.unexpected': 'Unexpected error.',
     'log.title': 'Error log', 'log.banner': 'Unexpected error (ref. {ref}). Export your project.', 'log.export': 'Export the log', 'log.dismiss': 'Close the message',
     'log.keep': 'Keep the log on this device',

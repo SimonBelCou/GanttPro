@@ -429,7 +429,7 @@ body.dragging { user-select: none; cursor: grabbing; }
 .toast button { background: var(--bg); color: var(--text); }
 @media print { .toast, .tooltip, .errlog-banner { display: none !important; } }
 
-/* Journal d'erreurs (EF-151) : bandeau non bloquant en haut de la fenêtre, tableau défilant des lignes */
+/* Journal d'erreurs (EF-152) : bandeau non bloquant en haut de la fenêtre, tableau défilant des lignes */
 .errlog-banner { position: fixed; left: 50%; top: .6rem; transform: translateX(-50%); z-index: 31; display: flex; gap: .8rem; align-items: center; max-width: calc(100vw - 2rem); padding: .5rem .8rem; border: 2px solid var(--critical); border-radius: 8px; background: var(--bg); color: var(--text); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 .errlog-banner[hidden] { display: none; }
 .row-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }

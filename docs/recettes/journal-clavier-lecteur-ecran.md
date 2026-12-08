@@ -19,4 +19,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-151, RG-63, EF-103 ; exigences d'accessibilité EX-01 à EX-03 (`Specs_fonctionnelles.md`).
+EF-152, RG-64, EF-103 ; exigences d'accessibilité EX-01 à EX-03 (`Specs_fonctionnelles.md`).

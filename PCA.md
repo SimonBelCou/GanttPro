@@ -123,7 +123,7 @@ Familles d'erreurs : `imp.*` (import et validation de fichier), `pwd.*` (mot de 
 navigateur), `err.*` (saisie et planification : champ obligatoire, boucle de dépendances, profondeur) et `rule.*` (règle de
 champ citée par `imp.field`). Les clés `lib.*` sont les libellés de la bibliothèque, pas des erreurs.
 
-**Journal local d'erreurs** (EF-151, RG-59 à RG-63) : les codes `imp.*`, `pwd.*`, `store.*`, `calc.error` et
+**Journal local d'erreurs** (EF-152, RG-60 à RG-64) : les codes `imp.*`, `pwd.*`, `store.*`, `calc.error` et
 `app.unexpected` sont aussi tracés dans un journal pseudonymisé (ni message d'exception, ni nom, ni contenu de projet, ni
 chemin), tenu en mémoire et conservé sur l'appareil seulement si l'utilisateur l'a demandé. Les refus de saisie `err.*`
 ne sont pas journalisés. `app.unexpected` (« Erreur inattendue. ») signale une exception **imprévue** : c'est un défaut à

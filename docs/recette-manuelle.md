@@ -834,7 +834,7 @@ Validé par : ______________________  Date : ____ / ____ / ________
 
 ## Partie B — Journal local d'erreurs
 
-Exigences : EF-151, RG-59 à RG-63. Scénarios : R-101 à R-103. Les parcours sont des fiches courtes dans `docs/recettes/` (index :
+Exigences : EF-152, RG-60 à RG-64. Scénarios : R-102 à R-104. Les parcours sont des fiches courtes dans `docs/recettes/` (index :
 [`docs/recettes/README.md`](recettes/README.md)) :
 
 - [Un fichier refusé et une erreur inattendue sont notés sans aucun nom](recettes/journal-refus-et-erreur-inattendue.md)

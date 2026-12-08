@@ -280,7 +280,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   le build interdit `console.*`. Le caractère professionnel de l'usage et le choix d'une journalisation nominative ne
   sont **pas tranchés** : la journalisation est donc **pseudonymisée** (jamais de nom de ressource, de contenu de
   projet, de message d'exception ni de chemin), locale, consultable et effaçable par l'utilisateur, sans envoi réseau.
-  Le **journal local d'erreurs** existe depuis le 3 novembre 2026 (EF-151, RG-59 à RG-63, décisions J1 à J6 en annexe
+  Le **journal local d'erreurs** existe depuis le 3 novembre 2026 (EF-152, RG-60 à RG-64, décisions J1 à J6 en annexe
   C.1) : moteur `src/js/core/55-errlog.js`, interface `src/js/ui/15-errlog.js` ; tout `catch` qui affiche un message de
   repli passe par `Journal.failure()` / `Journal.calc()` pour distinguer un refus attendu d'une erreur imprévue.
 - **Emplacements (noms, pas de valeurs)** : dépôt GitHub `SimonBelCou/GanttPro` ; copie de secours : clone local du

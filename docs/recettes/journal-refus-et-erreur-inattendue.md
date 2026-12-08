@@ -18,4 +18,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-151, RG-59, RG-60, RG-62, RG-63 ; scénario R-101 (`Specs_fonctionnelles.md`) ; décisions J1 à J6 (annexe C.1).
+EF-152, RG-60, RG-61, RG-63, RG-64 ; scénario R-102 (`Specs_fonctionnelles.md`) ; décisions J1 à J6 (annexe C.1).

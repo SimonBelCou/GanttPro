@@ -1,5 +1,5 @@
 /*
- * Journal local d'erreurs (EF-151, RG-59 à RG-63) : interface et branchements.
+ * Journal local d'erreurs (EF-152, RG-60 à RG-64) : interface et branchements.
  *
  * - Les lignes sont TOUJOURS tenues en mémoire pendant la session ; elles ne sont écrites sur l'appareil (par Store,
  *   espace « log ») que si l'utilisateur a coché « Conserver le journal sur cet appareil » (décision J1, désactivé par

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qchvw3441pNFMLsLpHdd14tgHs5fZhT3u3FRRxMFlUc='; style-src 'sha256-lpJAIuqDAVcU+tFp88JlTKU1LBZblUxYHvjj/xvGk/Y='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-avYKUq6i+pe8cL33FY6cwNvNbKb+mX/t3XECupEt+3E='; style-src 'sha256-26/eorb8FakNPRgUoip3dY21fQF9j5SgeNVl856n3QE='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -444,7 +444,7 @@ body.dragging { user-select: none; cursor: grabbing; }
 .toast button { background: var(--bg); color: var(--text); }
 @media print { .toast, .tooltip, .errlog-banner { display: none !important; } }
 
-/* Journal d'erreurs (EF-151) : bandeau non bloquant en haut de la fenêtre, tableau défilant des lignes */
+/* Journal d'erreurs (EF-152) : bandeau non bloquant en haut de la fenêtre, tableau défilant des lignes */
 .errlog-banner { position: fixed; left: 50%; top: .6rem; transform: translateX(-50%); z-index: 31; display: flex; gap: .8rem; align-items: center; max-width: calc(100vw - 2rem); padding: .5rem .8rem; border: 2px solid var(--critical); border-radius: 8px; background: var(--bg); color: var(--text); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 .errlog-banner[hidden] { display: none; }
 .row-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -3686,7 +3686,7 @@ const I18n = (() => {
     'set.data': 'Données sur cet appareil', 'set.dataHint': "Bibliothèque, modèles, sauvegardes automatiques, journal d'erreurs et réglages. Les fichiers exportés ne sont jamais touchés.",
     'set.clearAll': "Effacer toutes les données de l'application sur cet appareil", 'set.clearConfirm1': "La bibliothèque, les modèles, les sauvegardes automatiques, le journal d'erreurs et les réglages seront supprimés définitivement de cet appareil.",
     'set.clearConfirm2': 'Les projets ouverts et les fichiers exportés ne sont pas touchés.', 'set.clearBtn': 'Tout effacer', 'set.cleared': 'Toutes les données de GanttPro sur cet appareil ont été effacées.',
-    // Journal local d'erreurs (EF-151)
+    // Journal local d'erreurs (EF-152)
     'app.unexpected': 'Erreur inattendue.',
     'log.title': "Journal d'erreurs", 'log.banner': 'Erreur inattendue (réf. {ref}). Exportez votre projet.', 'log.export': 'Exporter le journal', 'log.dismiss': 'Fermer le message',
     'log.keep': 'Conserver le journal sur cet appareil',
@@ -4140,7 +4140,7 @@ const I18n = (() => {
     'set.data': 'Data on this device', 'set.dataHint': 'Library, templates, automatic backups, error log and settings. Exported files are never affected.',
     'set.clearAll': 'Erase all application data on this device', 'set.clearConfirm1': 'The library, templates, automatic backups, error log and settings will be permanently deleted from this device.',
     'set.clearConfirm2': 'Open projects and exported files are not affected.', 'set.clearBtn': 'Erase everything', 'set.cleared': 'All GanttPro data on this device was erased.',
-    // Local error log (EF-151)
+    // Local error log (EF-152)
     'app.unexpected': 'Unexpected error.',
     'log.title': 'Error log', 'log.banner': 'Unexpected error (ref. {ref}). Export your project.', 'log.export': 'Export the log', 'log.dismiss': 'Close the message',
     'log.keep': 'Keep the log on this device',
@@ -4355,7 +4355,7 @@ const I18n = (() => {
 
 // ── js/core/55-errlog.js ──
 /*
- * Journal local d'erreurs (EF-151, RG-59 à RG-63) : moteur sans DOM ni stockage.
+ * Journal local d'erreurs (EF-152, RG-60 à RG-64) : moteur sans DOM ni stockage.
  *
  * Construit, valide, fait tourner et relit les lignes du journal. L'interface (src/js/ui/15-errlog.js) tient les lignes
  * en mémoire pendant la session et ne les écrit sur l'appareil que si l'utilisateur l'a demandé (décision J1).
@@ -5645,7 +5645,7 @@ function announce(msg) {
  *  - les RÉGLAGES (langue, thème, raccourcis au survol, sauvegarde automatique, message de première utilisation vu) ;
  *  - la BIBLIOTHÈQUE (projets et modèles), uniquement sur un geste explicite de l'utilisateur ;
  *  - la RÉCUPÉRATION, uniquement si l'utilisateur a activé la sauvegarde automatique (RG-31) ;
- *  - le JOURNAL D'ERREURS, uniquement si l'utilisateur a activé sa conservation (EF-151, RG-60) ;
+ *  - le JOURNAL D'ERREURS, uniquement si l'utilisateur a activé sa conservation (EF-152, RG-61) ;
  *  - dans la mémoire de session de l'onglet, les trois clés du contrat de page d'accueil (8.4).
  * Rien n'est jamais envoyé. Toute lecture est une donnée NON FIABLE (une autre page locale peut
  * l'avoir modifiée) : les réglages sont validés ici par liste blanche, les projets sont relus par
@@ -5833,7 +5833,7 @@ const HomeLink = (() => {
 
 // ── js/ui/15-errlog.js ──
 /*
- * Journal local d'erreurs (EF-151, RG-59 à RG-63) : interface et branchements.
+ * Journal local d'erreurs (EF-152, RG-60 à RG-64) : interface et branchements.
  *
  * - Les lignes sont TOUJOURS tenues en mémoire pendant la session ; elles ne sont écrites sur l'appareil (par Store,
  *   espace « log ») que si l'utilisateur a coché « Conserver le journal sur cet appareil » (décision J1, désactivé par
@@ -12945,7 +12945,7 @@ async function openSettings() {
         auto ? h('div', { class: 'field check' }, h('input', { type: 'checkbox', id: 'set-recprot', checked: Recovery.protectedMode() }), h('label', { for: 'set-recprot', text: t('set.recProtect') })) : null,
         auto && Recovery.paused() ? h('div', {}, h('p', { class: 'warning', text: t('auto.paused') }),
           h('button', { type: 'button', id: 'set-recpwd' }, t('set.recPwdEnter'))) : null),
-      // Journal d'erreurs (EF-151) : conservation sur l'appareil désactivée par défaut (RG-60).
+      // Journal d'erreurs (EF-152) : conservation sur l'appareil désactivée par défaut (RG-61).
       h('fieldset', { class: 'sub' }, h('legend', { text: t('log.title') }),
         h('div', { class: 'field check' }, h('input', { type: 'checkbox', id: 'set-log', checked: Journal.keeping(), aria: { describedby: 'set-log-hint' } }), h('label', { for: 'set-log', text: t('log.keep') })),
         h('p', { class: 'hint', id: 'set-log-hint', text: t('log.keepHint') }),
@@ -13016,7 +13016,7 @@ async function openSettings() {
       if (!(await Dialog.confirm(t('set.clearAll'), [t('set.clearConfirm1'), t('set.clearConfirm2')], t('set.clearBtn')))) { paint('set-clear'); return; }
       Recovery.stop();
       Settings.clearAll();
-      Journal.clearAll(); // le journal en mémoire aussi (EF-151)
+      Journal.clearAll(); // le journal en mémoire aussi (EF-152)
       for (const k of Store.keys('rec')) Store.remove('rec', k);
       App.libKey = '';
       applyTheme();
@@ -13365,7 +13365,7 @@ function initKeyboard() {
  * Appelée par : (initialisation de 99-main.js)
  */
 function init() {
-  Journal.init(); // en premier : les erreurs du lancement sont aussi journalisées (EF-151)
+  Journal.init(); // en premier : les erreurs du lancement sont aussi journalisées (EF-152)
   const lang = Settings.get('lang') || ((navigator.language || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr');
   I18n.setLang(lang);
   applyTheme();

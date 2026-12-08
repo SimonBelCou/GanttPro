@@ -25,7 +25,7 @@ Mesures en place :
 | A08 – Intégrité des données | Tout fichier, toute version restaurée, tout projet relu du stockage passe par le même contrôle par liste blanche : types, longueurs, identifiants `[A-Z0-9._-]`, dates 1970-2199, boucles de dépendances, limites (5 Mo, 1 000 tâches) ; un fichier invalide est refusé en entier |
 | A02 – Données au repos | Chiffrement facultatif par mot de passe (PBKDF2-SHA256 600 000 itérations, AES-256-GCM, Web Crypto) |
 | A06 – Composants vulnérables | Aucune dépendance d'exécution ; polices intégrées (pas de CDN) ; Dependabot pour les actions de la CI |
-| A09 – Journalisation | Journal local d'erreurs **pseudonymisé** (EF-151, RG-59 à RG-63) : champs de listes fermées seulement (code du catalogue, action, composant, type d'erreur, « fonction:ligne »), jamais de message d'exception, de nom, de contenu de projet ni de chemin ; en mémoire, conservé sur l'appareil seulement sur option (30 jours, 200 lignes), exporté par l'utilisateur, jamais envoyé. Le build refuse toujours `console.*` |
+| A09 – Journalisation | Journal local d'erreurs **pseudonymisé** (EF-152, RG-60 à RG-64) : champs de listes fermées seulement (code du catalogue, action, composant, type d'erreur, « fonction:ligne »), jamais de message d'exception, de nom, de contenu de projet ni de chemin ; en mémoire, conservé sur l'appareil seulement sur option (30 jours, 200 lignes), exporté par l'utilisateur, jamais envoyé. Le build refuse toujours `console.*` |
 | Données personnelles (RGPD) | Aucun cookie, aucun traceur, aucun envoi ; stockage local seulement à la demande ; effacement complet depuis les réglages ; montants et taux exclus des exports par défaut, taux nominatifs retirés d'un export « sans noms de personnes » |
 
 Détail des mesures :

@@ -18,4 +18,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-151, EF-104, RG-60, RG-61 ; scénarios R-102 et R-103 (`Specs_fonctionnelles.md`).
+EF-152, EF-104, RG-61, RG-62 ; scénarios R-103 et R-104 (`Specs_fonctionnelles.md`).

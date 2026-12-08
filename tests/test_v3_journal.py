@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout du journal local d'erreurs (EF-151, RG-59 à RG-63, scénarios R-101 à R-103).
+"""Tests de bout en bout du journal local d'erreurs (EF-152, RG-60 à RG-64, scénarios R-102 à R-104).
 
     python3 tools/build.py && python3 tests/test_v3_journal.py
 
