@@ -235,7 +235,7 @@ def main():
         check("ouverture : avertissement mis en évidence dans l'aperçu de l'import",
               '2 champs inconnus' in warn and 'version plus récente' in warn and 'perdus' in warn, warn)
         btn('Remplacer le projet ouvert')
-        pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
         btn('Exporter')
         pg.wait_for_selector('dialog[open] >> text=Données ignorées')
         conf = dialog_text()
@@ -254,7 +254,7 @@ def main():
         check("export confirmé : nom distinct, format 4, version, sans les champs inconnus",
               first.suggested_filename == f'{name}_v{VERSION.replace(".", "_")}.json' and data['format'] == 4 and data['app'] == VERSION
               and 'registreRisques' not in data and 'priorite' not in data['tasks'][0], first.suggested_filename)
-        pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
         with pg.expect_download() as dl:
             btn('Exporter')
         check('export suivant : sans nouvelle confirmation, nom habituel', dl.value.suggested_filename == f'{name}.json', dl.value.suggested_filename)
@@ -267,10 +267,10 @@ def main():
         pg.goto(HTML.as_uri()); pg.wait_for_selector('dialog[open] >> text=version plus récente')
         check("page d'accueil : avertissement à l'ouverture", 'perdus' in pg.locator('dialog[open]').last.inner_text())
         pg.locator('dialog[open]').last.locator('button').first.click(); pg.wait_for_timeout(100)
-        pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
+        open_disc(pg, '#btn-file'); pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
         pg.locator('dialog[open]').last.locator('button:has-text("Annuler")').click(); pg.wait_for_timeout(100)
         check("page d'accueil : sauvegarde refusée, rien n'est remis", pg.evaluate("sessionStorage.getItem('gantt_saved_project')") is None)
-        pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
+        open_disc(pg, '#btn-file'); pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
         pg.locator('dialog[open]').last.locator('button:has-text("Enregistrer quand même")').click(); pg.wait_for_timeout(100)
         check("page d'accueil : sauvegarde confirmée", json.loads(pg.evaluate("sessionStorage.getItem('gantt_saved_project')"))['format'] == 4)
         pg.close()
