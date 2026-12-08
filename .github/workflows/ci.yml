@@ -26,8 +26,8 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
-          # Prend la dernière 22.x publiée plutôt qu'une version déjà présente sur le runner (correctifs de sécurité).
+          node-version: 26
+          # Prend la dernière 26.x publiée (LTS) plutôt qu'une version déjà présente sur le runner (correctifs de sécurité).
           check-latest: true
 
       - name: Fichier assemblé à jour et sans construction interdite (GanttPro.html, CSP par empreinte)
@@ -58,7 +58,7 @@ jobs:
 
       - name: Dépendances entre fonctions à jour (commentaires « Appelle / Appelée par » et graphe d'Architecture.md)
         run: |
-          npm install --no-save acorn@8.19.0 axe-core@4.14.0
+          npm install --no-save acorn@8.19.0 axe-core@4.14.1
           node tools/dependances.mjs --check
           node --test tests/test_dependances.mjs
 
@@ -69,9 +69,9 @@ jobs:
 
       - name: Tests de bout en bout (sécurité, parcours, accessibilité)
         run: |
-          pip install playwright==1.64.1   # version épinglée (veille du 2 novembre 2026)
+          pip install playwright==1.65.3   # version épinglée (veille du 8 décembre 2026)
           python3 -m playwright install --with-deps chromium
-          npm install --no-save axe-core@4.14.0 acorn@8.19.0
+          npm install --no-save axe-core@4.14.1 acorn@8.19.0
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_clic_change.py
@@ -97,16 +97,16 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 26
           check-latest: true
 
       - name: Tests de bout en bout sous Firefox (sécurité, parcours, accessibilité)
         env:
           BROWSER: firefox
         run: |
-          pip install playwright==1.64.1   # même version que le job « verifier »
+          pip install playwright==1.65.3   # même version que le job « verifier »
           python3 -m playwright install --with-deps firefox
-          npm install --no-save axe-core@4.14.0
+          npm install --no-save axe-core@4.14.1
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_journal.py
@@ -128,16 +128,16 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 26
           check-latest: true
 
       - name: Tests de bout en bout sous WebKit (sécurité, parcours, accessibilité)
         env:
           BROWSER: webkit
         run: |
-          pip install playwright==1.64.1   # même version que les autres jobs
+          pip install playwright==1.65.3   # même version que les autres jobs
           python3 -m playwright install --with-deps webkit
-          npm install --no-save axe-core@4.14.0
+          npm install --no-save axe-core@4.14.1
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_journal.py

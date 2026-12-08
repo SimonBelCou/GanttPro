@@ -291,7 +291,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Action | Commande |
 |---|---|
 | Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
-| Outils de test (une fois) | `pip install playwright==1.64.1` · `python3 -m playwright install chromium firefox webkit` · `npm install --no-save axe-core@4.14.0 acorn@8.19.0` (**une seule commande** : npm retire sinon l'outil installé avant) |
+| Outils de test (une fois) | `pip install playwright==1.65.3` · `python3 -m playwright install chromium firefox webkit` · `npm install --no-save axe-core@4.14.1 acorn@8.19.0` (**une seule commande** : npm retire sinon l'outil installé avant) |
 | Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
@@ -342,7 +342,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 2. `node --test tests/core/*.test.mjs` (moteur, scénarios chiffrés de la recette)
    puis `node tools/dependances.mjs` (commentaires « Appelle / Appelée par » et graphe) et `node --test tests/test_dependances.mjs`.
 3. `python3 tests/test_v3.py`, `python3 tests/test_v3_espace.py`, `python3 tests/test_v3_clic_change.py`, `python3 tests/test_v3_journal.py`, `python3 tests/test_v3_recette.py`, `python3 tests/test_v3_budget.py`, `python3 tests/test_v3_recette_manuelle.py`
-   (`npm install --no-save axe-core@4.14.0 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
+   (`npm install --no-save axe-core@4.14.1 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
    puis `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py`, `BROWSER=firefox python3 tests/test_v3_journal.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (Firefox, bloquant en CI),
    puis `BROWSER=webkit python3 tests/test_v3.py`, `BROWSER=webkit python3 tests/test_v3_espace.py` et `BROWSER=webkit python3 tests/test_v3_budget.py` (WebKit, bloquant en CI).
 4. Une nouvelle exigence ou un défaut corrigé = un test de plus.

@@ -9,6 +9,11 @@ render() réécrit alors le texte des boutons (textContent). WebKit supprime le 
 bouton est remplacé entre mousedown et mouseup ; Chromium et Firefox le conservent. Les textes ne sont donc
 réécrits que s'ils changent (setText). Le test saisit une date de début de projet, clique directement sur
 chaque bouton et exige que l'événement « click » arrive.
+
+Second cas (8 décembre 2026, révélé par WebKit de Playwright 1.65) : après un glisser sur le Gantt, le clic qui
+termine le geste est filtré (Gesture.suppressClick) et le filtre n'est levé que par un délai nul. Si le moteur
+retarde ce délai, le clic suivant de l'utilisateur était perdu. Le test retarde les délais nuls, fait glisser une barre,
+puis exige qu'un clic immédiat sur une tâche ouvre bien sa fiche.
 """
 import os
 import sys
@@ -43,6 +48,18 @@ def main():
             pg.click(sel, timeout=5000)
             got = pg.evaluate("window.__clicks")
             check(f'clic reçu sur {sel} juste après la saisie de la date', sel[1:] in got, got)
+        # Moteur qui retarde le délai nul de endGesture() (comme WebKit de Playwright 1.65) : simulé en reportant de
+        # 3 s tout setTimeout(…, 0). Un vrai glisser de barre, puis un clic immédiat sur une tâche : sa fiche doit s'ouvrir.
+        pg.click('#btn-list')  # la boucle ci-dessus a replié la liste : on la rouvre
+        pg.wait_for_selector('#task-rows button.select:visible')
+        pg.evaluate("window.__st = window.setTimeout; window.setTimeout = (f, d, ...a) => window.__st(f, d ? d : 3000, ...a)")
+        bar = pg.locator('.bar').first.bounding_box()
+        pg.mouse.move(bar['x'] + bar['width'] / 2, bar['y'] + bar['height'] / 2); pg.mouse.down()
+        pg.mouse.move(bar['x'] + bar['width'] / 2 + 40, bar['y'] + bar['height'] / 2, steps=5); pg.mouse.up()
+        pg.click('#task-rows button.select:visible >> nth=0', timeout=5000)
+        opened = pg.evaluate("!document.getElementById('editor').hidden")
+        pg.evaluate("window.setTimeout = window.__st")
+        check("premier clic juste après un glisser sur le Gantt : la fiche de la tâche s'ouvre", opened, opened)
         browser.close()
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)}/{len(results)} vérifications réussies.")

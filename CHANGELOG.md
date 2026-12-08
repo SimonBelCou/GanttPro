@@ -10,6 +10,14 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+### Outils et CI
+- **CI en Node 26 (LTS « Lithium »)** au lieu de Node 22, alignée sur le poste du propriétaire du produit ; outils de test
+  mis à jour : **Playwright 1.65.3** (au lieu de 1.64.1) et **axe-core 4.14.1** (au lieu de 4.14.0), en CI et dans les
+  commandes de `CLAUDE.md`, `README.md` et `PCA.md`. Veille du 8 décembre 2026.
+- **Clic perdu après un glisser sous WebKit** (révélé par WebKit de Playwright 1.65.3) : le premier clic sur une tâche
+  juste après un glisser sur le Gantt était ignoré, car le filtre du clic de fin de geste n'était levé que par un délai
+  que ce moteur exécute trop tard. Un nouvel appui lève désormais ce filtre. Test : `tests/test_v3_clic_change.py`.
+
 ### Corrections
 - **Clic perdu sous Safari / WebKit** : après la saisie d'un champ (date de début du projet), le premier clic sur un
   bouton de la barre d'outils (thème, langue, liens) n'était pas pris en compte, car `render()` réécrivait le
