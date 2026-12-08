@@ -50,6 +50,7 @@ comportement existant.
 | `taux-historique.json` | Un profil dont le taux passe de 400,00 € à 420,00 € le 08/01/2026, et un prestataire externe à taux nominatif de 700,00 € | Taux 5, 7 |
 | `taux-sans-taux.json` | Trois ressources dont deux sans taux (un profil sans ligne de taux, une ressource sans profil) | Taux 6 |
 | `refus-taux-negatif.json`, `refus-taux-profil-inconnu.json` | Deux fichiers refusés : taux négatif, profil qui n'existe pas | Taux 8 |
+| `journal-import-refuse.json` | Fichier refusé : deux ressources portent le même nom fictif (« Camille Exemple ») ; le refus est journalisé sans le nom | `docs/recettes/journal-*.md` |
 
 ### Quand rejouer quoi
 
@@ -58,7 +59,8 @@ comportement existant.
 | Le calcul des dates, des liens, du calendrier | G2, G4, G9 |
 | Les ressources, la charge, le nivellement | G5, G6 |
 | La liste, la grille, les gestes | G3, G6, G7, Colonnes 1 |
-| Les fichiers (export, import, chiffrement) | G12, G13, Taux 7 |
+| Les fichiers (export, import, chiffrement) | G12, G13, Taux 7, `docs/recettes/journal-refus-et-erreur-inattendue.md` |
+| Les messages d'erreur, le stockage, les réglages | `docs/recettes/journal-*.md` |
 | Les ressources, leurs taux et le coût | G5, Taux 1 à 10 |
 | Le tableau de bord, le rapport, l'impression | G10, G11 |
 | L'interface en général (thème, langue, clavier, accessibilité) | G14, G15 |
@@ -697,3 +699,12 @@ Départ : ouvrez `colonnes-personnalisees.json` (projet fictif sans montant dont
 La recette de l'étape C est désormais en **fiches courtes** dans `docs/recettes/` (10 étapes et 15 minutes au plus chacune) :
 voir `docs/recettes/README.md` (index, ordre conseillé, statut). Fiches « Taux 1 » à « Taux 14 », puis « Taux 15 — Contrôle final de la mise à jour ».
 Exigences : EF-147 à EF-150, RG-54 à RG-58, EX-41. Scénarios : R-92 à R-100. Fichiers d'essai : `tests/fixtures/taux-*.json`, `refus-taux-*.json`.
+
+## Partie B — Journal local d'erreurs
+
+Exigences : EF-152, RG-60 à RG-64. Scénarios : R-102 à R-104. Les parcours sont des fiches courtes dans `docs/recettes/` (index :
+[`docs/recettes/README.md`](recettes/README.md)) :
+
+- [Un fichier refusé et une erreur inattendue sont notés sans aucun nom](recettes/journal-refus-et-erreur-inattendue.md)
+- [Conserver le journal sur l'appareil, puis l'effacer](recettes/journal-conserver-et-effacer.md)
+- [Au clavier, au lecteur d'écran, en thème sombre et en anglais](recettes/journal-clavier-lecteur-ecran.md)
