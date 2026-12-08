@@ -291,8 +291,9 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Action | Commande |
 |---|---|
 | Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
-| Outils de test (une fois) | `pip install playwright==1.65.3` · `python3 -m playwright install chromium firefox webkit` · `npm install --no-save axe-core@4.14.1 acorn@8.19.0` (**une seule commande** : npm retire sinon l'outil installé avant) |
-| Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour) · test de l'outil : `python3 tests/test_build.py` |
+| Outils de test (une fois) | `pip install playwright==1.65.3` · `python3 -m playwright install chromium firefox webkit` · `npm ci` (ESLint, axe-core et acorn aux versions de `package-lock.json`) |
+| Lint | `npm run lint` : ESLint sur les outils et tests (`eslint.config.mjs`), puis sur le script assemblé de `GanttPro.html` (`tools/lint.mjs`, remarques rapportées au fichier de `src/`) |
+| Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour ; build refusé au-delà de 1 Mo) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
 | Dépendances entre fonctions | `node tools/dependances.mjs` (écrit les commentaires et le graphe) · `--check` (CI) · test : `node --test tests/test_dependances.mjs` |
@@ -304,7 +305,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 ### 13.3 Structure du code
 - Sources : `src/js/core/` (moteur sans DOM : dates, calendrier, planning, indicateurs, résolution des conflits,
   validation des fichiers, traductions, échanges CSV/Excel/MS Project, chiffrement), `src/js/ui/` (interface),
-  `src/styles/`, gabarit `src/index.html`, outils dans `tools/` (`build.py`, `dependances.mjs`). Les fichiers sont concaténés dans l'ordre alphabétique : le préfixe
+  `src/styles/`, gabarit `src/index.html`, outils dans `tools/` (`build.py`, `dependances.mjs`, `lint.mjs`, `version.py`, `recette_webkit.py`). Les fichiers sont concaténés dans l'ordre alphabétique : le préfixe
   numérique fait l'ordre de chargement. Architecture détaillée : `Architecture.md`.
 - **Ne jamais modifier `GanttPro.html` à la main** : `python3 tools/build.py` l'assemble à partir de `src/` et
   calcule la CSP (script ET style autorisés par empreinte SHA-256, **aucun `'unsafe-inline'`**).
@@ -339,10 +340,10 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 
 ### 13.6 Obligatoire à chaque modification
 1. `python3 tools/build.py`
-2. `node --test tests/core/*.test.mjs` (moteur, scénarios chiffrés de la recette)
+2. `npm run lint`, puis `node --test tests/core/*.test.mjs` (moteur, scénarios chiffrés de la recette)
    puis `node tools/dependances.mjs` (commentaires « Appelle / Appelée par » et graphe) et `node --test tests/test_dependances.mjs`.
 3. `python3 tests/test_v3.py`, `python3 tests/test_v3_espace.py`, `python3 tests/test_v3_clic_change.py`, `python3 tests/test_v3_journal.py`, `python3 tests/test_v3_recette.py`, `python3 tests/test_v3_budget.py`, `python3 tests/test_v3_recette_manuelle.py`
-   (`npm install --no-save axe-core@4.14.1 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
+   (`npm ci` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
    puis, sous Firefox puis sous WebKit (bloquants en CI), `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` avec `BROWSER=firefox`, puis `BROWSER=webkit`.
 4. Une nouvelle exigence ou un défaut corrigé = un test de plus.
    `python3 tests/test_build.py` contrôle aussi l'injection de la version et `tools/version.py` ; `python3 tools/build.py

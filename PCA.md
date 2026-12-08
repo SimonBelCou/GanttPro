@@ -84,7 +84,7 @@ correctif, fusion après recette, mention dans `CHANGELOG.md`.
 python3 tools/build.py --check && python3 tests/test_build.py
 node --test tests/core/*.test.mjs
 pip install playwright==1.65.3 && python3 -m playwright install chromium firefox webkit
-npm install --no-save axe-core@4.14.1 acorn@8.19.0
+npm ci && npm run lint
 node tools/dependances.mjs --check && node --test tests/test_dependances.mjs
 python3 tests/test_v3.py && python3 tests/test_v3_espace.py && python3 tests/test_v3_clic_change.py && python3 tests/test_v3_journal.py && python3 tests/test_v3_recette.py
 python3 tests/test_v3_budget.py && python3 tests/test_v3_recette_manuelle.py
@@ -137,7 +137,7 @@ Constat : EX-15 est tenu sans facteur, avec une marge d'un facteur 2 ; seul le r
 | Après un réglage manuel des largeurs de colonnes, seules les premières colonnes restent visibles (signalé sous Firefox, 30 octobre 2026) | Largeurs mémorisées incohérentes avec la mise en page à largeur fixe | Bouton « Largeurs par défaut ». Corrigé dans la PR #13 ; la recette Colonnes 1 (étape 12b) le contrôle sous Firefox |
 | L'onglet Budget disparaît après un export sans montants puis une réimportation | Onglet conditionné aux seuls montants | Corrigé (Specs_fonctionnelles.md, A.8 ligne 16) : l'onglet reste visible avec des points de situation |
 | Les tests de bout en bout échouent par dépassement de délai sur une machine lente | Seuils de performance trop stricts | `PERF_FACTOR=2` (ou `3`) devant la commande |
-| Le contrôle d'accessibilité ne s'exécute pas | `axe-core` absent. Installer `acorn` seul avec `--no-save` **retire** `axe-core` (npm supprime ce qui n'est pas déclaré) | Toujours une seule commande : `npm install --no-save axe-core@4.14.1 acorn@8.19.0` |
+| Le contrôle d'accessibilité ne s'exécute pas | `axe-core` absent. Installer `acorn` seul avec `--no-save` **retire** `axe-core` (npm supprime ce qui n'est pas déclaré) | Depuis le 8 décembre 2026 : `npm ci` installe tous les outils déclarés dans `package.json`, aux versions du lockfile |
 | La CI échoue : « Dépendances périmées dans … » | Une fonction ou un appel a changé sans régénérer les commentaires « Appelle / Appelée par » ni le graphe | `node tools/dependances.mjs`, puis recommiter |
 | Les tests du moteur sautent des cas « TZ non pris en compte » ou échouent dans un seul fuseau | Sous Windows, Node ignore parfois `TZ` ; ailleurs, un calcul de date lit l'heure locale au lieu des numéros de jour (seul `Dates.todayDn` le doit) | Relancer sous Linux/WSL ou en CI ; corriger le calcul fautif (jamais le test) : Specs_fonctionnelles.md, annexe C.1 du 4 novembre 2026 |
 | Les tests automatiques ne couvrent pas Safari ; sous Firefox et WebKit, ils ne mesurent pas les temps de réponse | La CI exécute Chromium (toutes les suites), Firefox (depuis le 3 novembre 2026) et WebKit (depuis le 4 novembre 2026) sur `test_v3.py`, `test_v3_espace.py`, `test_v3_journal.py`, `test_v3_budget.py` et `test_v3_clic_change.py` ; **WebKit de Playwright sous Linux n'est pas Safari** | Recette manuelle (`docs/recette-manuelle.md`) pour Safari |

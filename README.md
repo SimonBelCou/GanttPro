@@ -131,7 +131,8 @@ python3 tools/build.py                       # assemble GanttPro.html depuis src
 python3 tests/test_build.py                  # fichier assemblé identique sous Windows et Linux
 node --test tests/core/*.test.mjs            # moteur et scénarios chiffrés (sans dépendance)
 pip install playwright==1.65.3 && python3 -m playwright install chromium firefox webkit
-npm install --no-save axe-core@4.14.1 acorn@8.19.0   # accessibilité et dépendances (une seule commande)
+npm ci                                       # outils Node épinglés par package-lock.json
+npm run lint                                 # ESLint : outils, tests et script assemblé
 python3 tests/test_v3.py
 python3 tests/test_v3_espace.py
 python3 tests/test_v3_journal.py
