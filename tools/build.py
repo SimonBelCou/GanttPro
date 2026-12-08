@@ -19,6 +19,8 @@ que la CSP n'interdit pas.
     python3 tools/build.py            # écrit GanttPro.html
     python3 tools/build.py --check    # échoue si GanttPro.html n'est pas à jour (CI)
 
+Poids : le fichier assemblé ne dépasse pas 1 Mo (MAX_BYTES), sinon le build est refusé.
+
 Version (SemVer, source unique : fichier VERSION à la racine) : injectée à la place du marqueur @VERSION@ du
 gabarit (titre, <meta name="generator">) et de la chaîne '@VERSION@' du JavaScript (Model.APP_VERSION).
 En mode --check, la concordance avec le CHANGELOG est aussi contrôlée (tools/version.py).
@@ -36,6 +38,9 @@ OUT = ROOT / 'GanttPro.html'
 VERSION_FILE = ROOT / 'VERSION'
 SEMVER = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 JS_MARKER = "'@VERSION@'"
+# Plafond de poids du fichier livré (Specs_fonctionnelles.md, annexe C.2, ligne 10 ; RGESN) : 1 Mo = 1 048 576 octets.
+# Un dépassement refuse le build : alléger le code plutôt que relever le plafond sans arbitrage consigné.
+MAX_BYTES = 1_048_576
 
 # Motifs interdits dans les sources (règles A03 de CLAUDE.md) : contrôlés à chaque build.
 FORBIDDEN_JS = [
@@ -154,7 +159,11 @@ def assemble() -> str:
     if '</script' in script.lower() or '</style' in style.lower():
         raise SystemExit("Build refusé : une source contient une balise fermante.")
     csp = build_csp(b64sha256(scripts[0]), b64sha256(stylesheets[0]))
-    return html.replace('<!--CSP-->', f'<meta http-equiv="Content-Security-Policy" content="{csp}">')
+    html = html.replace('<!--CSP-->', f'<meta http-equiv="Content-Security-Policy" content="{csp}">')
+    size = len(html.encode('utf-8'))
+    if size > MAX_BYTES:
+        raise SystemExit(f"Build refusé : GanttPro.html pèserait {size} octets, au-delà du plafond de 1 Mo ({MAX_BYTES} octets).")
+    return html
 
 
 def changelog_errors() -> list[str]:
@@ -181,7 +190,11 @@ def main() -> int:
         return 0
     # newline='\n' : fins de ligne LF sur tout poste (Windows écrirait des CRLF), même fichier qu'en CI.
     OUT.write_text(html, encoding='utf-8', newline='\n')
-    print(f"GanttPro.html écrit ({len(html.encode('utf-8')) // 1024} Ko).")
+    size = len(html.encode('utf-8'))
+    print(f"GanttPro.html écrit ({size // 1024} Ko).")
+    if size > MAX_BYTES * 9 // 10:
+        # Avertissement seulement : voir venir le plafond avant que le build ne soit refusé.
+        print(f"Attention : {size * 100 // MAX_BYTES} % du plafond de 1 Mo ; alléger avant d'ajouter du code.")
     return 0
 
 

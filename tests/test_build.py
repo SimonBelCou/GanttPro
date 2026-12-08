@@ -115,6 +115,24 @@ def main() -> int:
         if data.decode('utf-8') != html:
             failures.append("le fichier écrit diffère du contenu assemblé")
 
+    # 3. Plafond de poids (Specs C.2, ligne 10) : le fichier assemblé reste sous 1 Mo, et un dépassement refuse le build.
+    size = len(html.encode('utf-8'))
+    cap = getattr(build, 'MAX_BYTES', None)
+    if cap != 1_048_576:
+        failures.append(f"plafond de poids absent ou différent de 1 048 576 octets (trouvé : {cap!r})")
+    elif size > cap:
+        failures.append(f"GanttPro.html pèse {size} octets, au-dessus du plafond")
+    else:
+        build.MAX_BYTES = size - 1
+        try:
+            build.assemble()
+            failures.append("un fichier au-dessus du plafond est accepté")
+        except SystemExit as e:
+            if 'Mo' not in str(e):
+                failures.append(f"message de refus du plafond peu clair : {e}")
+        finally:
+            build.MAX_BYTES = cap
+
     for f in failures:
         print('ÉCHEC :', f)
     print('build.py portable et versionné : ' + ('ÉCHEC' if failures else 'OK'))
