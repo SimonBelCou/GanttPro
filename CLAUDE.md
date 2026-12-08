@@ -289,11 +289,13 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Action | Commande |
 |---|---|
 | Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
-| Outils de test (une fois) | `pip install playwright` · `python3 -m playwright install chromium` · `npm install --no-save axe-core@4.14.0 acorn@8.19.0` (**une seule commande** : npm retire sinon l'outil installé avant) |
+| Outils de test (une fois) | `pip install playwright==1.64.1` · `python3 -m playwright install chromium firefox` · `npm install --no-save axe-core@4.14.0 acorn@8.19.0` (**une seule commande** : npm retire sinon l'outil installé avant) |
 | Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
+| Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
 | Dépendances entre fonctions | `node tools/dependances.mjs` (écrit les commentaires et le graphe) · `--check` (CI) · test : `node --test tests/test_dependances.mjs` |
 | Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
+| Tester sous Firefox | `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
 | Veille sécurité | voir §0 ; résultat dans `docs/veille-securite.md` |
 
 ### 13.3 Structure du code
@@ -330,14 +332,15 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | `PCA.md` | Continuité : hébergement, reprise, problèmes récurrents, codes d'erreur. |
 | `docs/guide-utilisateur.md` | Mode d'emploi. `docs/guide-ia-json.md` : faire créer ou modifier un projet par une IA. |
 | `docs/recette-manuelle.md` | Parcours de validation par le propriétaire du produit ; fichiers d'essai dans `tests/fixtures/`. |
-| `docs/reprise-budget.md` | Reprise du chantier Budget. `docs/veille-securite.md` : veille datée. `CHANGELOG.md` : historique. |
+| `docs/reprise-budget.md` | Reprise du chantier Budget. `docs/veille-securite.md` : veille datée. `docs/plan-audit-rgaa.md` : plan de l'audit RGAA (EX-05). `CHANGELOG.md` : historique. |
 
 ### 13.6 Obligatoire à chaque modification
 1. `python3 tools/build.py`
 2. `node --test tests/core/*.test.mjs` (moteur, scénarios chiffrés de la recette)
    puis `node tools/dependances.mjs` (commentaires « Appelle / Appelée par » et graphe) et `node --test tests/test_dependances.mjs`.
 3. `python3 tests/test_v3.py`, `python3 tests/test_v3_espace.py`, `python3 tests/test_v3_recette.py`, `python3 tests/test_v3_budget.py`, `python3 tests/test_v3_recette_manuelle.py`
-   (`npm install --no-save axe-core@4.14.0 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente).
+   (`npm install --no-save axe-core@4.14.0 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
+   puis `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (Firefox, bloquant en CI).
 4. Une nouvelle exigence ou un défaut corrigé = un test de plus.
    `python3 tests/test_build.py` contrôle aussi l'injection de la version et `tools/version.py` ; `python3 tools/build.py
    --check` vérifie que `VERSION` concorde avec la première section datée de `CHANGELOG.md`.
@@ -353,6 +356,18 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
    par « Importer » ; un fichier par situation utile, nommé pour ce qu'il montre). Une mise à jour n'est livrée qu'avec
    son parcours à jour et ses fichiers d'essai ; le parcours renvoie aux exigences et aux scénarios R-xx de
    `Specs_fonctionnelles.md`.
+7. **Recette par petits paquets, facile à lire** (demande du propriétaire du produit, 4 novembre 2026 ;
+   `Specs_fonctionnelles.md`, journal C) :
+   - **Le plus petit paquet possible** : une fiche de recette par pull request, **10 étapes et 15 minutes au plus**. Une
+     évolution plus grosse est découpée en plusieurs fiches (par lot, par écran ou par fonction), chacune validable seule
+     et dans l'ordre de fusion des pull requests.
+   - **Un fichier par fiche** dans `docs/recettes/`, nommé pour ce qu'il valide (par exemple `taux-profils.md`). En tête,
+     en trois lignes : ce qui change pour l'utilisateur, le fichier d'essai à ouvrir, la durée estimée. Puis des étapes
+     numérotées en langage courant : **une action et un résultat attendu par étape**, avec la valeur exacte à voir, une
+     case à cocher, et ce qu'il faut noter en cas d'écart. Les renvois EF, RG et R-xx sont regroupés en fin de fiche,
+     jamais dans les étapes.
+   - `docs/recette-manuelle.md` garde le mode d'emploi, la recette générale (partie A) et un **index des fiches** :
+     fiche, pull request, durée, statut (à faire, validée le …, écart noté).
 
 ### 13.6 bis Publier une version (décisions V8 et V9, EX-42)
 La publication est décidée par le propriétaire du produit ; l'assistant ne pose aucune étiquette et ne lance aucune release.

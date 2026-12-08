@@ -15,7 +15,7 @@
  * Aucune somme ni différence n'est faite en nombres à virgule (RG-35) ; les produits qui peuvent dépasser 2^53
  * passent par BigInt. Un indicateur qui ne se calcule pas vaut null et dit pourquoi : jamais 0 ni l'infini (RG-48).
  *
- * Appelle : Budget, Dates, Model
+ * Appelle : Budget, Dates, Metrics, Model
  * Appelée par : 72-baselines.js, 76-budget.js, 77-report.js, Rates
  */
 const Evm = (() => {
@@ -46,7 +46,7 @@ const Evm = (() => {
    * Baseline de référence (RG-44) : celle que désigne le projet ; à défaut la baseline « initiale », à défaut la
    * première. Sans aucune baseline : null, et le calcul porte sur le planning actuel.
    * Appelle : aucune
-   * Appelée par : baselinesWindow(), Evm.compute()
+   * Appelée par : baselinesWindow(), Evm.compute(), Evm.curves()
    */
   function reference(project) {
     const list = project.baselines || [];
@@ -97,7 +97,7 @@ const Evm = (() => {
    *   eac.* : { cents, vac, reason } ; reason vaut null, 'noBudget', 'noActual', 'noEarned', 'noEtc' ou 'overflow'.
    * Appelle : Budget.totals(), Dates.parse(), Evm.amount(), Evm.divRound(), Evm.noAmount(), Evm.none(), Evm.ratio(),
    *   Evm.reference()
-   * Appelée par : action « evmPointAdd », paintEvm(), reportSections()
+   * Appelée par : action « evmPointAdd », Evm.curves(), paintEvm(), reportSections()
    */
   function compute(project, sched, today) {
     const ref = reference(project);
@@ -161,5 +161,64 @@ const Evm = (() => {
     };
   }
 
-  return { LIGHTS, divRound, reference, lightOf, compute, point };
+  /**
+   * Courbes PV / EV / AC dans le temps (EF-151, RG-59), en centimes cumulés, par semaine ou par mois.
+   *
+   * PV est continue : à la fin de chaque période, budget des tâches de la baseline de référence dont la fin prévue est au
+   * plus tard le dernier jour de la période (même palier que compute()). EV et AC ne sont connues qu'aux mesures : les
+   * points de situation qui ont leurs montants (un point relu d'un export « sans montants » n'en a plus) et la date du
+   * jour (calcul de compute()). Aucune valeur passée n'est reconstituée ni enregistrée automatiquement (A.8 ligne 15).
+   * Dans une période, la mesure la plus récente l'emporte ; celle du jour passe devant un point du même jour. Un point
+   * daté après aujourd'hui (horloge de l'appareil reculée) ou avant le début de la grille n'est pas tracé : la
+   * grille reste à la taille du projet (un point ancien ne l'allonge pas, GR491_Backend_4). L'AC est le coût réel TOTAL du projet
+   * (RG-47), et non la courbe réelle des coûts de RG-38, qui ne compte que les tâches terminées.
+   *
+   * @returns {{reason:'noBaseline'|'noBudget'}|{reason:null, ref, bac, periods:{start,end}[], pv:number[],
+   *            ev:(number|null)[], ac:(number|null)[], marks:({dn,label,today:boolean}|null)[], skipped:number}}
+   *   Sans baseline de référence, ou si elle n'a aucun budget, rien n'est tracé et la raison est donnée (jamais 0).
+   *   skipped : points de situation non tracés (sans montants, datés après aujourd'hui ou avant la grille).
+   *   now : résultat de compute() pour aujourd'hui s'il est déjà calculé (sinon calculé ici).
+   * Appelle : Dates.parse(), Evm.compute(), Evm.reference(), Metrics.periods()
+   * Appelée par : paintEvmCurves()
+   */
+  function curves(project, sched, today, unit = 'week', now = null) {
+    const ref = reference(project);
+    if (!ref) return { reason: 'noBaseline' };
+    const ends = ref.tasks.map(bt => ({ budget: amt(bt.budget), endDn: Dates.parse(bt.end) }))
+      .filter(e => e.budget > 0 && e.endDn != null).sort((a, b) => a.endDn - b.endDn);
+    const bac = ends.reduce((a, e) => a + e.budget, 0);
+    if (bac === 0) return { reason: 'noBudget', ref };
+
+    if (!now) now = compute(project, sched, today);
+    // Grille : du début du projet (ou d'une fin prévue plus ancienne) à la fin la plus tardive, aujourd'hui compris.
+    const first = Math.min(Dates.parse(project.projectStart), ends[0].endDn, today);
+    const last = Math.max(sched.projectEndDn, ends[ends.length - 1].endDn, today);
+    const periods = Metrics.periods(first, last, unit);
+    const n = periods.length;
+    const marks = [];
+    let skipped = 0;
+    for (const p of project.statusPoints || []) {
+      const dn = Dates.parse(p.date);
+      if (dn == null || dn > today || dn < periods[0].start || p.ev == null || p.ac == null) { skipped++; continue; }
+      marks.push({ dn, ev: p.ev, ac: p.ac, label: p.label, today: false });
+    }
+    marks.sort((a, b) => a.dn - b.dn); // tri stable : à date égale, l'ordre d'enregistrement
+    marks.push({ dn: today, ev: now.ev, ac: now.ac, label: '', today: true });
+
+    const pv = new Array(n), ev = new Array(n).fill(null), ac = new Array(n).fill(null), at = new Array(n).fill(null);
+    // Parcours fusionné (fins triées, périodes croissantes) : O(tâches + périodes).
+    let k = 0, acc = 0;
+    periods.forEach((p, i) => {
+      while (k < ends.length && ends[k].endDn <= p.end) acc += ends[k++].budget;
+      pv[i] = acc;
+    });
+    let i = 0;
+    for (const m of marks) {
+      while (i < n - 1 && periods[i].end < m.dn) i++;
+      ev[i] = m.ev; ac[i] = m.ac; at[i] = { dn: m.dn, label: m.label, today: m.today };
+    }
+    return { reason: null, ref, bac, periods, pv, ev, ac, marks: at, skipped };
+  }
+
+  return { LIGHTS, divRound, reference, lightOf, compute, point, curves };
 })();

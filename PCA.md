@@ -83,12 +83,14 @@ correctif, fusion après recette, mention dans `CHANGELOG.md`.
 ```bash
 python3 tools/build.py --check && python3 tests/test_build.py
 node --test tests/core/*.test.mjs
-pip install playwright && python3 -m playwright install chromium
+pip install playwright==1.64.1 && python3 -m playwright install chromium firefox
 npm install --no-save axe-core@4.14.0 acorn@8.19.0
 node tools/dependances.mjs --check && node --test tests/test_dependances.mjs
 python3 tests/test_v3.py && python3 tests/test_v3_espace.py && python3 tests/test_v3_recette.py
 python3 tests/test_v3_budget.py && python3 tests/test_v3_recette_manuelle.py
+BROWSER=firefox python3 tests/test_v3.py && BROWSER=firefox python3 tests/test_v3_espace.py && BROWSER=firefox python3 tests/test_v3_budget.py
 ```
+Contrôle complémentaire des fuseaux (CLAUDE.md §13.2) : `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs`, puis `Pacific/Pago_Pago` et `America/New_York`.
 Ces commandes réussissent sur un clone neuf : c'est le test de restauration.
 
 ### Test périodique
@@ -96,7 +98,33 @@ Un test de restauration (procédure A sur un dépôt de test, puis contrôle ci-
 
 | Date du test | Procédure | Résultat | Écarts relevés |
 |---|---|---|---|
-| *À réaliser* (proposé au plus tard le 31 janvier 2027) | A | — | — |
+| 3 novembre 2026 (poste Windows 11, Node 22, Python 3.14, Playwright 1.64.1 ; clone neuf de `main` au commit `a190a2b`) | **Contrôle seul** (clone neuf depuis GitHub, puis commandes du « Contrôle après restauration ») ; la **procédure A** (nouveau dépôt, `git push --all`, recréation de la protection de `main`) **n'a pas été exécutée** | **Partiel : le contrôle n'est pas vert tel qu'écrit.** Durée : 3 s de clone, environ 3,5 min cumulées pour les commandes (dont 2 min pour les essais de bout en bout), environ 15 min avec le diagnostic. Avec `core.autocrlf=false` (fins de ligne LF) et `PYTHONUTF8=1`, tout passe sauf `build.py --check` (écart 1) et, sans `PERF_FACTOR`, un seuil d'EX-25 (écart 6). | Liste ci-dessous. |
+
+**Écarts du test du 3 novembre 2026** (aucune procédure n'a été corrigée ; corrections proposées) :
+
+1. **`python3 tools/build.py --check` échoue sur Windows** (« GanttPro.html n'est pas à jour »), même sur un clone neuf : le build réécrit le fichier avec des fins de ligne CRLF. Cause connue, corrigée dans la PR #14 (non fusionnée au moment du test). Proposition : refaire ce contrôle une fois la PR #14 fusionnée.
+2. **`python3` n'existe pas sur le PATH de Windows** : seul l'alias du Microsoft Store (`WindowsApps\python3.exe`) répond « Python est introuvable ». Les commandes écrites ne passent donc pas telles quelles. Proposition : ajouter au PCA « sous Windows, remplacer `python3` par `python` (ou `py`) », ou désactiver l'alias dans les paramètres Windows. Le test a utilisé un script d'enrobage `python3` vers `python`, hors du dépôt.
+3. **`core.autocrlf=true` (réglage courant de Git pour Windows) casse deux contrôles de plus** sur un clone neuf, car les fichiers sont extraits en CRLF : `node --test tests/core/*.test.mjs` (2 tests sur 121 : « guide IA : l'exemple de fichier est accepté… » et « …les règles citées correspondent aux contrôles », erreur « bloc d'exemple introuvable ») et `node tools/dependances.mjs --check` (« Dépendances périmées » dans 50 fichiers). Avec `git clone -c core.autocrlf=false`, ces deux contrôles passent. Proposition : ajouter un `.gitattributes` (`* text=auto eol=lf`) pour imposer LF quel que soit le poste, ou documenter `-c core.autocrlf=false` dans la procédure.
+4. **Les essais de bout en bout plantent quand leur sortie est redirigée** (`UnicodeEncodeError: 'charmap' codec can't encode character` dans `test_v3.py`, `test_v3_budget.py`) : Python écrit en cp1252 dès que la sortie n'est pas une console. Contournement : `PYTHONUTF8=1`. Proposition : l'ajouter à la procédure, ou forcer l'encodage dans les essais (`sys.stdout.reconfigure(encoding='utf-8')`). Non vérifié : le comportement dans une console interactive.
+5. **Les `&&` des lignes d'essais s'arrêtent au premier échec** : sans `PYTHONUTF8`, `test_v3_espace.py` et `test_v3_recette.py` n'ont pas été exécutés, et le résultat de la ligne n'est pas informatif. Proposition : un script `tools/controle-restauration` qui exécute chaque contrôle, note la durée et affiche un bilan.
+6. **Sans `PERF_FACTOR`, `test_v3_recette.py` échoue 5 fois sur 7** sur « EX-25 : regroupement de 1 000 tâches en moins de 100 ms » (70 à 121 ms ; voir ci-dessous). Les 86 autres vérifications passent. La commande de la procédure n'a pas de `PERF_FACTOR` : sur ce poste, elle est donc rouge. Proposition, à trancher par le propriétaire du produit : optimiser le regroupement, relever son seuil, ou écrire `PERF_FACTOR=2` dans la procédure.
+7. **Sans écart** : `pip install playwright` et `playwright install chromium` (déjà installés, 4 s), `npm install --no-save axe-core@4.14.0 acorn@8.19.0` (2 s), `test_v3.py` (27 s), `test_v3_espace.py` (19 s), `test_v3_budget.py` (48 s) et `test_v3_recette_manuelle.py` (5 s), tous verts en LF avec `PYTHONUTF8=1`. Le test a été lancé sous Git Bash ; non vérifié sous Windows PowerShell 5.1, où `&&` n'existe pas.
+
+**Reste à faire** pour clore l'écart C.2 n° 5 : exécuter la procédure A sur un dépôt de test (jamais fait), corriger les écarts 1 à 6, puis refaire le contrôle.
+
+### Mesures de performance (EX-15 et EX-25), sans `PERF_FACTOR`
+Mesure du 3 novembre 2026 : `python3 tests/test_v3_recette.py` sans facteur, 7 passages successifs sur un clone neuf (LF) de `main`, poste Windows 11 de développement ; temps mesurés dans Chromium par `performance.now()`. D'autres sessions de travail tournaient en parallèle sur le poste, ce qui peut majorer les temps. Les seuils n'ont pas été modifiés.
+
+| Exigence | Seuil | Mesures (7 passages, triées) | Médiane | Verdict |
+|---|---|---|---|---|
+| EX-15, 50 tâches (modification d'une durée) | < 100 ms | 15, 15, 15, 16, 16, 16, 16 ms | 16 ms | Tenu |
+| EX-15 / R-35, 1 000 tâches | < 500 ms | 216, 218, 219, 223, 236, 237, 246 ms | 223 ms | Tenu (marge d'un facteur 2) |
+| EX-25, recherche sur 1 000 tâches | < 100 ms | 1 ms à chaque passage | 1 ms | Tenu |
+| EX-25, filtre sur 1 000 tâches | < 100 ms | 24 à 39 ms | 31 ms | Tenu |
+| EX-25, regroupement de 1 000 tâches | < 100 ms | 70, 74, 108, 110, 112, 114, 121 ms | 110 ms | **Non tenu 5 fois sur 7** |
+| EX-25, export Excel de 1 000 tâches | < 3 s | 197 à 241 ms | 228 ms | Tenu |
+
+Constat : EX-15 est tenu sans facteur, avec une marge d'un facteur 2 ; seul le regroupement d'EX-25 dépasse son seuil (il passe avec `PERF_FACTOR=2`). Le seuil de 150 ms pour 200 tâches n'est pas mesuré par la recette automatique. Ce poste n'est pas forcément « un ordinateur de bureau courant » : à confirmer par le propriétaire du produit.
 
 ## 6. Problèmes récurrents
 
@@ -110,7 +138,12 @@ Un test de restauration (procédure A sur un dépôt de test, puis contrôle ci-
 | Les tests de bout en bout échouent par dépassement de délai sur une machine lente | Seuils de performance trop stricts | `PERF_FACTOR=2` (ou `3`) devant la commande |
 | Le contrôle d'accessibilité ne s'exécute pas | `axe-core` absent. Installer `acorn` seul avec `--no-save` **retire** `axe-core` (npm supprime ce qui n'est pas déclaré) | Toujours une seule commande : `npm install --no-save axe-core@4.14.0 acorn@8.19.0` |
 | La CI échoue : « Dépendances périmées dans … » | Une fonction ou un appel a changé sans régénérer les commentaires « Appelle / Appelée par » ni le graphe | `node tools/dependances.mjs`, puis recommiter |
-| Les tests automatiques ne couvrent pas Firefox ni Safari | La CI n'exécute que Chromium | Recette manuelle (`docs/recette-manuelle.md`) |
+| Les tests du moteur sautent des cas « TZ non pris en compte » ou échouent dans un seul fuseau | Sous Windows, Node ignore parfois `TZ` ; ailleurs, un calcul de date lit l'heure locale au lieu des numéros de jour (seul `Dates.todayDn` le doit) | Relancer sous Linux/WSL ou en CI ; corriger le calcul fautif (jamais le test) : Specs_fonctionnelles.md, annexe C.1 du 4 novembre 2026 |
+| Les tests automatiques ne couvrent pas Safari ; sous Firefox, ils ne mesurent pas les temps de réponse | La CI exécute Chromium (toutes les suites) et Firefox (`test_v3.py`, `test_v3_espace.py` depuis le 3 novembre 2026, `test_v3_budget.py` depuis le 7 décembre 2026) ; Playwright n'a pas de Safari sous Linux | Recette manuelle (`docs/recette-manuelle.md`) pour Safari |
+| Sous Windows, Playwright ne lance pas Firefox : « spawn UNKNOWN », et le journal Windows indique « Assembly dépendant mozglue introuvable » (constaté le 3 novembre 2026) | Le fichier `firefox.exe` du dossier `ms-playwright` refuse de démarrer à cet emplacement (même une réinstallation `--force` ne change rien), alors qu'une copie du même dossier ailleurs démarre ; cause exacte non établie | Copier `%LOCALAPPDATA%\ms-playwrightirefox-*` dans un autre dossier et lancer les tests avec `PLAYWRIGHT_BROWSERS_PATH=<ce dossier>` ; la CI (Linux) n'est pas concernée |
+| Sous Windows, `node tools/dependances.mjs --check` annonce des « Dépendances périmées » dans tous les fichiers et deux tests de `tests/core/fichiers.test.mjs` échouent (constaté les 2 et 3 novembre 2026) | Avec `core.autocrlf=true`, Git extrayait les fichiers en fins de ligne CRLF ; l'outil et les tests comparent au contenu LF | Résolu par `.gitattributes` (`* text=auto eol=lf`) : fichiers extraits en LF quel que soit le réglage du poste. Copie de travail plus ancienne : `git rm --cached -r . && git reset --hard` (après avoir committé son travail) |
+| Après une confirmation (suppression), le focus part sur le premier champ de la fenêtre sous Firefox | Firefox rend le focus, après la fermeture d'une fenêtre modale, à l'élément qui l'avait ouverte, puis au premier champ s'il a disparu, après le placement du focus par le code | `focusSettled()` (`src/js/ui/00-dom.js`) replace le focus après le rendu suivant ; corrigé pour la suppression d'un profil (recette Taux 13) |
+| Sous Firefox, cliquer dans un champ de texte défait la sélection de tout le texte : le premier caractère tapé s'ajoute au lieu de remplacer (constaté le 7 décembre 2026 par `tests/test_v3_budget.py`) | Firefox pose le curseur à l'endroit cliqué dès l'appui du bouton, alors que Chromium ne le fait qu'au relâchement (que GanttPro empêchait déjà) | Au relâchement du premier clic après le focus, `src/js/ui/99-main.js` resélectionne tout si la sélection est vide ; la suite du budget tourne désormais sous Firefox en CI (recette Saisie 1) |
 | `gh pr create` échoue depuis l'environnement de l'assistant | L'interface GraphQL de GitHub n'est pas joignable | `gh api repos/SimonBelCou/GanttPro/pulls` (interface REST) |
 | « Le stockage du navigateur n'est pas disponible » | Navigation privée ou réglage du navigateur | Exporter le projet ; voir `store.off` |
 | Un fichier protégé ne s'ouvre pas | Mot de passe faux, ou fichier altéré (le message est volontairement le même) | Aucun moyen de récupération : GanttPro ne conserve jamais le mot de passe |

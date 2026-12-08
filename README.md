@@ -5,7 +5,7 @@ GanttPro est un éditeur de diagramme de Gantt complet et autonome, livré en **
 
 **Mode d'emploi complet : [docs/guide-utilisateur.md](docs/guide-utilisateur.md).** Faire créer ou modifier un projet par une IA : [docs/guide-ia-json.md](docs/guide-ia-json.md).
 
-**Pour reprendre le projet :** [Specs_fonctionnelles.md](Specs_fonctionnelles.md) (spécifications, source unique) · [Architecture.md](Architecture.md) (structure et schémas) · [PCA.md](PCA.md) (continuité, reprise, codes d'erreur) · [CHANGELOG.md](CHANGELOG.md) (historique) · [docs/veille-securite.md](docs/veille-securite.md) (veille).
+**Pour reprendre le projet :** [Specs_fonctionnelles.md](Specs_fonctionnelles.md) (spécifications, source unique) · [Architecture.md](Architecture.md) (structure et schémas) · [PCA.md](PCA.md) (continuité, reprise, codes d'erreur) · [CHANGELOG.md](CHANGELOG.md) (historique) · [docs/veille-securite.md](docs/veille-securite.md) (veille) · [docs/plan-audit-rgaa.md](docs/plan-audit-rgaa.md) (plan d'audit d'accessibilité).
 
 ![Écran principal de GanttPro avec un projet d'exemple](docs/img/02-principal.png)
 
@@ -72,7 +72,8 @@ fichier plus récent est refusé avec la version requise.
 | Navigateur | Support |
 |---|---|
 | Chrome / Chromium / Edge | ✅ Testé automatiquement à chaque modification |
-| Firefox, Safari | ✅ Visés, à vérifier lors de la recette manuelle |
+| Firefox | ✅ Testé automatiquement à chaque modification (parcours, sécurité, accessibilité ; les temps de réponse ne sont mesurés que sous Chromium) |
+| Safari | ✅ Visé, à vérifier lors de la recette manuelle |
 
 ## 🔒 Sécurité
 
@@ -107,8 +108,8 @@ GanttPro.html             ← Application livrée (assemblée par tools/build.py
 src/                      ← Sources : js/core (moteur), js/ui (interface), styles, index.html
 tools/build.py            ← Assemble GanttPro.html, calcule la CSP, refuse les constructions dangereuses
 tools/dependances.mjs     ← Dépendances entre fonctions : commentaires « Appelle / Appelée par » et graphe (contrôlé en CI)
-tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium)
-docs/                     ← Guide utilisateur, guide « IA » (prompts pour créer ou modifier un projet JSON), recette manuelle, reprise du budget, veille sécurité, captures d'écran
+tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium, Firefox)
+docs/                     ← Guide utilisateur, guide « IA » (prompts pour créer ou modifier un projet JSON), recette manuelle, plan d'audit RGAA, veille sécurité, captures d'écran
 .github/workflows/ci.yml  ← CI : build à jour, syntaxe, tests, accessibilité, gitleaks
 CLAUDE.md                 ← Règles de développement (texte générique, puis spécificités de GanttPro au §13)
 .claude/                  ← Règles et agents « numérique responsable » de l'INR (eco-check, accessibilite-check), importés par CLAUDE.md §13.10
@@ -126,10 +127,12 @@ THIRD_PARTY_LICENSES.md   ← Licences des polices intégrées (SIL OFL 1.1)
 python3 tools/build.py                       # assemble GanttPro.html depuis src/
 python3 tests/test_build.py                  # fichier assemblé identique sous Windows et Linux
 node --test tests/core/*.test.mjs            # moteur et scénarios chiffrés (sans dépendance)
-pip install playwright && python3 -m playwright install chromium
+pip install playwright==1.64.1 && python3 -m playwright install chromium firefox
 npm install --no-save axe-core@4.14.0 acorn@8.19.0   # accessibilité et dépendances (une seule commande)
 python3 tests/test_v3.py
 python3 tests/test_v3_espace.py
+BROWSER=firefox python3 tests/test_v3.py      # mêmes parcours sous Firefox
+BROWSER=firefox python3 tests/test_v3_espace.py
 python3 tests/test_v3_recette.py             # PERF_FACTOR=2 sur une machine lente
 python3 tests/test_v3_budget.py              # budget, valeur acquise, colonnes, taux des ressources
 python3 tests/test_v3_recette_manuelle.py    # projets d'essai de la recette manuelle (tests/fixtures/)

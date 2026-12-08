@@ -27,7 +27,19 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 - Recette : quatre fiches courtes dans `docs/recettes/` (version affichée, fichier trop récent, garde-fou des champs
   inconnus, publication), à la place du parcours de `docs/recette-manuelle.md` ; fichier d'essai `refus-format-trop-recent.json`.
 
+### Tests
+- **Fuseaux horaires et changements d'heure** : `tests/core/fuseaux.test.mjs` (6 tests) et une étape de CI qui lance toute la suite
+  du moteur sous 5 fuseaux (UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Aucun défaut du
+  moteur trouvé ; aucun changement de code livré.
+
 ### Documentation et organisation
+- **Premier test de restauration du PCA** (contrôle sur clone neuf, Windows) et **mesure d'EX-15 sans `PERF_FACTOR`** : résultats, écarts et corrections proposées dans `PCA.md` §5 ; ligne n° 5 de l'annexe C.2 mise à jour. Aucun code ni seuil modifié.
+- **Plan d'audit RGAA 4.1** (`docs/plan-audit-rgaa.md`, EX-05, écart C.2 n° 4) : périmètre et échantillon de 24 écrans avec
+  fichiers d'essai, méthode par thématique (axe-core / manuel / non applicable), protocole manuel (NVDA, clavier, zoom,
+  contraste…), points de vigilance, grille de résultats, format de la déclaration, rôles et durée. Aucun audit réalisé ;
+  aucun changement de code.
+- Recette manuelle **par petits paquets** : une fiche courte par pull request dans `docs/recettes/` (10 étapes et
+  15 minutes au plus), index des fiches dans `docs/recette-manuelle.md` (`CLAUDE.md` §13.6, point 7).
 - `CLAUDE.md` remplacé par le texte générique de développement (§0 à §12), avec les spécificités de GanttPro au §13.
 - Nouveaux documents : `Specs_fonctionnelles.md` (source unique des spécifications, copie du cahier des charges avec
   une annexe C : journal des arbitrages et écarts connus), `Architecture.md`, `PCA.md`, `docs/veille-securite.md` et ce
@@ -40,8 +52,28 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 - **Numérique responsable** : règles d'écoconception et d'accessibilité de l'INR (`skill-nr` 1.0.0, CC BY-SA 4.0) copiées
   dans `.claude/regles-nr/` et importées par `CLAUDE.md` §13.10 ; sous-agents de revue `eco-check` et
   `accessibilite-check` dans `.claude/agents/`. Aucun changement de code.
+- `Specs_fonctionnelles.md` : exigences détaillées EF-131 à EF-146 (valeur acquise de l'étape B en 5.23, colonnes de la
+  liste en 5.24), écrites d'après le code, jusque-là décrites seulement par EX-39 et EX-40. Aucun changement de code.
 
-### Budget, étape C (PR #14, en attente de la recette « Taux 1 à 10 »)
+### Budget, fin de l'étape B : courbes PV / EV / AC (PR #30)
+- Onglet Budget, section « Courbes PV / EV / AC » : PV continue par période sur la baseline de référence, EV (ronds) et AC
+  (carrés) aux seuls points de situation et à aujourd'hui, légende par forme et texte, tableau des valeurs, raison
+  affichée sans baseline de référence (EF-151, RG-59, R-101, décisions B1 et B2 du 3 novembre 2026). Moteur
+  `Evm.curves` ; `sCurveChart`, `curveLegend` et `curveTable` deviennent paramétrables (séries, identifiants).
+- Corrigé : le bloc « Valeur acquise » du rapport d'état disparaissait pour un projet qui n'a que des points de situation
+  (après un export sans montants) ; il reste et liste les CPI et SPI des points (décision X2, A.8 ligne 16).
+- Recette : fiches `docs/recettes/courbes-pv-ev-ac.md` et `docs/recettes/rapport-valeur-acquise-points-seuls.md`, fichier d'essai `tests/fixtures/valeur-acquise-courbes.json`.
+- Revues `eco-check` et `accessibilite-check` : grille bornée au projet (un point ancien ne l'allonge plus), calcul de la
+  valeur acquise partagé, vert de l'EV assombri à #148f68 (3:1, RGAA 3.3), cadres et boutons « Afficher les valeurs »
+  nommés par leur courbe, formes de la légende visibles en couleurs forcées.
+
+### Performances
+- **Regroupement de 1 000 tâches sous 100 ms (EX-25, décision X1 du 3 novembre 2026)** : liste et Gantt construits sans le
+  coût générique de `h()`, textes répétés calculés une fois par affichage, index `Map` dans `View.group`. Affichage identique
+  (DOM comparé à l'octet près). Test sans `PERF_FACTOR`, 7 passages : avant 77 à 153 ms (médiane 82, 2 dépassements),
+  après 63 à 86 ms (médiane 67, aucun). Nouveau test : regroupements par catégorie et par ressource conformes à RG-27.
+
+### Budget, étape C (PR #14, recette par fiches `docs/recettes/` (Taux 1 à 15, Fenêtres 1) faite le 7 décembre 2026)
 - Profils de coût et taux datés des ressources (par jour ouvré), coût des ressources par tâche, par ressource et face au
   budget saisi, signalement des ressources sans taux, exports avec ou sans taux (EF-147 à EF-150, RG-54 à RG-58, R-92 à R-100).
   Nouveau module `src/js/core/46-rates.js`, fenêtre `src/js/ui/71-rates.js`. Nouveaux codes d'erreur : `imp.dupProfile`,
@@ -54,6 +86,67 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 - Revues `eco-check` et `accessibilite-check` (CLAUDE.md §13.10) : écoconception conforme ; message d'erreur du nom de
   profil désormais restitué aux lecteurs d'écran (`role="alert"`, RGAA 11.10). Exigences détaillées EF-147 à EF-150
   écrites (Specs_fonctionnelles.md, 5.22). Veille sécurité du jour dans `docs/veille-securite.md`.
+- Correctifs relevés en recette (fiches Taux 1 et 2, 7 décembre 2026), chacun avec son test :
+  - la fiche d'une ressource sans tâche affichait « null » sous la charge totale (défaut antérieur à l'étape C) ;
+  - dans le diagramme CPI / SPI, le titre « SPI » chevauchait la graduation « 2,0 » ;
+  - les fenêtres larges (Ressources avec les colonnes de taux) restaient à 900 px et défilaient en entier, croix de
+    fermeture comprise : elles s'élargissent désormais selon leur contenu jusqu'à la largeur de l'écran, seul le corps
+    défile en largeur et l'en-tête (titre, croix) reste en haut.
+- Demandes relevées en recette (fiches Taux 2 et 4, 7 décembre 2026) :
+  - Ctrl + Z et Ctrl + Y marchent dans les fenêtres qui modifient le projet (Ressources, Profils de coût, fiche d'une
+    ressource, Catégories, Étiquettes, Baselines, Colonnes, Versions, Tableau de bord, Rapport), qui se redessinent sans se fermer ;
+    sans effet sous une confirmation ou dans une fenêtre à brouillon. Les annonces faites pendant qu'une fenêtre est
+    ouverte passent par une région propre à la fenêtre (celle de la page est inerte) ;
+  - la fenêtre ne défile plus du tout : seul son corps défile, dans les deux sens, et la croix reste en haut à droite.
+- Correctif relevé en recette (fiche Taux 7, 7 décembre 2026) : sur grand écran, les longs paragraphes élargissaient les
+  fenêtres larges à tout l'écran et la courbe en S devenait démesurée ; seuls les tableaux élargissent désormais une fenêtre.
+  Ce correctif réduisait les graphiques à 150 px de haut (recette Taux 10) : graphiques et listes en sont exclus.
+- Précision relevée en recette (fiche Taux 8, 7 décembre 2026) : dans le tableau « Coût des ressources » de l'onglet Budget,
+  une ressource valorisée en partie porte « (partiel) » sur son coût (« (sans taux) » si rien n'est valorisé), le total aussi.
+- Correctif relevé en recette (fiche Taux 13, 7 décembre 2026, Firefox) : après la suppression d'un profil, le focus partait sur
+  le nom du profil restant au lieu de « Ajouter un profil » ; il est replacé après le rendu suivant (`focusSettled()`).
+
+### Outillage et CI
+- **Sélection au focus corrigée sous Firefox** : le premier clic dans un champ de texte (fiche de tâche ouverte,
+  champ cliqué) garde tout le texte sélectionné, et le premier caractère tapé le remplace. Firefox posait le curseur
+  à l'endroit cliqué dès l'appui ; `src/js/ui/99-main.js` resélectionne au relâchement si la sélection est vide (un
+  glisser partiel est respecté). Les 2 contrôles « saisie » de `tests/test_v3_budget.py` passent désormais sous
+  Firefox. La CI lance aussi `tests/test_v3_budget.py` dans le job `firefox` et plafonne la durée des jobs
+  (`timeout-minutes` : 25 pour `verifier`, 15 pour `firefox`). Recette : `docs/recettes/saisie-01-selection-firefox.md`.
+  Le contrôle « écran 1900 px » de la suite du budget tolère 930 px pour la fenêtre (900 px pour la courbe en S) :
+  sa largeur suit les polices du système (908 px sous Firefox Linux).
+- **Firefox en CI** : nouveau job `firefox` (bloquant) qui lance `tests/test_v3.py` et `tests/test_v3_espace.py`
+  sous Firefox, contrôles axe compris, sans mesures de temps (décisions O4 et O5, Specs annexe C). Variable `BROWSER`
+  dans les tests ; sous Firefox, le copier-coller passe par de vrais Ctrl + C / Ctrl + V (Firefox ignore le
+  `clipboardData` d'un `ClipboardEvent` simulé) et les messages « Content-Security-Policy » sont reconnus comme
+  violations CSP. Aucun défaut de GanttPro constaté sous Firefox.
+- **Actions GitHub épinglées** sur le SHA complet du commit de leur étiquette, version en commentaire (`checkout` v7.0.1,
+  `setup-python` v7.1.0, `setup-node` v7.1.0, `gitleaks-action` v3.0.0) : une étiquette déplacée ne peut plus changer le
+  code exécuté par la CI. Aucun changement de version ; Dependabot continue de proposer les mises à jour.
+- **Playwright épinglé** en 1.64.1 dans la CI et dans les commandes de `CLAUDE.md`, `README.md` et `PCA.md`.
+- **Fins de ligne LF** imposées par un nouveau `.gitattributes` : sous Windows avec `core.autocrlf=true`,
+  `node tools/dependances.mjs --check` et deux tests de `tests/core/fichiers.test.mjs` échouaient (fichiers extraits en
+  CRLF). Le dépôt était déjà entièrement en LF : la renormalisation ne change aucun fichier, `GanttPro.html` est identique.
+
+### Budget, étape C : corrections des revues numérique responsable (après la PR #14)
+- Boutons à bascule (« Masquer les montants », « Liens », « Plein écran du Gantt ») : l'état enfoncé se voit (fond plein et
+  ombre intérieure), et plus seulement pour les lecteurs d'écran (recette du 7 décembre 2026, fiche Montants masqués).
+- Accessibilité : erreur de la fenêtre Ressources restituée aux lecteurs d'écran (`role="alert"`, RGAA 11.10) ; chaque
+  carte de la fenêtre « Profils de coût » a un titre `h3` qui la nomme (RGAA 9.1) ; le champ de taux a une étiquette
+  visible « Taux par jour (€) » contenue dans son nom accessible (RGAA 11.2, WCAG 2.5.3).
+- Fiche d'une ressource : une affectation sans aucun jour avec taux affiche « sans taux » seul, plus `0,00 € (sans taux)`
+  (RG-57, CLAUDE.md §11) ; un coût partiel garde son montant suivi de « (sans taux) ».
+- Écoconception (GR491_Backend_4) : le classeur Excel ne calcule plus deux fois le coût des ressources ; la fiche d'une
+  ressource indexe ses lignes de taux une seule fois (nouvelle fonction `Rates.ofResource`). Résultats inchangés.
+- Export « sans noms de personnes » (décision du 3 novembre 2026, RG-58) : les profils de coût sont renommés « Profil 1 »,
+  « Profil 2 »… dans leur ordre, en JSON comme en Excel, avec le lien ressource → profil et leurs lignes de taux (si les
+  montants sont inclus). Aide sous le nom d'un profil : « Intitulé de fonction (ex. Chef de projet), jamais le nom d'une
+  personne ».
+- Montants masqués (décision du 3 novembre 2026, EF-125) : un champ de montant (budget et coût réel de la fiche, provision
+  et ETC du projet, taux) n'est plus un champ désactivé contenant « •••• » mais un texte « •••• » lu « montant masqué »,
+  relié à l'étiquette du champ (`Money.field`, élément `<output>`).
+- Recette : quatre fiches courtes dans `docs/recettes/` (index `README.md`), qui remplacent le parcours « Taux 11 » et les
+  passages P1 / A1 de `docs/recette-manuelle.md` ; nouveau fichier d'essai `tests/fixtures/taux-cout-partiel.json`.
 
 ## Développement de la version 3 (avant le versionnement, jamais publié)
 

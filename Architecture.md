@@ -186,7 +186,7 @@ pour 1 000 tâches). L'interface n'écrit jamais dans `App.project` autrement.
 | `35-resolve.js` | `Resolve` | Propositions de résolution des conflits, simulées sur une copie (EF-31, RG-34) |
 | `40-model.js` | `Model` | Limites, validation par liste blanche, lecture et écriture du format 3 |
 | `42-budget.js` | `Budget` | Budget, coût réel, provision, BAC, courbe des coûts, entiers de centimes (RG-35 à RG-43) |
-| `43-evm.js` | `Evm` | Valeur acquise : PV, EV, AC, CV, SV, CPI, SPI, EAC, VAC, points de situation |
+| `43-evm.js` | `Evm` | Valeur acquise : PV, EV, AC, CV, SV, CPI, SPI, EAC, VAC, points de situation, courbes PV / EV / AC dans le temps (`curves`, appelle `Metrics.periods`) |
 | `44-columns.js` | `Columns` | Colonnes affichées et leur ordre (EF-143 à EF-146) |
 | `45-view.js` | `View` | Recherche, filtres, regroupements : affichage seulement |
 | `46-rates.js` | `Rates` | Taux des ressources : lignes datées, normalisation, coût par jour ouvré (EF-147 à EF-150) |
@@ -209,6 +209,7 @@ flowchart LR
   Budget --> Model
   Columns --> Budget
   Evm --> Budget
+  Evm --> Metrics
   Evm --> Model
   Exchange --> Budget
   Exchange --> Calendar
@@ -270,14 +271,14 @@ Chaque fonction de niveau module, et chaque module, porte à la fin de son comme
 | `00-dom.js` | `h()` et `svg()` : construction du DOM sans `innerHTML` |
 | `10-storage.js` | `Settings`, `Store`, mémoire de session : seul accès au stockage |
 | `20-actions.js` | Table `ACTIONS` : un écouteur par type d'événement relie `data-click`, `data-change`, `data-input`, `data-submit` aux actions |
-| `30-dialog.js` | `Dialog.open`, `message`, `confirm` : fenêtres natives titrées, focus piégé |
+| `30-dialog.js` | `Dialog.open`, `message`, `confirm` : fenêtres natives titrées, focus piégé ; seul le corps défile (en-tête et boutons fixes). Fenêtres « vivantes » (option `live`) : `canUndo` autorise Ctrl + Z / Ctrl + Y quand toutes les fenêtres ouvertes le sont, `repaintLive` les redessine après `undoStep()` ; `announceTop` annonce dans la fenêtre du dessus (appelée par `announce()`) |
 | `40-state.js` | `App` (état), `commit()`, `recompute()`, annulation (50 pas) |
 | `41-money.js` | Affichage des montants, masquage |
-| `50-render.js` | Barre du haut, chiffres, alertes, liste, grille, légende ; `render()` et `renderAll()` |
+| `50-render.js` | Barre du haut, chiffres, alertes, liste (une ligne par `listRow()`, valeurs communes dans `listContext()`), grille, légende ; `render()` et `renderAll()` |
 | `52-viewbar.js`, `55-tooltip.js` | Recherche et filtres ; infobulles |
 | `60-editor.js` à `66-layout.js` | Panneau d'édition, raccourcis, sélection, actions groupées, gestes, mise en page |
 | `70-windows.js` à `74-columns.js` | Fenêtres projet, ressources, catégories, baselines, calendrier, colonnes |
-| `75-dashboard.js`, `76-budget.js`, `76-load.js` | Tableau de bord, onglet Budget et valeur acquise, charge |
+| `75-dashboard.js`, `76-budget.js`, `76-load.js` | Tableau de bord, onglet Budget, valeur acquise et ses courbes (`sCurveChart` et `curveTable` paramétrés par séries), charge |
 | `77-report.js`, `78-print.js` | Rapport d'état, impression |
 | `79-versions.js` à `87-settings.js` | Versions, fichiers, presse-papiers, onglets, bibliothèque, récupération, réglages |
 | `88-ofl.js` | Texte de licence des polices (généré depuis `THIRD_PARTY_LICENSES.md`) |
