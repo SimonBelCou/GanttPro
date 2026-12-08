@@ -15,10 +15,12 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+# Lu puis retiré avant l'import : test_v3 valide BROWSER pour ses propres suites, ce test choisit son moteur seul.
+BROWSER = os.environ.pop('BROWSER', 'chromium')
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_v3 import HTML, check, results  # noqa: E402
 
-BROWSER = os.environ.get('BROWSER', 'chromium')
 BUTTONS = ['#btn-theme', '#btn-lang', '#btn-links', '#btn-list']
 
 

@@ -109,3 +109,4 @@ jobs:
           python3 tests/test_v3.py
           python3 tests/test_v3_espace.py
           python3 tests/test_v3_budget.py
+          python3 tests/test_v3_clic_change.py
