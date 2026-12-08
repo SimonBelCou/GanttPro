@@ -9,7 +9,7 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 
 ## Non publié
 
-### Journal local d'erreurs (branche `claude/journal-erreurs-3894a0`, PR à ouvrir)
+### Journal local d'erreurs (PR #31)
 - **EF-152, RG-60 à RG-64** : journal d'erreurs pseudonymisé (refus `imp.*`, `pwd.*`, `store.*`, `calc.error`, erreur
   imprévue `app.unexpected`), tenu en mémoire et conservé sur l'appareil seulement sur option (désactivée par défaut,
   30 jours et 200 lignes). Bandeau non bloquant « Erreur inattendue (réf. …) » avec « Exporter le journal » ; section

@@ -28,9 +28,9 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [perf-01-regroupement.md](perf-01-regroupement.md) | Regrouper 1 000 tâches est plus rapide ; la liste et le Gantt s'affichent exactement comme avant | #28 | 7 minutes | faite le 7 décembre 2026 |
 | [courbes-pv-ev-ac.md](courbes-pv-ev-ac.md) | Courbes PV / EV / AC de l'onglet Budget (EF-151) | #30 | 10 minutes | faite le 8 décembre 2026 |
 | [rapport-valeur-acquise-points-seuls.md](rapport-valeur-acquise-points-seuls.md) | Bloc « Valeur acquise » du rapport avec des points de situation seuls (X2) | #30 | 5 minutes | faite le 8 décembre 2026 |
-| [journal-refus-et-erreur-inattendue.md](journal-refus-et-erreur-inattendue.md) | Un fichier refusé et une erreur inattendue sont notés sans aucun nom ; bandeau, tableau, export | à venir | 10 min | à faire |
-| [journal-conserver-et-effacer.md](journal-conserver-et-effacer.md) | Conserver le journal sur l'appareil, l'effacer seul ou avec toutes les données | à venir | 8 min | à faire |
-| [journal-clavier-lecteur-ecran.md](journal-clavier-lecteur-ecran.md) | Bandeau et fenêtre du journal au clavier, au lecteur d'écran, en thème sombre et en anglais | à venir | 10 min | à faire |
+| [journal-refus-et-erreur-inattendue.md](journal-refus-et-erreur-inattendue.md) | Un fichier refusé et une erreur inattendue sont notés sans aucun nom ; bandeau, tableau, export | #31 | 10 min | à faire |
+| [journal-conserver-et-effacer.md](journal-conserver-et-effacer.md) | Conserver le journal sur l'appareil, l'effacer seul ou avec toutes les données | #31 | 8 min | à faire |
+| [journal-clavier-lecteur-ecran.md](journal-clavier-lecteur-ecran.md) | Bandeau et fenêtre du journal au clavier, au lecteur d'écran, en thème sombre et en anglais | #31 | 10 min | à faire |
 
 ## Ordre conseillé
 
