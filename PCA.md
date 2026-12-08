@@ -68,6 +68,14 @@ n'est stocké sur le poste.
 l'historique (`git filter-repo`), prévenir le responsable des données personnelles de l'organisation, évaluer la
 notification à la CNIL (72 heures en cas de risque pour les personnes).
 
+**F. Revenir à une release précédente** (une version publiée pose problème) : sur GitHub, page Releases, télécharger
+`GanttPro.html` et `GanttPro.html.sha256` de la release voulue et vérifier l'empreinte (`sha256sum -c GanttPro.html.sha256`,
+README.md). Les projets enregistrés par la version plus récente restent lisibles si leur format est le même ; sinon ils
+sont refusés avec la version requise (`imp.newer`) : les rouvrir avec la version récente et les exporter n'aide pas, il
+faut attendre le correctif. Pour reconstruire depuis les sources : `git checkout vX.Y.Z`, puis `python3 tools/build.py
+--check`. Le correctif suivant est publié comme une nouvelle version (procédure CLAUDE.md §13.6 bis) : une étiquette
+publiée n'est jamais déplacée ni supprimée.
+
 **E. Une faille est signalée** : par le signalement privé de GitHub (adresse dans `SECURITY.md`). Accusé de réception,
 correctif, fusion après recette, mention dans `CHANGELOG.md`.
 
@@ -139,13 +147,15 @@ Constat : EX-15 est tenu sans facteur, avec une marge d'un facteur 2 ; seul le r
 | `gh pr create` échoue depuis l'environnement de l'assistant | L'interface GraphQL de GitHub n'est pas joignable | `gh api repos/SimonBelCou/GanttPro/pulls` (interface REST) |
 | « Le stockage du navigateur n'est pas disponible » | Navigation privée ou réglage du navigateur | Exporter le projet ; voir `store.off` |
 | Un fichier protégé ne s'ouvre pas | Mot de passe faux, ou fichier altéré (le message est volontairement le même) | Aucun moyen de récupération : GanttPro ne conserve jamais le mot de passe |
+| Bandeau « Erreur inattendue (réf. …) » | Exception imprévue du programme (`app.unexpected`) | Exporter le projet, puis le journal, et le signaler (§7) |
+| Journal d'erreurs vide après un rechargement | Option « Conserver le journal sur cet appareil » désactivée (par défaut) : le journal n'existe qu'en mémoire | Activer l'option dans Réglages ⚙ avant de reproduire le défaut |
+| Les tests du journal ne voient pas le bandeau (environnement de test) | L'horloge simulée de Playwright intercepte les exceptions levées dans un minuteur | Lever l'exception dans un gestionnaire d'événement (`tests/test_v3_journal.py`, `throw_in_page`) |
 
 Toute nouvelle erreur récurrente est ajoutée à ce tableau avec sa cause et son correctif (CLAUDE.md §4).
 
 ## 7. Codes d'erreur
 
-GanttPro n'a pas de journal (écart documenté, Specs_fonctionnelles.md annexe C.2, n° 1). Les erreurs sont **montrées à
-l'utilisateur** par un message précis, identifié par un **code stable** : la clé du catalogue de traductions
+Les erreurs sont **montrées à l'utilisateur** par un message précis, identifié par un **code stable** : la clé du catalogue de traductions
 (`src/js/core/50-i18n.js`, français et anglais). **Règle : une clé publiée n'est jamais renommée ni réutilisée pour un
 autre sens.** Aucun message n'affiche de trace d'appel ; les messages ne contiennent que ce qui permet de corriger le
 fichier.
@@ -154,6 +164,26 @@ Familles d'erreurs : `imp.*` (import et validation de fichier), `pwd.*` (mot de 
 navigateur), `err.*` (saisie et planification : champ obligatoire, boucle de dépendances, profondeur) et `rule.*` (règle de
 champ citée par `imp.field`). Les clés `lib.*` sont les libellés de la bibliothèque, pas des erreurs.
 
+**Journal local d'erreurs** (EF-152, RG-60 à RG-64) : les codes `imp.*`, `pwd.*`, `store.*`, `calc.error` et
+`app.unexpected` sont aussi tracés dans un journal pseudonymisé (ni message d'exception, ni nom, ni contenu de projet, ni
+chemin), tenu en mémoire et conservé sur l'appareil seulement si l'utilisateur l'a demandé. Les refus de saisie `err.*`
+ne sont pas journalisés. `app.unexpected` (« Erreur inattendue. ») signale une exception **imprévue** : c'est un défaut à
+corriger, accompagné d'un bandeau « Erreur inattendue (réf. …) ».
+
+**Exporter le journal pour un signalement** :
+1. Exporter d'abord le projet ouvert (Exporter → JSON), pour ne rien perdre.
+2. Cliquer « Exporter le journal » dans le bandeau, ou Réglages ⚙ → « Journal d'erreurs » → « Exporter le journal » :
+   un fichier `ganttpro_journal_AAAAMMJJ.jsonl` est téléchargé.
+3. Joindre ce fichier au signalement (adresse en §8) en citant la référence du bandeau (`sid-HHMMSS`) et ce qui était en
+   cours. Le fichier ne contient que des codes, la version et la langue ; ne jamais joindre un projet contenant des
+   données réelles.
+4. Pour le développeur : la colonne `at` (« fonction:ligne ») désigne une ligne de `GanttPro.html` de la version `ver`.
+
+| Code | Message affiché (français) |
+|---|---|
+| `app.unexpected` | Erreur inattendue. (journal seulement ; l'écran garde le message de repli et le bandeau) |
+| `calc.error` | Le planning ne peut pas être calculé : une date dépasse 2199. |
+
 Codes de validation et de saisie les plus fréquents (extraits du catalogue français ; `{…}` marque une valeur insérée) :
 
 | Code | Message affiché (français) |
@@ -161,7 +191,7 @@ Codes de validation et de saisie les plus fréquents (extraits du catalogue fran
 | `imp.unreadable` | Ce fichier n'est pas un projet GanttPro lisible. |
 | `imp.tooBig` | Fichier trop volumineux (5 Mo au maximum). |
 | `imp.noTasks` | Le champ "tasks" est manquant ou invalide. |
-| `imp.newer` | Ce fichier vient d'une version plus récente de GanttPro. |
+| `imp.newer` | Ce fichier est au format {format} : GanttPro {version} ou ultérieur est requis pour l'ouvrir. (RG-65 ; revenir à la bonne version, procédure F) |
 | `imp.tooMany` | Trop d'éléments « {what} » ({max} au maximum). |
 | `imp.badId` | Tâche n° {n} : identifiant invalide (A-Z, 0-9, ., _ ou -, 12 caractères au plus). |
 | `imp.dupId` | Identifiant de tâche en double : {id}. |

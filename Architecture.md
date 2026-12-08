@@ -43,10 +43,15 @@ Le fichier livré est **généré** : on ne le modifie jamais à la main. `tools
 constructions dangereuses (`eval`, gestionnaires en ligne, appels réseau, `console.*`, accès au stockage hors de
 `src/js/ui/10-storage.js`) et calcule la politique de sécurité du contenu (CSP) avec l'empreinte SHA-256 exacte du script
 et de la feuille de style. Sans `'unsafe-inline'`, un script ou un style injecté est bloqué par le navigateur.
+Il injecte aussi le numéro de version du fichier `VERSION` (titre, `<meta name="generator">`, `Model.APP_VERSION`) ;
+`tools/version.py` contrôle sa concordance avec `CHANGELOG.md` (appelé par `build.py --check`) et sert aux workflows de
+publication : `etiquette.yml` (déclenché à la main) pose l'étiquette `vX.Y.Z` et appelle `release.yml`, qui reconstruit,
+vérifie l'égalité avec le fichier commité et publie la release avec l'empreinte (Specs_fonctionnelles.md, EX-42).
 
 ```mermaid
 flowchart LR
   tpl["src/index.html : gabarit et marqueurs"]
+  ver["VERSION : numéro SemVer (source unique)"]
   css["src/styles/*.css"]
   core["src/js/core/*.js : moteur sans DOM"]
   ui["src/js/ui/*.js : interface"]
@@ -55,12 +60,15 @@ flowchart LR
   tests["tests/core (node --test) et tests/*.py (Playwright, axe-core)"]
   ci["CI GitHub Actions : build --check, syntaxe, tests, gitleaks"]
   tpl --> build
+  ver --> build
   css --> build
   core --> build
   ui --> build
   build --> out
   out --> tests --> ci
   out --> ci
+  rel["etiquette.yml (à la main) puis release.yml : release GitHub, GanttPro.html et .sha256"]
+  ci --> rel
 ```
 
 Ordre de chargement : les fichiers sont concaténés dans l'ordre alphabétique, `core` avant `ui`, dans **une seule
@@ -76,7 +84,7 @@ préfixe inférieur ; un appel vers un module de préfixe supérieur n'a lieu qu
 | Interface (`ui`) | `src/js/ui/` | Rendu, fenêtres, gestes, fichiers, stockage, démarrage | Oui |
 | Styles | `src/styles/` | Polices intégrées (base64) et feuille de style, thèmes clair et sombre | — |
 | Gabarit | `src/index.html` | Squelette de la page, zones, marqueurs de construction | — |
-| Outils | `tools/build.py`, `tools/dependances.mjs` | Assemblage, contrôles, CSP ; dépendances entre fonctions, commentaires et graphe | — |
+| Outils | `tools/build.py`, `tools/version.py`, `tools/dependances.mjs` | Assemblage, contrôles, CSP, injection de la version ; concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette ; dépendances entre fonctions, commentaires et graphe | — |
 | Tests | `tests/` | Moteur (`core/`), bout en bout (`test_v3*.py`), fichiers d'essai fictifs (`fixtures/`) | — |
 
 Règle de séparation : le moteur ne lit ni n'écrit rien d'extérieur ; il reçoit un projet et rend un résultat. L'interface
@@ -110,15 +118,37 @@ délai ; une affectation porte un taux de 1 à 100 % de la capacité de la resso
 Champs facultatifs du format 3, ajoutés sans changer son numéro : montants (`budget`, `actual`, provision), `evmGreen`,
 `evmRed`, `etc`, `baselineRef`, `statusPoints`, `columns`.
 
-Trois lieux de conservation, tous contrôlés par `src/js/ui/10-storage.js` (le seul module autorisé à y toucher) :
+Quatre lieux de conservation, tous contrôlés par `src/js/ui/10-storage.js` (le seul module autorisé à y toucher) :
 
 | Lieu | Contenu | Quand |
 |---|---|---|
 | `localStorage`, préfixe `ganttpro.settings.` | Réglages : langue, thème, raccourcis, masquage des montants, sauvegarde automatique, message de première utilisation | Réglage modifié |
 | `localStorage`, préfixes `ganttpro.lib.` et `ganttpro.rec.` | Bibliothèque (projets et modèles) ; emplacements de récupération | Geste explicite ; sauvegarde automatique, désactivée par défaut |
+| `localStorage`, clé `ganttpro.log.journal` | Journal local d'erreurs (tableau JSON, 200 lignes et 30 jours au plus) | Seulement si « Conserver le journal sur cet appareil » est coché (désactivé par défaut) ; sinon le journal n'existe qu'en mémoire |
 | `sessionStorage` (`gantt_project`, `gantt_saved_project`, `gantt_home_url`) | Contrat avec une page d'accueil (section 8.4 des spécifications) | Lu au démarrage ; le projet transmis est supprimé après lecture |
 
 « Réglages > Effacer toutes les données » supprime tout ce qui porte le préfixe `ganttpro.`.
+
+### Journal local d'erreurs (EF-152)
+
+```mermaid
+sequenceDiagram
+    participant C as catch d'une fonction (import, export, calcul…)
+    participant J as Journal (ui/15-errlog.js)
+    participant E as ErrLog (core/55-errlog.js)
+    participant S as Store (ui/10-storage.js)
+    C->>J: failure(e, act, cmp, repli) / calc(e, cmp) / store(r, cmp)
+    J->>E: make({code, act, cmp, error}, {now, sid, ver})
+    E-->>J: ligne contrôlée (ou null si hors liste)
+    J->>E: push(lignes, ligne) : rotation, purge
+    alt option « Conserver » cochée
+        J->>S: write('log', 'journal', …) (échec ignoré, J2)
+    end
+    opt app.unexpected
+        J->>J: bandeau (au plus un toutes les 10 s)
+    end
+    J-->>C: message à afficher (inchangé)
+```
 
 ## 5. Flux : d'un fichier importé à l'écran
 
@@ -183,6 +213,7 @@ pour 1 000 tâches). L'interface n'écrit jamais dans `App.project` autrement.
 | `45-view.js` | `View` | Recherche, filtres, regroupements : affichage seulement |
 | `46-rates.js` | `Rates` | Taux des ressources : lignes datées, normalisation, coût par jour ouvré (EF-147 à EF-150) |
 | `50-i18n.js` | `I18n` | Catalogues français et anglais, pluriels, messages d'erreur |
+| `55-errlog.js` | `ErrLog` | Journal d'erreurs sans DOM : construction et contrôle des lignes par liste blanche, pile réduite à « fonction:ligne », rotation et purge, relecture tolérante, export JSON Lines (EF-152) |
 | `60-xml.js` | `Xml` | Lecteur XML minimal sans DOCTYPE ni entités |
 | `61-zip.js` | `Zip` | Écriture sans compression, lecture bornée (200 fichiers, 50 Mo) |
 | `62-csv.js` | `Csv` | CSV et texte tabulé, neutralisation des formules |
@@ -200,6 +231,8 @@ flowchart LR
   Budget --> Metrics
   Budget --> Model
   Columns --> Budget
+  ErrLog --> I18n
+  ErrLog --> Model
   Evm --> Budget
   Evm --> Metrics
   Evm --> Model
@@ -262,6 +295,7 @@ Chaque fonction de niveau module, et chaque module, porte à la fin de son comme
 |---|---|
 | `00-dom.js` | `h()` et `svg()` : construction du DOM sans `innerHTML` |
 | `10-storage.js` | `Settings`, `Store`, mémoire de session : seul accès au stockage |
+| `15-errlog.js` | `Journal` : journal en mémoire, écriture par `Store` sur option, gestionnaires globaux `error` et `unhandledrejection`, `failure()` / `calc()` / `store()` (refus attendu ou erreur imprévue), bandeau, fenêtre et export du journal |
 | `20-actions.js` | Table `ACTIONS` : un écouteur par type d'événement relie `data-click`, `data-change`, `data-input`, `data-submit` aux actions |
 | `30-dialog.js` | `Dialog.open`, `message`, `confirm` : fenêtres natives titrées, focus piégé ; seul le corps défile (en-tête et boutons fixes). Fenêtres « vivantes » (option `live`) : `canUndo` autorise Ctrl + Z / Ctrl + Y quand toutes les fenêtres ouvertes le sont, `repaintLive` les redessine après `undoStep()` ; `announceTop` annonce dans la fenêtre du dessus (appelée par `announce()`) |
 | `40-state.js` | `App` (état), `commit()`, `recompute()`, annulation (50 pas) |
@@ -301,11 +335,11 @@ Dépendance de l'interface vers le moteur : l'interface appelle le moteur, jamai
 | `75-dashboard.js` | `Budget`, `Dates`, `I18n`, `Metrics`, `Rates` |
 | `76-budget.js` | `Budget`, `Dates`, `Evm`, `I18n`, `Model`, `Rates` |
 | `76-load.js` | `I18n`, `Metrics` |
-| `77-report.js` | `Budget`, `Dates`, `Evm`, `I18n`, `Metrics` |
+| `77-report.js` | `Budget`, `Dates`, `Evm`, `I18n`, `Metrics`, `Model` |
 | `78-print.js` | `Budget`, `Dates`, `I18n`, `Metrics` |
 | `79-versions.js` | `I18n`, `Model` |
 | `80-files.js` | `Csv`, `Dates`, `Exchange`, `I18n`, `Metrics`, `Model`, `Schedule`, `Secure`, `Xlsx` |
-| `82-clipboard.js` | `Csv`, `Exchange`, `I18n`, `Model` |
+| `82-clipboard.js` | `Csv`, `Exchange`, `Model` |
 | `85-library.js` | `Dates`, `I18n`, `Model`, `Secure` |
 | `87-settings.js` | `I18n`, `Model`, `Secure` |
 | `99-main.js` | `Dates`, `I18n`, `Model`, `Schedule` |
@@ -324,6 +358,7 @@ Défense en profondeur : aucune mesure n'est le seul rempart.
 | Affichage | `textContent` seul, jamais `innerHTML`, couleurs filtrées | `00-dom.js` |
 | Repos | Chiffrement facultatif par mot de passe | `Secure` |
 | Stockage | Un seul module, clés validées, effaçable | `10-storage.js` |
+| Journal | Lignes de listes fermées, ni message ni nom ni chemin ; relu par liste blanche ; pas de récursion | `ErrLog`, `Journal` |
 | Livraison | Détection de secrets, fichier à jour, revue avant fusion | CI et protection de `main` |
 
 ## 9. Tenir ce document à jour

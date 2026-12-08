@@ -277,10 +277,12 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   sauvegarde automatique) et la mémoire de session d'une page d'accueil. Données sensibles : noms et rôles des
   ressources (données personnelles potentielles) et montants du budget. Détail et mesures : `SECURITY.md`.
 - **Contexte et journalisation** (décision du 2 novembre 2026, détail dans `Specs_fonctionnelles.md`, annexe C) :
-  l'application n'a aujourd'hui **aucun journal** ; le build interdit `console.*`. Le caractère professionnel de
-  l'usage et le choix d'une journalisation nominative ne sont **pas tranchés** : en attendant, toute future
-  journalisation est **pseudonymisée** (jamais de nom de ressource ni de contenu de projet), locale, consultable et
-  effaçable par l'utilisateur, sans envoi réseau. Le journal local d'erreurs est un chantier à venir.
+  le build interdit `console.*`. Le caractère professionnel de l'usage et le choix d'une journalisation nominative ne
+  sont **pas tranchés** : la journalisation est donc **pseudonymisée** (jamais de nom de ressource, de contenu de
+  projet, de message d'exception ni de chemin), locale, consultable et effaçable par l'utilisateur, sans envoi réseau.
+  Le **journal local d'erreurs** existe depuis le 3 novembre 2026 (EF-152, RG-60 à RG-64, décisions J1 à J6 en annexe
+  C.1) : moteur `src/js/core/55-errlog.js`, interface `src/js/ui/15-errlog.js` ; tout `catch` qui affiche un message de
+  repli passe par `Journal.failure()` / `Journal.calc()` pour distinguer un refus attendu d'une erreur imprévue.
 - **Emplacements (noms, pas de valeurs)** : dépôt GitHub `SimonBelCou/GanttPro` ; copie de secours : clone local du
   propriétaire du produit ; **aucun secret** (pas de clé, pas de `.env` : un `.env.example` n'aurait pas de contenu) ;
   la CI n'utilise que le jeton `GITHUB_TOKEN` fourni par GitHub Actions. Détail : `PCA.md`.
@@ -294,8 +296,8 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
 | Dépendances entre fonctions | `node tools/dependances.mjs` (écrit les commentaires et le graphe) · `--check` (CI) · test : `node --test tests/test_dependances.mjs` |
-| Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
-| Tester sous Firefox | `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
+| Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
+| Tester sous Firefox | `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py`, `BROWSER=firefox python3 tests/test_v3_journal.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
 | Veille sécurité | voir §0 ; résultat dans `docs/veille-securite.md` |
 
 ### 13.3 Structure du code
@@ -316,7 +318,13 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   niveau module et de chaque module, et contrôlées en CI ; le graphe est dans `Architecture.md`. Écrire un commentaire de
   rôle au-dessus de la fonction, lancer l'outil, recommiter.
 - Montants en **entiers de centimes** (jamais de nombre à virgule) ; identifiants de tâche en chaînes.
-- Les champs ajoutés au format de fichier 3 sont **facultatifs** (le numéro de format ne change pas).
+- **Versions et format de fichier** (décisions V1 à V9 du 3 novembre 2026, Specs_fonctionnelles.md RG-65, EF-154, EX-42) :
+  SemVer (majeur = format de fichier incompatible, mineur = fonctionnalité, correctif = correction). Le numéro vient du
+  seul fichier `VERSION`, injecté par `tools/build.py` (marqueur `@VERSION@` de `src/index.html`, chaîne `'@VERSION@'` de
+  `Model.APP_VERSION`) : ne jamais écrire un numéro ailleurs dans le code ni dans les tests. Format de fichier **4** ;
+  règle **souple** : un champ ajouté est **facultatif** et ne change pas le numéro de format ; seul un changement de sens
+  (renommage, unité, signification) fait monter le format, et donc la version majeure. Un champ inconnu reste ignoré, avec
+  le garde-fou EF-154 (avertissement, confirmation et nom distinct au premier enregistrement).
 
 ### 13.5 Documents de référence
 | Document | Rôle |
@@ -332,10 +340,12 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 1. `python3 tools/build.py`
 2. `node --test tests/core/*.test.mjs` (moteur, scénarios chiffrés de la recette)
    puis `node tools/dependances.mjs` (commentaires « Appelle / Appelée par » et graphe) et `node --test tests/test_dependances.mjs`.
-3. `python3 tests/test_v3.py`, `python3 tests/test_v3_espace.py`, `python3 tests/test_v3_recette.py`, `python3 tests/test_v3_budget.py`, `python3 tests/test_v3_recette_manuelle.py`
+3. `python3 tests/test_v3.py`, `python3 tests/test_v3_espace.py`, `python3 tests/test_v3_journal.py`, `python3 tests/test_v3_recette.py`, `python3 tests/test_v3_budget.py`, `python3 tests/test_v3_recette_manuelle.py`
    (`npm install --no-save axe-core@4.14.0 acorn@8.19.0` pour le contrôle d'accessibilité et l'outil de dépendances ; `PERF_FACTOR=2` sur une machine lente),
-   puis `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (Firefox, bloquant en CI).
+   puis `BROWSER=firefox python3 tests/test_v3.py`, `BROWSER=firefox python3 tests/test_v3_espace.py`, `BROWSER=firefox python3 tests/test_v3_journal.py` et `BROWSER=firefox python3 tests/test_v3_budget.py` (Firefox, bloquant en CI).
 4. Une nouvelle exigence ou un défaut corrigé = un test de plus.
+   `python3 tests/test_build.py` contrôle aussi l'injection de la version et `tools/version.py` ; `python3 tools/build.py
+   --check` vérifie que `VERSION` concorde avec la première section datée de `CHANGELOG.md`.
 5. **Documents à jour dans la même modification** (§7) : toute fonction ajoutée ou tout arbitrage est reporté dans
    `Specs_fonctionnelles.md` (exigence + annexe A ou journal C) et, s'il change l'usage, dans
    `docs/guide-utilisateur.md` ; `Architecture.md` si la structure ou une dépendance change ; `PCA.md` si un problème
@@ -360,6 +370,18 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
      jamais dans les étapes.
    - `docs/recette-manuelle.md` garde le mode d'emploi, la recette générale (partie A) et un **index des fiches** :
      fiche, pull request, durée, statut (à faire, validée le …, écart noté).
+
+### 13.6 bis Publier une version (décisions V8 et V9, EX-42)
+La publication est décidée par le propriétaire du produit ; l'assistant ne pose aucune étiquette et ne lance aucune release.
+1. Dans une pull request : choisir le numéro selon SemVer, l'écrire dans `VERSION`, renommer le contenu de « ## Non publié »
+   en « ## [X.Y.Z] - AAAA-MM-JJ » dans `CHANGELOG.md` (garder une section « ## Non publié » vide au-dessus), lancer
+   `python3 tools/build.py` puis tous les contrôles du §13.6. Si le format de fichier change, monter `FORMAT`
+   (`src/js/core/40-model.js`) et la version majeure ensemble.
+2. Après la fusion dans `main` (CI verte) : GitHub, onglet Actions, workflow « Étiquette de version », « Run workflow » sur
+   `main` avec le numéro X.Y.Z. Il contrôle le numéro, `VERSION`, le CHANGELOG et le fichier assemblé, pose l'étiquette
+   `vX.Y.Z`, puis lance « Publication » (`release.yml`) : reconstruction, égalité avec le fichier commité, release avec
+   `GanttPro.html`, `GanttPro.html.sha256` et les notes de la section du CHANGELOG.
+3. Vérifier la release (empreinte, notes) ; revenir à une version précédente : PCA.md, procédure F.
 
 ### 13.7 Règles de code (A03 – Injection)
 - DOM construit avec `h()` : tout texte par `textContent`, **jamais `innerHTML`** ; SVG par `svg()`.
