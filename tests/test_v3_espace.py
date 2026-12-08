@@ -17,7 +17,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_v3 import BROWSER, HTML, VERSION, axe_check, check, is_csp_message, launch, project, results  # noqa: E402
+from test_v3 import BROWSER, HTML, VERSION, axe_check, check, is_csp_message, launch, open_disc, project, results  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / 'fixtures'
 
@@ -95,7 +95,7 @@ def main():
         btn("J'ai compris, enregistrer")
         btn('Enregistrer')
         check('enregistré dans la bibliothèque : pastille retirée', '(modifié)' not in pg.inner_text('#tabs-list li:nth-child(3)'))
-        pg.click('button:has-text("Bibliothèque")')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Bibliothèque")')
         pg.wait_for_selector('#lib-win')
         check('bibliothèque : projet listé avec ses tâches', 'Essai modèle' in pg.inner_text('#lib-win') and 'appareil' in pg.inner_text('#lib-win'))
         axe_check(pg, 'fenêtre Bibliothèque')
@@ -106,7 +106,7 @@ def main():
         pg.click('#lib-win button[aria-label="Ouvrir Essai modèle"]')
         check('bibliothèque : ouverture dans un nouvel onglet', len(tabs()) == 4 and pg.query_selector('dialog[open]') is None)
         # Projet protégé par mot de passe dans la bibliothèque (EF-102)
-        pg.click('button:has-text("Bibliothèque")'); pg.wait_for_selector('#lib-win')
+        open_disc(pg, '#btn-file'); pg.click('button:has-text("Bibliothèque")'); pg.wait_for_selector('#lib-win')
         pg.click('#lib-save'); pg.check('#lib-protect')
         pg.fill('#lib-pwd', 'une phrase de passe solide'); pg.fill('#lib-pwd2', 'une phrase de passe solide')
         btn('Enregistrer')
@@ -117,8 +117,8 @@ def main():
 
         # ── Limite de dix onglets (R-62) ─────────────────────────────────────────────────────
         while len(tabs()) < 10:
-            pg.click('button[data-click="newProject"]')
-        pg.click('button[data-click="newProject"]')
+            open_disc(pg, '#btn-file'); pg.click('button[data-click="newProject"]')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="newProject"]')
         check('onzième onglet refusé avec un message', 'Dix projets au plus' in dialog_text())
         btn('Valider')
         # Fermer un onglet modifié demande confirmation
@@ -216,7 +216,7 @@ def main():
             check(f"projet transmis lu une seule fois ({'même origine' if expect else 'autre origine'})", pg.evaluate("sessionStorage.getItem('gantt_project')") is None)
             check(f"boutons d'accueil {'affichés' if expect else 'masqués pour une autre origine'}", pg.is_visible('#btn-home') == expect)
             if expect:
-                pg.click('#btn-homesave')
+                open_disc(pg, '#btn-file'); pg.click('#btn-homesave')
                 saved = json.loads(pg.evaluate("sessionStorage.getItem('gantt_saved_project')"))
                 check('« Sauvegarder » remet une copie à la page d\'accueil', saved['name'] == 'Transmis' and saved['format'] == 4)
             pg.close()
@@ -235,7 +235,7 @@ def main():
         check("ouverture : avertissement mis en évidence dans l'aperçu de l'import",
               '2 champs inconnus' in warn and 'version plus récente' in warn and 'perdus' in warn, warn)
         btn('Remplacer le projet ouvert')
-        pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
         btn('Exporter')
         pg.wait_for_selector('dialog[open] >> text=Données ignorées')
         conf = dialog_text()
@@ -254,7 +254,7 @@ def main():
         check("export confirmé : nom distinct, format 4, version, sans les champs inconnus",
               first.suggested_filename == f'{name}_v{VERSION.replace(".", "_")}.json' and data['format'] == 4 and data['app'] == VERSION
               and 'registreRisques' not in data and 'priorite' not in data['tasks'][0], first.suggested_filename)
-        pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
+        open_disc(pg, '#btn-file'); pg.click('button[data-click="exportFile"]'); pg.wait_for_selector('#exp-win')
         with pg.expect_download() as dl:
             btn('Exporter')
         check('export suivant : sans nouvelle confirmation, nom habituel', dl.value.suggested_filename == f'{name}.json', dl.value.suggested_filename)
@@ -267,10 +267,10 @@ def main():
         pg.goto(HTML.as_uri()); pg.wait_for_selector('dialog[open] >> text=version plus récente')
         check("page d'accueil : avertissement à l'ouverture", 'perdus' in pg.locator('dialog[open]').last.inner_text())
         pg.locator('dialog[open]').last.locator('button').first.click(); pg.wait_for_timeout(100)
-        pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
+        open_disc(pg, '#btn-file'); pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
         pg.locator('dialog[open]').last.locator('button:has-text("Annuler")').click(); pg.wait_for_timeout(100)
         check("page d'accueil : sauvegarde refusée, rien n'est remis", pg.evaluate("sessionStorage.getItem('gantt_saved_project')") is None)
-        pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
+        open_disc(pg, '#btn-file'); pg.click('#btn-homesave'); pg.wait_for_selector('dialog[open] >> text=Données ignorées')
         pg.locator('dialog[open]').last.locator('button:has-text("Enregistrer quand même")').click(); pg.wait_for_timeout(100)
         check("page d'accueil : sauvegarde confirmée", json.loads(pg.evaluate("sessionStorage.getItem('gantt_saved_project')"))['format'] == 4)
         pg.close()

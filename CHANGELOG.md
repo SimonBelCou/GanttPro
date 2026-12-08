@@ -10,6 +10,36 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+### Ergonomie de l'écran principal (branche `claude/ergonomie-ecran-979ec7`)
+- **Légende fixée en bas de la fenêtre** (EF-155, A.9) : toujours visible et dépliée dans la vue normale, la liste et le
+  Gantt prennent la hauteur restante ; défilement interne d'une légende ou d'une liste d'alertes longue ; repliable par son
+  titre en plein écran du Gantt (`aria-expanded`). En CSS seul à partir de 901 × 560 px ; flux ordinaire en dessous (EX-04).
+  Titre « Légende » visible aussi dans la vue normale, pour repérer la zone (remarque de recette, A.9 ligne 7).
+  Corrections des revues du 8 décembre 2026 (A.9 ligne 5) : légende nommée par son titre, valeur de la barre à jour
+  après un redimensionnement, focus conservé, repli `100vh`, traductions inutilisées retirées.
+  `applyPlannerHeight` et `schedulePlannerHeight` retirés de `66-layout.js`. Fichier d'essai `legende-nombreuses-ressources.json`.
+- **Trois barres par thème** (EF-156, A.9 ligne 4) : barre du projet (historique, « Fichier ▾ », préférences), barre des
+  commandes (Créer, Projet, Suivi, Charge), barre « Affichage » (recherche, liens, montants, zoom, liste et « Colonnes ▾ »,
+  plein écran). Groupes `role="group"` nommés (FR/EN), plus de `nav` de commandes ; listes dépliantes au motif
+  « disclosure » (nouveau module `src/js/ui/51-disclosure.js`). Libellés de création raccourcis (« + Tâche »).
+- **Changer de langue ne déplace pas les boutons** (EF-158, A.9 ligne 8, écart de recette du 8 décembre 2026) : chaque
+  libellé des barres réserve la largeur de sa traduction la plus longue, mesurée dans la page (nouveau module
+  `src/js/ui/53-labelwidth.js`, `I18n.tIn()`), au lancement et au changement de langue seulement.
+- **Écran étroit : le doigt ou la molette sur la liste et le Gantt fait défiler la page** (EF-161, A.9 ligne 10, écart de
+  recette du 8 décembre 2026, défaut déjà présent sur `main`) : sous 901 px, le relais vertical vers la page n'est plus
+  bloqué (`overscroll-behavior-y: auto`) ; le défilement horizontal reste contenu. Sur écran tactile étroit, le Gantt n'est
+  plus écrasé dans une colonne de 24 px : la barre élargie pour le doigt ne vaut qu'à partir de 901 px. CSS seul ; tests
+  Chromium et Firefox.
+- **Une fenêtre ouverte défile seule** (EF-159, A.9 ligne 9, écart de recette du 8 décembre 2026, défaut déjà présent
+  sur `main`) : tant qu'une fenêtre modale est ouverte, la page derrière ne défile plus, ni à la molette ni au doigt ;
+  le corps de la fenêtre défile seul (`overscroll-behavior: contain`). CSS seul ; test sur 13 fenêtres, Chromium et Firefox.
+- **Hauteur réglable entre le planning et la légende** (EF-157, A.9 ligne 6, décision E7) : barre horizontale à faire
+  glisser, au clavier par les flèches haut et bas, double-clic ou Début pour la hauteur automatique ; planning d'au moins
+  200 px, légende d'au moins une ligne ; réglage de la session, non enregistré. Le plafond automatique de la légende
+  (9 rem) est retiré. Code de glisser commun aux deux séparateurs (`bindSeparator`, `66-layout.js`), un réglage par
+  image pendant un glisser ou un redimensionnement ; valeur annoncée avec son unité (`aria-valuetext`) sur les deux séparateurs.
+- Corrections des revues accessibilité et écoconception : légende et alertes ne sont un arrêt de tabulation que si elles
+  débordent, liste d'alertes nommée, panneaux dépliants dans le flux sur écran étroit, nom du projet abrégé (complet au survol).
 ### Corps de fenêtre atteignable au clavier quand il déborde
 - **EF-160** (RGAA 12.13, WCAG 2.1.1) : quand le corps d'une fenêtre déborde (fort zoom, petit écran, long message), il
   devient un arrêt de tabulation annoncé comme une région nommée par le titre de la fenêtre, et défile au clavier. Corrige
@@ -59,6 +89,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   moteur trouvé ; aucun changement de code livré.
 
 ### Documentation et organisation
+- **Smartphone hors périmètre pour le moment** (décision du propriétaire du produit du 8 décembre 2026, journal C.1) :
+  GanttPro vise l'ordinateur et la tablette (EX-16) ; sur téléphone, consultation seulement. README (compatibilité) mis à
+  jour ; aucun changement de code.
 - **Premier test de restauration du PCA** (contrôle sur clone neuf, Windows) et **mesure d'EX-15 sans `PERF_FACTOR`** : résultats, écarts et corrections proposées dans `PCA.md` §5 ; ligne n° 5 de l'annexe C.2 mise à jour. Aucun code ni seuil modifié.
 - **Plan d'audit RGAA 4.1** (`docs/plan-audit-rgaa.md`, EX-05, écart C.2 n° 4) : périmètre et échantillon de 24 écrans avec
   fichiers d'essai, méthode par thématique (axe-core / manuel / non applicable), protocole manuel (NVDA, clavier, zoom,

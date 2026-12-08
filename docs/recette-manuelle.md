@@ -105,7 +105,7 @@ Départ : importez `projet-exemple.json`.
 
 Départ : `projet-exemple.json` ouvert.
 
-- [ ] 1. **+ Ajouter tâche**. *Attendu :* une ligne apparaît, l'édition s'ouvre, le nom est prêt à être saisi ;
+- [ ] 1. **+ Tâche** (groupe **Créer**). *Attendu :* une ligne apparaît, l'édition s'ouvre, le nom est prêt à être saisi ;
   l'identifiant proposé est libre (A).
 - [ ] 2. Saisissez une durée `0` puis **Enregistrer**. *Attendu :* refus avec le message « Durée (jours ouvrés) :
   entier de 1 à 3 650. » sous le champ ; le curseur y va ; rien n'est enregistré.
@@ -700,6 +700,15 @@ Départ : ouvrez `colonnes-personnalisees.json` (projet fictif sans montant dont
 La recette de l'étape C est désormais en **fiches courtes** dans `docs/recettes/` (10 étapes et 15 minutes au plus chacune) :
 voir `docs/recettes/README.md` (index, ordre conseillé, statut). Fiches « Taux 1 » à « Taux 14 », puis « Taux 15 — Contrôle final de la mise à jour ».
 Exigences : EF-147 à EF-150, RG-54 à RG-58, EX-41. Scénarios : R-92 à R-100. Fichiers d'essai : `tests/fixtures/taux-*.json`, `refus-taux-*.json`.
+
+## Partie B — Ergonomie de l'écran principal
+
+Exigences : EF-46, EF-111, EF-155, EF-156, EF-157, EF-158, EF-159, EF-161 ; décisions A.9. Les parcours sont des fiches courtes dans `docs/recettes/` :
+[légende en bas](recettes/ecran-legende-fixee-en-bas.md), [légende en plein écran](recettes/ecran-legende-plein-ecran.md),
+[petits écrans et zoom](recettes/ecran-petits-ecrans-et-zoom.md), [trois barres](recettes/ecran-trois-barres-par-theme.md),
+[listes « Fichier » et « Colonnes »](recettes/ecran-listes-fichier-et-colonnes.md),
+[hauteur de la légende](recettes/ecran-hauteur-legende.md), [légende repérable](recettes/ecran-legende-reperable.md),
+[langue sans déplacement](recettes/ecran-langue-sans-deplacement.md) (EF-158).
 
 ## Partie B — Journal local d'erreurs
 

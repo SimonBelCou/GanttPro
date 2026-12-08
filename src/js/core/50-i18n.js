@@ -4,7 +4,7 @@
  * affiche toujours le résultat par textContent, jamais par innerHTML.
  *
  * Appelle : Dates
- * Appelée par : 29 modules et fichiers (voir Architecture.md)
+ * Appelée par : 30 modules et fichiers (voir Architecture.md)
  */
 const I18n = (() => {
   const FR = {
@@ -13,7 +13,8 @@ const I18n = (() => {
     // Barre du haut
     'top.project': 'Modifier le projet {name}',
     'top.start': 'Début projet',
-    'top.addTask': '+ Ajouter tâche', 'top.addMilestone': '+ Ajouter jalon', 'top.addSummary': '+ Ajouter récapitulative',
+    'top.addTask': '+ Ajouter tâche',
+    'top.btnTask': '+ Tâche', 'top.btnMilestone': '+ Jalon', 'top.btnSummary': '+ Récapitulative',
     'top.resources': 'Ressources', 'top.categories': 'Catégories', 'top.calendar': 'Calendrier',
     'top.undo': 'Annuler', 'top.redo': 'Rétablir',
     'top.new': 'Nouveau', 'top.import': 'Importer', 'top.export': 'Exporter',
@@ -23,7 +24,11 @@ const I18n = (() => {
     'top.links': 'Liens : {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflit', other: '{count} conflits' },
     'top.alerts': { one: '{count} alerte', other: '{count} alertes' },
-    'top.toolbar': 'Commandes',
+    // Groupes des barres par thème (EF-156)
+    'top.g.history': 'Historique', 'top.g.prefs': 'Préférences', 'top.file': 'Fichier',
+    'top.g.create': 'Créer', 'top.g.project': 'Projet', 'top.g.track': 'Suivi', 'top.g.load': 'Charge',
+    'view.g.find': 'Rechercher et filtrer', 'view.g.show': 'Afficher', 'view.g.list': 'Liste des tâches',
+    'lay.colsMenu': 'Colonnes', 'lay.colsChoose': 'Choisir les colonnes…',
     // Barre de chiffres
     'kpi.label': 'Chiffres du planning',
     'kpi.duration': 'Durée', 'kpi.days': { one: '{count} jour ouvré', other: '{count} jours ouvrés' },
@@ -206,7 +211,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Valeurs de la courbe des coûts (cumul en montants)',
     'rule.columns': 'liste ordonnée de colonnes connues, sans doublon, avec « id » et « name »',
     'rule.rateOrder': 'deux lignes de taux ne peuvent pas avoir la même date de début',
-    'cols.button': 'Colonnes…',
     'cols.title': 'Colonnes de la liste',
     'cols.hint': 'Choisissez les colonnes affichées et leur ordre. Le choix est enregistré dans le projet (et dans ses exports) ; l\'identifiant et le nom sont obligatoires. « Figer » garde les premières colonnes affichées.',
     'cols.show': 'Afficher la colonne {name}',
@@ -388,7 +392,7 @@ const I18n = (() => {
     'rs.tasks': { one: '{count} tâche', other: '{count} tâches' }, 'rs.units': 'Taux', 'rs.load': 'Charge totale : {load} jours-personne.',
     'rs.capTooLow': 'Capacité : la tâche {task} est affectée à {units} % ; réduisez ce taux d\'abord.', 'rs.order': "La fin de l'absence précède son début.",
     'rs.absAdded': 'Absence ajoutée pour {name} ; planning recalculé.',
-    'view.label': 'Recherche et filtres', 'view.search': 'Rechercher', 'view.highlight': 'Surligner', 'view.filters': 'Filtres',
+    'view.label': 'Affichage', 'view.search': 'Rechercher', 'view.highlight': 'Surligner', 'view.filters': 'Filtres',
     'view.groupBy': 'Grouper par', 'view.group.none': 'Aucun', 'view.group.res': 'Ressource', 'view.group.cat': 'Catégorie', 'view.group.status': 'Statut',
     'view.count': '{shown} sur {total}', 'view.results': { one: '{count} résultat', other: '{count} résultats' },
     'view.groupTotals': '{count} élément(s), {dur} j, {pct} %', 'view.noRes': 'Sans ressource', 'view.noCat': 'Sans catégorie',
@@ -414,7 +418,7 @@ const I18n = (() => {
     'view.showTags': 'Étiquettes', 'view.collapseAll': 'Tout replier', 'view.expandAll': 'Tout déplier', 'view.sort': 'Trier', 'view.listHide': 'Replier la liste', 'view.listShow': 'Afficher la liste',
     'sort.warn': "Les tâches seront rangées pour que chaque prédécesseur soit avant ses successeurs. L'ordre de la liste fixe la priorité du nivellement : le planning peut changer.", 'sort.done': 'Liste triée selon les dépendances.',
     'col.resize': 'Largeur de la colonne {col} (flèches gauche et droite ; Début pour rétablir)',
-    'lay.splitter': 'Largeur de la liste des tâches (flèches gauche et droite ; Début pour rétablir)', 'lay.freeze': 'Figer', 'lay.freeze.0': 'Aucune colonne', 'lay.freeze.1': 'La première colonne', 'lay.freeze.2': 'Les deux premières colonnes',
+    'lay.splitter': 'Largeur de la liste des tâches (flèches gauche et droite ; Début pour rétablir)', 'lay.legendSplitter': 'Hauteur de la légende (flèches haut et bas ; Début pour rétablir)', 'lay.sizePx': '{n} pixels', 'lay.freeze': 'Figer', 'lay.freeze.0': 'Aucune colonne', 'lay.freeze.1': 'La première colonne', 'lay.freeze.2': 'Les deux premières colonnes',
     'lay.colsReset': 'Largeurs par défaut', 'lay.colsResetDone': 'Largeurs de colonnes rétablies.', 'lay.full': 'Plein écran du Gantt', 'lay.fullExit': 'Quitter le plein écran', 'lay.fullOn': 'Plein écran du Gantt. Échap pour quitter.', 'lay.fullOff': 'Plein écran quitté.',
     'bulk.intro': { one: '{count} tâche ou jalon. Seuls les champs remplis sont appliqués.', other: '{count} tâches ou jalons. Seuls les champs remplis sont appliqués.' },
     'bulk.keep': '— ne pas changer —', 'bulk.keepShort': 'inchangé', 'bulk.resMode': 'Ressource', 'bulk.resAdd': 'Ajouter', 'bulk.resReplace': 'Remplacer toutes les ressources par', 'bulk.resRemove': 'Retirer',
@@ -554,7 +558,8 @@ const I18n = (() => {
   const EN = {
     'app.skip': 'Skip to schedule',
     'top.project': 'Edit project {name}', 'top.start': 'Project start',
-    'top.addTask': '+ Add task', 'top.addMilestone': '+ Add milestone', 'top.addSummary': '+ Add summary task',
+    'top.addTask': '+ Add task',
+    'top.btnTask': '+ Task', 'top.btnMilestone': '+ Milestone', 'top.btnSummary': '+ Summary task',
     'top.resources': 'Resources', 'top.categories': 'Categories', 'top.calendar': 'Calendar',
     'top.undo': 'Undo', 'top.redo': 'Redo', 'top.new': 'New', 'top.import': 'Import', 'top.export': 'Export',
     'top.zoomOut': 'Zoom out', 'top.zoomIn': 'Zoom in', 'top.zoomReset': 'Zoom to 100%', 'top.zoom': 'Zoom {pct}%',
@@ -562,7 +567,11 @@ const I18n = (() => {
     'top.lang': 'Français', 'top.langLabel': 'Passer en français',
     'top.links': 'Links: {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflict', other: '{count} conflicts' }, 'top.alerts': { one: '{count} alert', other: '{count} alerts' },
-    'top.toolbar': 'Commands',
+    // Theme bars (EF-156)
+    'top.g.history': 'History', 'top.g.prefs': 'Preferences', 'top.file': 'File',
+    'top.g.create': 'Create', 'top.g.project': 'Project', 'top.g.track': 'Tracking', 'top.g.load': 'Workload',
+    'view.g.find': 'Search and filter', 'view.g.show': 'Show', 'view.g.list': 'Task list',
+    'lay.colsMenu': 'Columns', 'lay.colsChoose': 'Choose columns…',
     'kpi.label': 'Schedule figures', 'kpi.duration': 'Duration', 'kpi.days': { one: '{count} working day', other: '{count} working days' },
     'kpi.start': 'Start', 'kpi.end': 'Finish', 'kpi.holidays': 'Holidays and days off', 'kpi.critical': 'Critical path', 'kpi.progress': 'Overall progress', 'kpi.none': 'none',
     'list.label': 'Task list', 'col.id': 'ID', 'col.name': 'Activity', 'col.start': 'Start', 'col.end': 'End', 'col.cat': 'Category', 'col.rstart': 'Actual start', 'col.rend': 'Actual end', 'col.dur': 'Duration', 'col.deps': 'Dependencies', 'col.res': 'Resource', 'col.status': 'Status',
@@ -704,7 +713,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Cost curve values (cumulative amounts)',
     'rule.columns': 'ordered list of known columns, without duplicates, including "id" and "name"',
     'rule.rateOrder': 'two rate lines cannot start on the same date',
-    'cols.button': 'Columns…',
     'cols.title': 'List columns',
     'cols.hint': 'Choose the columns shown and their order. The choice is saved in the project (and in its exports); the identifier and the name are required. “Freeze” keeps the first columns shown.',
     'cols.show': 'Show the {name} column',
@@ -866,7 +874,7 @@ const I18n = (() => {
     'rs.tasks': { one: '{count} task', other: '{count} tasks' }, 'rs.units': 'Units', 'rs.load': 'Total workload: {load} person-days.',
     'rs.capTooLow': 'Capacity: task {task} is assigned at {units}%; reduce that rate first.', 'rs.order': 'The absence ends before it starts.',
     'rs.absAdded': 'Absence added for {name}; schedule recalculated.',
-    'view.label': 'Search and filters', 'view.search': 'Search', 'view.highlight': 'Highlight', 'view.filters': 'Filters',
+    'view.label': 'View', 'view.search': 'Search', 'view.highlight': 'Highlight', 'view.filters': 'Filters',
     'view.groupBy': 'Group by', 'view.group.none': 'None', 'view.group.res': 'Resource', 'view.group.cat': 'Category', 'view.group.status': 'Status',
     'view.count': '{shown} of {total}', 'view.results': { one: '{count} result', other: '{count} results' },
     'view.groupTotals': '{count} item(s), {dur} d, {pct}%', 'view.noRes': 'No resource', 'view.noCat': 'No category',
@@ -892,7 +900,7 @@ const I18n = (() => {
     'view.showTags': 'Tags', 'view.collapseAll': 'Collapse all', 'view.expandAll': 'Expand all', 'view.sort': 'Sort', 'view.listHide': 'Hide the list', 'view.listShow': 'Show the list',
     'sort.warn': 'Tasks will be ordered so that each predecessor comes before its successors. The list order sets the levelling priority: the schedule may change.', 'sort.done': 'List sorted by dependencies.',
     'col.resize': 'Width of column {col} (left and right arrows; Home to reset)',
-    'lay.splitter': 'Width of the task list (left and right arrows; Home to reset)', 'lay.freeze': 'Freeze', 'lay.freeze.0': 'No column', 'lay.freeze.1': 'The first column', 'lay.freeze.2': 'The first two columns',
+    'lay.splitter': 'Width of the task list (left and right arrows; Home to reset)', 'lay.legendSplitter': 'Height of the legend (up and down arrows; Home to reset)', 'lay.sizePx': '{n} pixels', 'lay.freeze': 'Freeze', 'lay.freeze.0': 'No column', 'lay.freeze.1': 'The first column', 'lay.freeze.2': 'The first two columns',
     'lay.colsReset': 'Default widths', 'lay.colsResetDone': 'Column widths reset.', 'lay.full': 'Full-screen Gantt', 'lay.fullExit': 'Exit full screen', 'lay.fullOn': 'Full-screen Gantt. Press Escape to exit.', 'lay.fullOff': 'Full screen closed.',
     'bulk.intro': { one: '{count} task or milestone. Only filled fields are applied.', other: '{count} tasks or milestones. Only filled fields are applied.' },
     'bulk.keep': '— no change —', 'bulk.keepShort': 'unchanged', 'bulk.resMode': 'Resource', 'bulk.resAdd': 'Add', 'bulk.resReplace': 'Replace all resources with', 'bulk.resRemove': 'Remove',
@@ -1061,13 +1069,13 @@ const I18n = (() => {
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
    * Appelle : aucune
-   * Appelée par : 16 fonctions (usage général)
+   * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
    * Appelle : aucune
-   * Appelée par : I18n.t()
+   * Appelée par : I18n.tIn()
    */
   function fill(str, params) {
     return str.replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -1075,16 +1083,25 @@ const I18n = (() => {
 
   /**
    * Message traduit. Une entrée {one, other} choisit selon params.count.
-   * Appelle : I18n.fill()
+   * Appelle : I18n.tIn()
    * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(), t()
    */
-  function t(key, params = {}) {
-    let v = CATALOGS[lang][key];
+  function t(key, params = {}) { return tIn(lang, key, params); }
+
+  /**
+   * Message traduit dans la langue l (« fr » ou « en »), quelle que soit la langue choisie. Sert à mesurer la largeur
+   * d'un libellé dans chaque langue (EF-158) ; une langue inconnue se lit comme le français.
+   * Appelle : I18n.fill()
+   * Appelée par : I18n.t(), labelVariants()
+   */
+  function tIn(l, key, params = {}) {
+    const cat = CATALOGS[l] || FR;
+    let v = cat[key];
     if (v === undefined) v = FR[key];
     if (v === undefined) return key;
     if (typeof v === 'object') {
       const n = Number(params.count) || 0;
-      const one = lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1;
+      const one = l === 'en' ? Math.abs(n) === 1 : Math.abs(n) < 2;
       v = one ? v.one : v.other;
     }
     return fill(v, params);
@@ -1202,5 +1219,5 @@ const I18n = (() => {
    * Appelée par : calPreview()
    */
   const monthName = m => MONTHS[lang][m - 1];
-  return { dateTime, dayName, monthName, t, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
+  return { dateTime, dayName, monthName, t, tIn, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
 })();

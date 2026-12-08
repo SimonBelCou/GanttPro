@@ -2,7 +2,7 @@
  * Affichage : barre du haut, chiffres, alertes, liste, grille, légende.
  * Tout est reconstruit à chaque modification (déterministe, < 100 ms pour 1 000 tâches).
  * Appelle : I18n.t()
- * Appelée par : 188 fonctions (usage général)
+ * Appelée par : 190 fonctions (usage général)
  */
 const t = (k, p) => I18n.t(k, p);
 /**
@@ -72,6 +72,7 @@ function renderTopbar() {
   const label = $('project-label');
   label.textContent = `${p.emoji} ${p.name}`;
   label.setAttribute('aria-label', t('top.project', { name: p.name }));
+  label.title = p.name; // nom complet visible au survol : l'étiquette peut être tronquée (10-base.css)
   const start = $('project-start');
   if (document.activeElement !== start) start.value = p.projectStart;
   $('zoom-level').textContent = t('top.zoom', { pct: App.zoom });
@@ -675,7 +676,7 @@ function linkArrows(rows, rowOf, x, dayW, count) {
  * Appelée par : renderAll()
  */
 function renderLegend() {
-  const box = clear($('legend'));
+  const box = clear($('legend-body'));
   const swatch = c => { const sw = h('span', { class: 'swatch', aria: { hidden: 'true' } }); sw.style.setProperty('background', safeColor(c)); return sw; };
   const items = [
     ...App.project.categories.map(c => h('li', {}, swatch(c.color), c.name)),
@@ -704,7 +705,7 @@ function render() {
   applyShortcutTips();
 }
 /**
- * Appelle : 16 fonctions
+ * Appelle : 17 fonctions
  * Appelée par : render()
  */
 function renderAll() {
@@ -720,6 +721,7 @@ function renderAll() {
   renderViewbar(items);
   renderSelbar();
   renderListToggle();
+  reserveLabelWidths(false); // après les textes des barres, avant les mesures de la mise en page
   renderList(items, fl);
   renderGantt(items, fl);
   refreshLayout();

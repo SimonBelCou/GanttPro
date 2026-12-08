@@ -74,6 +74,7 @@ fichier plus récent est refusé avec la version requise.
 | Chrome / Chromium / Edge | ✅ Testé automatiquement à chaque modification |
 | Firefox | ✅ Testé automatiquement à chaque modification (parcours, sécurité, accessibilité ; les temps de réponse ne sont mesurés que sous Chromium) |
 | Safari | ✅ Visé, à vérifier lors de la recette manuelle |
+| Smartphone | Non visé, consultation seulement (liste repliée, écran en paysage ; décision du 8 décembre 2026) |
 
 ## 🔒 Sécurité
 

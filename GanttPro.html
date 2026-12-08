@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qjn4hnm9pckNrDsh+0IztYAQxiPLO0kakatUdmvMSnw='; style-src 'sha256-8l8bi8t+rhEyFSsOkj/nzue5U2vnT76ylckBu9rmOMM='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ClIwMs9Aol1r19ySyG0BLXYkk8xIlmqLKATq9we8pII='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -72,15 +72,27 @@ input.upper { text-transform: uppercase; font-family: 'Fira Code', monospace; }
 [aria-invalid="true"] { border-color: var(--critical); border-width: 2px; }
 
 /* Barre du haut */
-.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+/* Trois barres par thème (EF-156) : projet et fichier ; commandes (Créer, Projet, Suivi, Charge) ; affichage. */
+.topbar { display: flex; flex-direction: column; gap: .4rem; padding: .45rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+:is(.tbar, .view-row) .group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding-right: .8rem; border-right: 1px solid var(--line); max-width: 100%; }
+:is(.tbar, .view-row) .group:last-of-type, .tbar .group.end { border-right: 0; }
+.tbar .group.end { margin-left: auto; padding-right: 0; }
+.g-label { color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-right: .2rem; }
+/* Listes dépliantes « Fichier ▾ » et « Colonnes ▾ » (51-disclosure.js) : le panneau se superpose sous son bouton. */
+.disclosure { position: relative; display: inline-flex; }
+.disc-btn::after { content: " ▾" / ""; }
+.disc-btn[aria-expanded="true"] { border-color: var(--accent); }
+.disc-panel { position: absolute; left: 0; top: calc(100% + 4px); z-index: 8; display: flex; flex-direction: column; align-items: stretch; gap: .25rem; min-width: 14rem; max-width: calc(100vw - 2rem); padding: .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.disc-panel button { text-align: left; }
+/* Écran étroit : le panneau s'insère dans le flux sous son bouton au lieu de déborder de la fenêtre (WCAG 1.4.10). */
+@media (max-width: 900px) { .disclosure { flex-wrap: wrap; } .disc-panel { position: static; flex-basis: 100%; min-width: 0; box-shadow: none; } }
+.disc-panel .field-inline { justify-content: space-between; color: var(--text); }
 .brand { font-size: 1.15rem; letter-spacing: .02em; }
-.project-label { font-weight: 600; background: transparent; }
+:is(.tbar, #viewbar) :is(span, label)[data-i18n] { display: inline-block; } /* largeur réservée possible (EF-158) */
+.project-label { font-weight: 600; background: transparent; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* nom complet dans le nom accessible */
 .field-inline { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); }
-.toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.toolbar .group { display: inline-flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding-right: .5rem; border-right: 1px solid var(--line); max-width: 100%; }
-.toolbar { max-width: 100%; min-width: 0; }
 .field-inline { flex-wrap: wrap; max-width: 100%; }
-.toolbar .group:last-child { border-right: 0; }
 .zoom-level { min-width: 6.5em; text-align: center; color: var(--muted); }
 .badge { color: var(--critical); border-color: var(--critical); font-weight: 600; }
 
@@ -103,8 +115,9 @@ progress { width: 90px; height: 10px; accent-color: var(--accent); }
 
 .planner { display: grid; grid-template-columns: var(--list-w, minmax(520px, 56%)) 10px 1fr; border-bottom: 1px solid var(--line); }
 /* Chaque colonne défile seule dans les deux sens : sa barre horizontale reste toujours visible au bas de la zone (EX-29) ;
-   le défilement vertical est recopié de l'une à l'autre par 66-layout.js. */
-.list, .gantt { max-height: var(--planner-h, calc(100vh - 210px)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
+   le défilement vertical est recopié de l'une à l'autre par 66-layout.js. Hors écran fixe (voir « Écran fixe » plus bas),
+   la zone tient dans une hauteur de fenêtre : une fois la page défilée jusqu'à elle, ses deux barres sont visibles. */
+.list, .gantt { max-height: max(300px, calc(100vh - 2rem)); max-height: max(300px, calc(100dvh - 2rem)); min-height: 300px; overflow-x: scroll; overflow-y: auto; overscroll-behavior: contain; }
 .list { background: var(--panel); }
 table.tasks { border-collapse: collapse; width: 100%; min-width: max-content; }
 .tasks th, .tasks td { height: var(--row); padding: 0 .45rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -168,7 +181,15 @@ output.masked-field { display: block; padding: .3rem 0; }
 .sbar::before { left: 0; border-left-color: var(--text); }
 .sbar::after { right: 0; border-right-color: var(--text); }
 
-.legend { padding: .5rem 1rem; }
+.legend { padding: .5rem 1rem; background: var(--bg); }
+/* Titre « Légende » toujours affiché, pour qu'on repère la zone (remarque de recette du 7 décembre 2026, EF-155) :
+   texte simple dans la vue normale, où la légende reste dépliée ; bouton de repli en plein écran seulement. */
+.legend-title { margin: 0 0 .3rem; font-size: 1rem; font-weight: 600; }
+.legend-title button { display: none; font-weight: 600; }
+body.planner-full .legend-title .legend-name { display: none; }
+body.planner-full .legend-title button { display: inline-block; }
+.legend-title button::before { content: "▾ " / ""; } /* état donné par aria-expanded */
+.legend-title button[aria-expanded="false"]::before { content: "▸ " / ""; }
 .legend ul { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; color: var(--muted); }
 .legend li { display: inline-flex; align-items: center; gap: .35rem; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); vertical-align: middle; }
@@ -234,6 +255,12 @@ dialog.dialog.wide .dialog-body :is(p, h3, h4, dt, dd):not(td *, th *) { contain
 /* Ni graphique (il perdrait ses proportions : hauteur ramenée à 150 px) ni élément de liste (les légendes en ligne se
    chevaucheraient) : recette Taux 10, 7 décembre 2026. */
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
+/* Fenêtre modale ouverte (EF-159, tablette EX-16) : la page derrière ne défile pas, ni à la molette ni au doigt, même
+   quand le contenu de la fenêtre arrive au bout (recette du 8 décembre 2026). La page garde sa position ; seul le corps
+   de la fenêtre défile, sans passer le relais à la page (overscroll-behavior). Écran seulement : « Imprimer » du rapport
+   est lancé fenêtre ouverte, et une racine en overflow: hidden peut tronquer l'impression. */
+@media screen { html:has(dialog:modal) { overflow: hidden; } }
+dialog.dialog, .dialog-body { overscroll-behavior: contain; }
 /* La fenêtre elle-même ne défile jamais : en-tête (titre, croix) en haut, boutons en bas, et seul le corps défile, dans
    les deux sens. La croix reste ainsi en haut à droite quel que soit le défilement (recettes Taux 2 et 4, 7 décembre 2026). */
 dialog.dialog[open] { display: flex; flex-direction: column; }
@@ -282,7 +309,9 @@ button, select, input[type="checkbox"], input[type="radio"] { min-height: 24px; 
 /* Écrans étroits (4.4) */
 @media (max-width: 900px) {
   .planner { grid-template-columns: 1fr; }
-  .list, .gantt { max-height: none; min-height: 0; }
+  /* Ici la liste et le Gantt ne défilent plus verticalement : c'est la page qui défile. Le doigt ou la molette posé sur
+     eux doit donc passer à la page (EF-161) ; « contain » ne reste que dans le sens horizontal, où ils défilent. */
+  .list, .gantt { max-height: none; min-height: 0; overscroll-behavior-y: auto; }
   .splitter { display: none; }
   .editor { width: 100vw; }
 }
@@ -305,6 +334,7 @@ button, select, input[type="checkbox"], input[type="radio"] { min-height: 24px; 
 /* Impression (EX-26, EX-32) : seul #print-area est imprimé ; en couleur, mais lisible sans couleur (contours, motifs, ● et texte).
    Le mode noir et blanc du système d'impression reste possible. */
 @media print {
+  body { display: block !important; height: auto !important; overflow: visible !important; }
   body.printing > *:not(#print-area) { display: none !important; }
   body.printing #print-area { display: block !important; }
   body { background: #fff !important; color: #000 !important; }
@@ -429,8 +459,8 @@ table.month td.out { border: 0; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 
 /* Recherche, filtres, regroupement (EF-84 à EF-86) */
-.viewbar { padding: .5rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
-.view-row { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
+.viewbar { padding: .45rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.view-row { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; }
 .view-row input[type="search"] { min-width: 14rem; }
 .view-count { color: var(--muted); }
 .check { display: inline-flex; align-items: center; gap: .3rem; }
@@ -521,20 +551,58 @@ body.dragging { user-select: none; cursor: grabbing; }
 .rep-options fieldset .check { display: flex; align-items: center; gap: .3rem; }
 
 /* Mise en page de la vue principale (EF-108 à EF-111) */
-.splitter { background: var(--line); cursor: col-resize; touch-action: none; position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-.splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
-.splitter:hover, .splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
-@media (pointer: coarse) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
+/* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-157, horizontal, affiché seulement
+   dans l'écran fixe plus bas). Même apparence, même poignée centrale. */
+.splitter, .legend-splitter { background: var(--line); touch-action: none; position: relative; }
+.splitter { cursor: col-resize; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.legend-splitter { display: none; }
+.splitter::after, .legend-splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
+.splitter:hover, .splitter:focus-visible, .legend-splitter:hover, .legend-splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+/* Barre plus large au doigt, seulement quand la liste et le Gantt sont côte à côte : sur écran étroit (4.4), le planning
+   est sur une colonne, et cette règle, placée après, y écrasait le Gantt dans la colonne de la barre (EF-161). */
+@media (pointer: coarse) and (min-width: 901px) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(-n+2) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
 .tasks.frz-2 :is(th, td):nth-child(2) { left: var(--frz-w1, 60px); }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(2) { box-shadow: 2px 0 0 var(--line); }
 .tasks.frz-1 th:nth-child(1), .tasks.frz-2 th:nth-child(-n+2) { background: var(--panel-2); z-index: 3; }
 .tasks.frz-1 tr.selected td:nth-child(1), .tasks.frz-2 tr.selected td:nth-child(-n+2) { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .tasks.frz-1 tr.group-row td:nth-child(1), .tasks.frz-2 tr.group-row td:nth-child(-n+2) { background: var(--panel-2); }
-body.planner-full .planner { position: fixed; inset: 0; z-index: 4; grid-template-rows: minmax(0, 1fr); background: var(--bg); border-bottom: 0; }
+/* Écran fixe (EF-155) : sur un écran assez grand, la page tient dans la fenêtre, en colonne : barres en haut, planning
+   sur toute la hauteur restante, légende fixée en bas. Pas de position fixed/sticky, qui recouvrirait les barres de
+   défilement de la liste et du Gantt (EX-29). En dessous de 901 × 560 px (mobile, zoom 200 %), la page garde son flux
+   ordinaire et défile (EX-04, WCAG 1.4.10). Le plein écran du Gantt suit le même modèle quelle que soit la taille. */
+@media screen and (min-width: 901px) and (min-height: 560px) {
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  body > .tabs, body > header, body > .kpis, body > .alerts { flex: none; }
+  body > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  main > .viewbar, main > .selbar { flex: none; }
+  /* Hauteur répartie entre le planning et la légende (EF-157) : le planning part d'une base nulle et garde 200 px au
+     moins ; la légende prend la hauteur de son contenu (sans plafond automatique, A.9 ligne 6) ou celle réglée par la
+     barre (--legend-h, 66-layout.js, qui lit aussi ce min-height de 200 px et reprend cette requête média), et c'est elle qui rétrécit, jusqu'à une ligne, quand la place manque ; elle défile
+     alors dans sa zone. */
+  .planner { flex: 1 1 0; min-height: 200px; grid-template-rows: minmax(0, 1fr); }
+  .list, .gantt { max-height: none; min-height: 0; }
+  .legend { flex: 0 1 auto; min-height: 2.5rem; display: flex; flex-direction: column; }
+  .legend.legend-sized { height: var(--legend-h); }
+  .legend-body { min-height: 0; overflow-y: auto; }
+  .legend-splitter { display: block; flex: none; height: 10px; cursor: row-resize; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .legend-splitter:focus-visible { outline-offset: -3px; } /* contour dans la barre, jamais caché par la légende (RGAA 10.7) */
+  .legend-splitter::after { width: 36px; height: 4px; margin: -2px 0 0 -18px; }
+  /* Une longue liste d'alertes défile dans son bandeau au lieu de pousser le planning. */
+  .alerts ul { max-height: 4.35em; overflow-y: auto; } /* trois lignes entières */
+}
+@media screen and (min-width: 901px) and (min-height: 560px) and (pointer: coarse) { .legend-splitter { height: 24px; } }
+body.planner-full { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body.planner-full > .tabs, body.planner-full > header, body.planner-full > .kpis, body.planner-full > .alerts,
+body.planner-full .viewbar, body.planner-full .selbar { display: none; }
+body.planner-full > main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+body.planner-full .planner { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: auto; border-bottom: 0; }
 body.planner-full .list, body.planner-full .gantt { max-height: none; min-height: 0; }
-body.planner-full { overflow: hidden; }
-.full-bar { position: fixed; right: .8rem; bottom: .8rem; z-index: 6; display: flex; gap: .4rem; padding: .4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+@media (max-width: 900px) { body.planner-full .planner { grid-template-rows: none; } } /* une colonne : la zone défile en entier */
+body.planner-full .legend-splitter { display: none; }
+body.planner-full .legend { flex: none; height: auto; min-height: 0; max-height: 40dvh; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+body.planner-full .legend-body { min-height: 0; overflow-y: auto; }
+.full-bar { flex: none; display: flex; justify-content: flex-end; gap: .4rem; padding: .3rem 1rem; border-top: 1px solid var(--line); background: var(--panel); }
 .full-bar[hidden] { display: none; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -564,42 +632,60 @@ svg.cpispi { width: 100%; height: auto; display: block; }
 </nav>
 
 <header class="topbar" role="banner">
-  <button type="button" id="btn-home" data-click="goHome" data-i18n="home.back" hidden></button>
-  <h1 class="brand">GanttPro</h1>
-  <button type="button" class="project-label" id="project-label" data-click="editProject"></button>
-  <label class="field-inline"><span data-i18n="top.start">Début projet</span>
-    <input type="date" id="project-start" data-change="setProjectStart" min="1970-01-01" max="2199-12-31" required>
-  </label>
-  <nav class="toolbar" data-i18n-label="top.toolbar" aria-label="Commandes">
-    <div class="group">
-      <button type="button" data-click="addTask" data-arg="task" data-i18n="top.addTask"></button>
-      <button type="button" data-click="addTask" data-arg="milestone" data-i18n="top.addMilestone"></button>
-      <button type="button" data-click="addTask" data-arg="summary" data-i18n="top.addSummary"></button>
+  <!-- Barres par thème (EF-156) : l'ordre du DOM est l'ordre visuel (WCAG 2.4.3) ; chaque groupe a un nom traduit. -->
+  <div class="tbar tbar-project">
+    <button type="button" id="btn-home" data-click="goHome" data-i18n="home.back" hidden></button>
+    <h1 class="brand">GanttPro</h1>
+    <button type="button" class="project-label" id="project-label" data-click="editProject"></button>
+    <label class="field-inline"><span data-i18n="top.start">Début projet</span>
+      <input type="date" id="project-start" data-change="setProjectStart" min="1970-01-01" max="2199-12-31" required>
+    </label>
+    <span class="autosave" id="autosave-status" hidden></span>
+    <div class="group" role="group" data-i18n-label="top.g.history" aria-label="Historique">
+      <button type="button" id="btn-undo" data-click="undo" data-i18n="top.undo" aria-keyshortcuts="Control+Z"></button>
+      <button type="button" id="btn-redo" data-click="redo" data-i18n="top.redo" aria-keyshortcuts="Control+Y"></button>
     </div>
-    <div class="group">
+    <div class="group disclosure">
+      <button type="button" id="btn-file" class="disc-btn" data-click="toggleDisclosure" data-arg="file-menu" aria-expanded="false" aria-controls="file-menu" data-i18n="top.file">Fichier</button>
+      <div class="disc-panel" id="file-menu" hidden>
+        <button type="button" data-click="newProject" data-i18n="top.new"></button>
+        <button type="button" data-click="importFile" data-i18n="top.import"></button>
+        <button type="button" data-click="exportFile" data-i18n="top.export"></button>
+        <button type="button" data-click="openLibrary" data-i18n="lib.title" aria-keyshortcuts="Control+S"></button>
+        <button type="button" id="btn-homesave" data-click="homeSave" data-i18n="home.save" hidden></button>
+      </div>
+      <input type="file" id="file-input" accept=".json,.xml,.csv,.tsv,.txt,.xlsx" hidden data-change="fileChosen">
+    </div>
+    <div class="group end" role="group" data-i18n-label="top.g.prefs" aria-label="Préférences">
+      <button type="button" id="btn-theme" data-click="toggleTheme"></button>
+      <button type="button" id="btn-lang" data-click="toggleLang"></button>
+      <button type="button" class="icon" id="btn-settings" data-click="openSettings" data-i18n-label="set.title" aria-label="Réglages">⚙</button>
+      <button type="button" class="icon" id="btn-help" data-click="openHelp" data-i18n-label="help.title" aria-label="Aide" aria-keyshortcuts="?">?</button>
+    </div>
+  </div>
+  <div class="tbar tbar-commands">
+    <div class="group" role="group" aria-labelledby="g-create">
+      <span class="g-label" id="g-create" data-i18n="top.g.create">Créer</span>
+      <button type="button" data-click="addTask" data-arg="task" data-i18n="top.btnTask"></button>
+      <button type="button" data-click="addTask" data-arg="milestone" data-i18n="top.btnMilestone"></button>
+      <button type="button" data-click="addTask" data-arg="summary" data-i18n="top.btnSummary"></button>
+    </div>
+    <div class="group" role="group" aria-labelledby="g-project">
+      <span class="g-label" id="g-project" data-i18n="top.g.project">Projet</span>
       <button type="button" data-click="openResources" data-i18n="top.resources"></button>
       <button type="button" data-click="openCategories" data-i18n="top.categories"></button>
       <button type="button" data-click="openTags" data-i18n="tags.title"></button>
       <button type="button" data-click="openCalendar" data-i18n="top.calendar"></button>
+    </div>
+    <div class="group" role="group" aria-labelledby="g-track">
+      <span class="g-label" id="g-track" data-i18n="top.g.track">Suivi</span>
       <button type="button" data-click="openBaselines" data-i18n="top.baselines"></button>
       <button type="button" data-click="openDashboard" data-i18n="top.dashboard"></button>
       <button type="button" data-click="openReport" data-i18n="top.report"></button>
-      <button type="button" data-click="openPrint" data-i18n="top.print"></button>
       <button type="button" data-click="openVersions" data-i18n="top.versions"></button>
-      <button type="button" id="btn-links" data-click="toggleLinks"></button>
-      <button type="button" id="btn-mask" data-click="toggleMask" data-i18n="top.mask" aria-pressed="false"></button>
+      <button type="button" data-click="openPrint" data-i18n="top.print"></button>
     </div>
-    <div class="group">
-      <button type="button" id="btn-undo" data-click="undo" data-i18n="top.undo" aria-keyshortcuts="Control+Z"></button>
-      <button type="button" id="btn-redo" data-click="redo" data-i18n="top.redo" aria-keyshortcuts="Control+Y"></button>
-    </div>
-    <div class="group" role="group" aria-labelledby="zoom-level">
-      <button type="button" class="icon" data-click="zoom" data-arg="-1" data-i18n-label="top.zoomOut" aria-keyshortcuts="-">−</button>
-      <span id="zoom-level" class="zoom-level"></span>
-      <button type="button" class="icon" data-click="zoom" data-arg="1" data-i18n-label="top.zoomIn" aria-keyshortcuts="+">+</button>
-      <button type="button" class="icon" data-click="zoom" data-arg="0" data-i18n-label="top.zoomReset">↺</button>
-    </div>
-    <div class="group">
+    <div class="group" role="group" data-i18n-label="top.g.load" aria-label="Charge">
       <label class="field-inline"><span data-i18n="top.leveling">Charge des ressources</span>
         <select id="leveling-mode" data-change="setLeveling">
           <option value="level" data-i18n="lvl.level"></option>
@@ -610,58 +696,64 @@ svg.cpispi { width: 100%; height: auto; display: block; }
       <button type="button" id="btn-alerts" class="badge" data-click="toggleAlerts" hidden></button>
       <button type="button" id="btn-resolve" data-click="openResolve" data-i18n="top.resolve" hidden></button>
     </div>
-    <div class="group">
-      <button type="button" data-click="newProject" data-i18n="top.new"></button>
-      <button type="button" data-click="importFile" data-i18n="top.import"></button>
-      <button type="button" data-click="exportFile" data-i18n="top.export"></button>
-      <button type="button" data-click="openLibrary" data-i18n="lib.title" aria-keyshortcuts="Control+S"></button>
-      <button type="button" id="btn-homesave" data-click="homeSave" data-i18n="home.save" hidden></button>
-      <input type="file" id="file-input" accept=".json,.xml,.csv,.tsv,.txt,.xlsx" hidden data-change="fileChosen">
-    </div>
-    <div class="group">
-      <button type="button" id="btn-theme" data-click="toggleTheme"></button>
-      <button type="button" id="btn-lang" data-click="toggleLang"></button>
-      <button type="button" class="icon" id="btn-settings" data-click="openSettings" data-i18n-label="set.title" aria-label="Réglages">⚙</button>
-      <button type="button" class="icon" id="btn-help" data-click="openHelp" data-i18n-label="help.title" aria-label="Aide" aria-keyshortcuts="?">?</button>
-    </div>
-    <span class="autosave" id="autosave-status" hidden></span>
-  </nav>
+  </div>
 </header>
 
 <section class="kpis" id="kpis" data-i18n-label="kpi.label" aria-label="Chiffres du planning"></section>
 
 <section class="alerts" id="alerts" hidden data-i18n-label="alerts.label" aria-label="Alertes">
-  <ul id="alerts-list"></ul>
+  <ul id="alerts-list" data-i18n-label="alerts.label" aria-label="Alertes"></ul>
   <button type="button" class="icon close" data-click="toggleAlerts" data-i18n-label="alerts.close">✕</button>
 </section>
 
 <main id="main" tabindex="-1">
-  <section class="viewbar" id="viewbar" data-i18n-label="view.label" aria-label="Recherche et filtres">
+  <section class="viewbar" id="viewbar" data-i18n-label="view.label" aria-label="Affichage">
     <div class="view-row">
-      <label for="search" data-i18n="view.search"></label>
-      <input type="search" id="search" data-input="search" aria-describedby="view-count" aria-keyshortcuts="/" autocomplete="off" maxlength="200">
-      <span class="check"><input type="checkbox" id="search-hl" data-change="searchHighlight"><label for="search-hl" data-i18n="view.highlight"></label></span>
-      <button type="button" id="btn-filters" data-click="toggleFilters" aria-expanded="false" aria-controls="filters-panel" data-i18n="view.filters"></button>
-      <label for="group-by" data-i18n="view.groupBy"></label>
-      <select id="group-by" data-change="groupBy">
-        <option value="" data-i18n="view.group.none"></option>
-        <option value="res" data-i18n="view.group.res"></option>
-        <option value="cat" data-i18n="view.group.cat"></option>
-        <option value="status" data-i18n="view.group.status"></option>
-      </select>
-      <span class="check"><input type="checkbox" id="show-tags" data-change="showTags"><label for="show-tags" data-i18n="view.showTags"></label></span>
-      <button type="button" data-click="collapseAll" data-arg="1" data-i18n="view.collapseAll"></button>
-      <button type="button" data-click="collapseAll" data-arg="0" data-i18n="view.expandAll"></button>
-      <button type="button" data-click="sortTasks" data-i18n="view.sort"></button>
-      <button type="button" id="btn-list" data-click="toggleList" aria-controls="list"></button>
-      <label for="freeze-cols" data-i18n="lay.freeze"></label>
-      <select id="freeze-cols" data-change="freezeCols">
-        <option value="0" data-i18n="lay.freeze.0"></option>
-        <option value="1" data-i18n="lay.freeze.1"></option>
-        <option value="2" data-i18n="lay.freeze.2"></option>
-      </select>
-      <button type="button" id="btn-columns" data-click="openColumns" aria-haspopup="dialog" data-i18n="cols.button"></button>
-      <button type="button" data-click="resetColumns" data-i18n="lay.colsReset"></button>
+      <span class="g-label" aria-hidden="true" data-i18n="view.label">Affichage</span>
+      <div class="group" role="group" data-i18n-label="view.g.find" aria-label="Rechercher et filtrer">
+        <label for="search" data-i18n="view.search"></label>
+        <input type="search" id="search" data-input="search" aria-describedby="view-count" aria-keyshortcuts="/" autocomplete="off" maxlength="200">
+        <span class="check"><input type="checkbox" id="search-hl" data-change="searchHighlight"><label for="search-hl" data-i18n="view.highlight"></label></span>
+        <button type="button" id="btn-filters" data-click="toggleFilters" aria-expanded="false" aria-controls="filters-panel" data-i18n="view.filters"></button>
+        <label for="group-by" data-i18n="view.groupBy"></label>
+        <select id="group-by" data-change="groupBy">
+          <option value="" data-i18n="view.group.none"></option>
+          <option value="res" data-i18n="view.group.res"></option>
+          <option value="cat" data-i18n="view.group.cat"></option>
+          <option value="status" data-i18n="view.group.status"></option>
+        </select>
+      </div>
+      <div class="group" role="group" data-i18n-label="view.g.show" aria-label="Afficher">
+        <button type="button" id="btn-links" data-click="toggleLinks"></button>
+        <button type="button" id="btn-mask" data-click="toggleMask" data-i18n="top.mask" aria-pressed="false"></button>
+        <span class="check"><input type="checkbox" id="show-tags" data-change="showTags"><label for="show-tags" data-i18n="view.showTags"></label></span>
+      </div>
+      <div class="group" role="group" aria-labelledby="zoom-level">
+        <button type="button" class="icon" data-click="zoom" data-arg="-1" data-i18n-label="top.zoomOut" aria-keyshortcuts="-">−</button>
+        <span id="zoom-level" class="zoom-level"></span>
+        <button type="button" class="icon" data-click="zoom" data-arg="1" data-i18n-label="top.zoomIn" aria-keyshortcuts="+">+</button>
+        <button type="button" class="icon" data-click="zoom" data-arg="0" data-i18n-label="top.zoomReset">↺</button>
+      </div>
+      <div class="group" role="group" data-i18n-label="view.g.list" aria-label="Liste des tâches">
+        <button type="button" id="btn-list" data-click="toggleList" aria-controls="list"></button>
+        <div class="disclosure">
+          <button type="button" id="btn-cols-menu" class="disc-btn" data-click="toggleDisclosure" data-arg="cols-menu" aria-expanded="false" aria-controls="cols-menu" data-i18n="lay.colsMenu">Colonnes</button>
+          <div class="disc-panel" id="cols-menu" hidden>
+            <label class="field-inline"><span data-i18n="lay.freeze"></span>
+              <select id="freeze-cols" data-change="freezeCols">
+                <option value="0" data-i18n="lay.freeze.0"></option>
+                <option value="1" data-i18n="lay.freeze.1"></option>
+                <option value="2" data-i18n="lay.freeze.2"></option>
+              </select>
+            </label>
+            <button type="button" id="btn-columns" data-click="openColumns" aria-haspopup="dialog" data-i18n="lay.colsChoose"></button>
+            <button type="button" data-click="resetColumns" data-i18n="lay.colsReset"></button>
+          </div>
+        </div>
+        <button type="button" data-click="collapseAll" data-arg="1" data-i18n="view.collapseAll"></button>
+        <button type="button" data-click="collapseAll" data-arg="0" data-i18n="view.expandAll"></button>
+        <button type="button" data-click="sortTasks" data-i18n="view.sort"></button>
+      </div>
       <button type="button" id="btn-full" data-click="toggleFull" aria-pressed="false" aria-keyshortcuts="Escape" data-i18n="lay.full"></button>
       <span id="view-count" class="view-count" role="status"></span>
     </div>
@@ -687,7 +779,11 @@ svg.cpispi { width: 100%; height: auto; display: block; }
     <button type="button" data-click="zoom" data-arg="1" data-i18n-label="top.zoomIn" aria-keyshortcuts="+">+</button>
     <button type="button" id="btn-full-exit" data-click="toggleFull" data-i18n="lay.fullExit"></button>
   </div>
-  <section class="legend" id="legend" data-i18n-label="legend.label" aria-label="Légende"></section>
+  <div class="legend-splitter" id="legend-splitter" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="legend" data-i18n-label="lay.legendSplitter"></div>
+  <section class="legend" id="legend" aria-labelledby="legend-title">
+    <h2 class="legend-title" id="legend-title"><span class="legend-name" data-i18n="legend.label">Légende</span><button type="button" id="btn-legend" data-click="toggleLegend" aria-expanded="true" aria-controls="legend-body" data-i18n="legend.label">Légende</button></h2>
+    <div class="legend-body" id="legend-body" role="group" aria-labelledby="legend-title"></div>
+  </section>
 </main>
 
 <aside class="editor" id="editor" hidden aria-labelledby="editor-title">
@@ -3339,7 +3435,7 @@ const Rates = (() => {
  * affiche toujours le résultat par textContent, jamais par innerHTML.
  *
  * Appelle : Dates
- * Appelée par : 29 modules et fichiers (voir Architecture.md)
+ * Appelée par : 30 modules et fichiers (voir Architecture.md)
  */
 const I18n = (() => {
   const FR = {
@@ -3348,7 +3444,8 @@ const I18n = (() => {
     // Barre du haut
     'top.project': 'Modifier le projet {name}',
     'top.start': 'Début projet',
-    'top.addTask': '+ Ajouter tâche', 'top.addMilestone': '+ Ajouter jalon', 'top.addSummary': '+ Ajouter récapitulative',
+    'top.addTask': '+ Ajouter tâche',
+    'top.btnTask': '+ Tâche', 'top.btnMilestone': '+ Jalon', 'top.btnSummary': '+ Récapitulative',
     'top.resources': 'Ressources', 'top.categories': 'Catégories', 'top.calendar': 'Calendrier',
     'top.undo': 'Annuler', 'top.redo': 'Rétablir',
     'top.new': 'Nouveau', 'top.import': 'Importer', 'top.export': 'Exporter',
@@ -3358,7 +3455,11 @@ const I18n = (() => {
     'top.links': 'Liens : {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflit', other: '{count} conflits' },
     'top.alerts': { one: '{count} alerte', other: '{count} alertes' },
-    'top.toolbar': 'Commandes',
+    // Groupes des barres par thème (EF-156)
+    'top.g.history': 'Historique', 'top.g.prefs': 'Préférences', 'top.file': 'Fichier',
+    'top.g.create': 'Créer', 'top.g.project': 'Projet', 'top.g.track': 'Suivi', 'top.g.load': 'Charge',
+    'view.g.find': 'Rechercher et filtrer', 'view.g.show': 'Afficher', 'view.g.list': 'Liste des tâches',
+    'lay.colsMenu': 'Colonnes', 'lay.colsChoose': 'Choisir les colonnes…',
     // Barre de chiffres
     'kpi.label': 'Chiffres du planning',
     'kpi.duration': 'Durée', 'kpi.days': { one: '{count} jour ouvré', other: '{count} jours ouvrés' },
@@ -3541,7 +3642,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Valeurs de la courbe des coûts (cumul en montants)',
     'rule.columns': 'liste ordonnée de colonnes connues, sans doublon, avec « id » et « name »',
     'rule.rateOrder': 'deux lignes de taux ne peuvent pas avoir la même date de début',
-    'cols.button': 'Colonnes…',
     'cols.title': 'Colonnes de la liste',
     'cols.hint': 'Choisissez les colonnes affichées et leur ordre. Le choix est enregistré dans le projet (et dans ses exports) ; l\'identifiant et le nom sont obligatoires. « Figer » garde les premières colonnes affichées.',
     'cols.show': 'Afficher la colonne {name}',
@@ -3723,7 +3823,7 @@ const I18n = (() => {
     'rs.tasks': { one: '{count} tâche', other: '{count} tâches' }, 'rs.units': 'Taux', 'rs.load': 'Charge totale : {load} jours-personne.',
     'rs.capTooLow': 'Capacité : la tâche {task} est affectée à {units} % ; réduisez ce taux d\'abord.', 'rs.order': "La fin de l'absence précède son début.",
     'rs.absAdded': 'Absence ajoutée pour {name} ; planning recalculé.',
-    'view.label': 'Recherche et filtres', 'view.search': 'Rechercher', 'view.highlight': 'Surligner', 'view.filters': 'Filtres',
+    'view.label': 'Affichage', 'view.search': 'Rechercher', 'view.highlight': 'Surligner', 'view.filters': 'Filtres',
     'view.groupBy': 'Grouper par', 'view.group.none': 'Aucun', 'view.group.res': 'Ressource', 'view.group.cat': 'Catégorie', 'view.group.status': 'Statut',
     'view.count': '{shown} sur {total}', 'view.results': { one: '{count} résultat', other: '{count} résultats' },
     'view.groupTotals': '{count} élément(s), {dur} j, {pct} %', 'view.noRes': 'Sans ressource', 'view.noCat': 'Sans catégorie',
@@ -3749,7 +3849,7 @@ const I18n = (() => {
     'view.showTags': 'Étiquettes', 'view.collapseAll': 'Tout replier', 'view.expandAll': 'Tout déplier', 'view.sort': 'Trier', 'view.listHide': 'Replier la liste', 'view.listShow': 'Afficher la liste',
     'sort.warn': "Les tâches seront rangées pour que chaque prédécesseur soit avant ses successeurs. L'ordre de la liste fixe la priorité du nivellement : le planning peut changer.", 'sort.done': 'Liste triée selon les dépendances.',
     'col.resize': 'Largeur de la colonne {col} (flèches gauche et droite ; Début pour rétablir)',
-    'lay.splitter': 'Largeur de la liste des tâches (flèches gauche et droite ; Début pour rétablir)', 'lay.freeze': 'Figer', 'lay.freeze.0': 'Aucune colonne', 'lay.freeze.1': 'La première colonne', 'lay.freeze.2': 'Les deux premières colonnes',
+    'lay.splitter': 'Largeur de la liste des tâches (flèches gauche et droite ; Début pour rétablir)', 'lay.legendSplitter': 'Hauteur de la légende (flèches haut et bas ; Début pour rétablir)', 'lay.sizePx': '{n} pixels', 'lay.freeze': 'Figer', 'lay.freeze.0': 'Aucune colonne', 'lay.freeze.1': 'La première colonne', 'lay.freeze.2': 'Les deux premières colonnes',
     'lay.colsReset': 'Largeurs par défaut', 'lay.colsResetDone': 'Largeurs de colonnes rétablies.', 'lay.full': 'Plein écran du Gantt', 'lay.fullExit': 'Quitter le plein écran', 'lay.fullOn': 'Plein écran du Gantt. Échap pour quitter.', 'lay.fullOff': 'Plein écran quitté.',
     'bulk.intro': { one: '{count} tâche ou jalon. Seuls les champs remplis sont appliqués.', other: '{count} tâches ou jalons. Seuls les champs remplis sont appliqués.' },
     'bulk.keep': '— ne pas changer —', 'bulk.keepShort': 'inchangé', 'bulk.resMode': 'Ressource', 'bulk.resAdd': 'Ajouter', 'bulk.resReplace': 'Remplacer toutes les ressources par', 'bulk.resRemove': 'Retirer',
@@ -3889,7 +3989,8 @@ const I18n = (() => {
   const EN = {
     'app.skip': 'Skip to schedule',
     'top.project': 'Edit project {name}', 'top.start': 'Project start',
-    'top.addTask': '+ Add task', 'top.addMilestone': '+ Add milestone', 'top.addSummary': '+ Add summary task',
+    'top.addTask': '+ Add task',
+    'top.btnTask': '+ Task', 'top.btnMilestone': '+ Milestone', 'top.btnSummary': '+ Summary task',
     'top.resources': 'Resources', 'top.categories': 'Categories', 'top.calendar': 'Calendar',
     'top.undo': 'Undo', 'top.redo': 'Redo', 'top.new': 'New', 'top.import': 'Import', 'top.export': 'Export',
     'top.zoomOut': 'Zoom out', 'top.zoomIn': 'Zoom in', 'top.zoomReset': 'Zoom to 100%', 'top.zoom': 'Zoom {pct}%',
@@ -3897,7 +3998,11 @@ const I18n = (() => {
     'top.lang': 'Français', 'top.langLabel': 'Passer en français',
     'top.links': 'Links: {state}', 'state.on': 'ON', 'state.off': 'OFF',
     'top.conflicts': { one: '{count} conflict', other: '{count} conflicts' }, 'top.alerts': { one: '{count} alert', other: '{count} alerts' },
-    'top.toolbar': 'Commands',
+    // Theme bars (EF-156)
+    'top.g.history': 'History', 'top.g.prefs': 'Preferences', 'top.file': 'File',
+    'top.g.create': 'Create', 'top.g.project': 'Project', 'top.g.track': 'Tracking', 'top.g.load': 'Workload',
+    'view.g.find': 'Search and filter', 'view.g.show': 'Show', 'view.g.list': 'Task list',
+    'lay.colsMenu': 'Columns', 'lay.colsChoose': 'Choose columns…',
     'kpi.label': 'Schedule figures', 'kpi.duration': 'Duration', 'kpi.days': { one: '{count} working day', other: '{count} working days' },
     'kpi.start': 'Start', 'kpi.end': 'Finish', 'kpi.holidays': 'Holidays and days off', 'kpi.critical': 'Critical path', 'kpi.progress': 'Overall progress', 'kpi.none': 'none',
     'list.label': 'Task list', 'col.id': 'ID', 'col.name': 'Activity', 'col.start': 'Start', 'col.end': 'End', 'col.cat': 'Category', 'col.rstart': 'Actual start', 'col.rend': 'Actual end', 'col.dur': 'Duration', 'col.deps': 'Dependencies', 'col.res': 'Resource', 'col.status': 'Status',
@@ -4039,7 +4144,6 @@ const I18n = (() => {
     'bud.valuesCaption': 'Cost curve values (cumulative amounts)',
     'rule.columns': 'ordered list of known columns, without duplicates, including "id" and "name"',
     'rule.rateOrder': 'two rate lines cannot start on the same date',
-    'cols.button': 'Columns…',
     'cols.title': 'List columns',
     'cols.hint': 'Choose the columns shown and their order. The choice is saved in the project (and in its exports); the identifier and the name are required. “Freeze” keeps the first columns shown.',
     'cols.show': 'Show the {name} column',
@@ -4201,7 +4305,7 @@ const I18n = (() => {
     'rs.tasks': { one: '{count} task', other: '{count} tasks' }, 'rs.units': 'Units', 'rs.load': 'Total workload: {load} person-days.',
     'rs.capTooLow': 'Capacity: task {task} is assigned at {units}%; reduce that rate first.', 'rs.order': 'The absence ends before it starts.',
     'rs.absAdded': 'Absence added for {name}; schedule recalculated.',
-    'view.label': 'Search and filters', 'view.search': 'Search', 'view.highlight': 'Highlight', 'view.filters': 'Filters',
+    'view.label': 'View', 'view.search': 'Search', 'view.highlight': 'Highlight', 'view.filters': 'Filters',
     'view.groupBy': 'Group by', 'view.group.none': 'None', 'view.group.res': 'Resource', 'view.group.cat': 'Category', 'view.group.status': 'Status',
     'view.count': '{shown} of {total}', 'view.results': { one: '{count} result', other: '{count} results' },
     'view.groupTotals': '{count} item(s), {dur} d, {pct}%', 'view.noRes': 'No resource', 'view.noCat': 'No category',
@@ -4227,7 +4331,7 @@ const I18n = (() => {
     'view.showTags': 'Tags', 'view.collapseAll': 'Collapse all', 'view.expandAll': 'Expand all', 'view.sort': 'Sort', 'view.listHide': 'Hide the list', 'view.listShow': 'Show the list',
     'sort.warn': 'Tasks will be ordered so that each predecessor comes before its successors. The list order sets the levelling priority: the schedule may change.', 'sort.done': 'List sorted by dependencies.',
     'col.resize': 'Width of column {col} (left and right arrows; Home to reset)',
-    'lay.splitter': 'Width of the task list (left and right arrows; Home to reset)', 'lay.freeze': 'Freeze', 'lay.freeze.0': 'No column', 'lay.freeze.1': 'The first column', 'lay.freeze.2': 'The first two columns',
+    'lay.splitter': 'Width of the task list (left and right arrows; Home to reset)', 'lay.legendSplitter': 'Height of the legend (up and down arrows; Home to reset)', 'lay.sizePx': '{n} pixels', 'lay.freeze': 'Freeze', 'lay.freeze.0': 'No column', 'lay.freeze.1': 'The first column', 'lay.freeze.2': 'The first two columns',
     'lay.colsReset': 'Default widths', 'lay.colsResetDone': 'Column widths reset.', 'lay.full': 'Full-screen Gantt', 'lay.fullExit': 'Exit full screen', 'lay.fullOn': 'Full-screen Gantt. Press Escape to exit.', 'lay.fullOff': 'Full screen closed.',
     'bulk.intro': { one: '{count} task or milestone. Only filled fields are applied.', other: '{count} tasks or milestones. Only filled fields are applied.' },
     'bulk.keep': '— no change —', 'bulk.keepShort': 'unchanged', 'bulk.resMode': 'Resource', 'bulk.resAdd': 'Add', 'bulk.resReplace': 'Replace all resources with', 'bulk.resRemove': 'Remove',
@@ -4396,13 +4500,13 @@ const I18n = (() => {
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
    * Appelle : aucune
-   * Appelée par : 16 fonctions (usage général)
+   * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
    * Appelle : aucune
-   * Appelée par : I18n.t()
+   * Appelée par : I18n.tIn()
    */
   function fill(str, params) {
     return str.replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -4410,16 +4514,25 @@ const I18n = (() => {
 
   /**
    * Message traduit. Une entrée {one, other} choisit selon params.count.
-   * Appelle : I18n.fill()
+   * Appelle : I18n.tIn()
    * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(), t()
    */
-  function t(key, params = {}) {
-    let v = CATALOGS[lang][key];
+  function t(key, params = {}) { return tIn(lang, key, params); }
+
+  /**
+   * Message traduit dans la langue l (« fr » ou « en »), quelle que soit la langue choisie. Sert à mesurer la largeur
+   * d'un libellé dans chaque langue (EF-158) ; une langue inconnue se lit comme le français.
+   * Appelle : I18n.fill()
+   * Appelée par : I18n.t(), labelVariants()
+   */
+  function tIn(l, key, params = {}) {
+    const cat = CATALOGS[l] || FR;
+    let v = cat[key];
     if (v === undefined) v = FR[key];
     if (v === undefined) return key;
     if (typeof v === 'object') {
       const n = Number(params.count) || 0;
-      const one = lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1;
+      const one = l === 'en' ? Math.abs(n) === 1 : Math.abs(n) < 2;
       v = one ? v.one : v.other;
     }
     return fill(v, params);
@@ -4537,7 +4650,7 @@ const I18n = (() => {
    * Appelée par : calPreview()
    */
   const monthName = m => MONTHS[lang][m - 1];
-  return { dateTime, dayName, monthName, t, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
+  return { dateTime, dayName, monthName, t, tIn, error, setLang, getLang, date, shortDate, numDate, monthLabel, monthLabelFit, number, group, CATALOGS };
 })();
 
 // ── js/core/55-errlog.js ──
@@ -5736,7 +5849,7 @@ const Secure = (() => {
  * tout attribut par setAttribute après contrôle du nom, tout style par le CSSOM.
  * Un texte venant d'un fichier ne peut donc jamais devenir du code (EX-13).
  * Appelle : aucune
- * Appelée par : 89 fonctions (usage général)
+ * Appelée par : 96 fonctions (usage général)
  */
 const $ = id => document.getElementById(id);
 
@@ -6849,7 +6962,7 @@ action('toggleMask', (arg, el) => {
  * Affichage : barre du haut, chiffres, alertes, liste, grille, légende.
  * Tout est reconstruit à chaque modification (déterministe, < 100 ms pour 1 000 tâches).
  * Appelle : I18n.t()
- * Appelée par : 188 fonctions (usage général)
+ * Appelée par : 190 fonctions (usage général)
  */
 const t = (k, p) => I18n.t(k, p);
 /**
@@ -6919,6 +7032,7 @@ function renderTopbar() {
   const label = $('project-label');
   label.textContent = `${p.emoji} ${p.name}`;
   label.setAttribute('aria-label', t('top.project', { name: p.name }));
+  label.title = p.name; // nom complet visible au survol : l'étiquette peut être tronquée (10-base.css)
   const start = $('project-start');
   if (document.activeElement !== start) start.value = p.projectStart;
   $('zoom-level').textContent = t('top.zoom', { pct: App.zoom });
@@ -7522,7 +7636,7 @@ function linkArrows(rows, rowOf, x, dayW, count) {
  * Appelée par : renderAll()
  */
 function renderLegend() {
-  const box = clear($('legend'));
+  const box = clear($('legend-body'));
   const swatch = c => { const sw = h('span', { class: 'swatch', aria: { hidden: 'true' } }); sw.style.setProperty('background', safeColor(c)); return sw; };
   const items = [
     ...App.project.categories.map(c => h('li', {}, swatch(c.color), c.name)),
@@ -7551,7 +7665,7 @@ function render() {
   applyShortcutTips();
 }
 /**
- * Appelle : 16 fonctions
+ * Appelle : 17 fonctions
  * Appelée par : render()
  */
 function renderAll() {
@@ -7567,12 +7681,76 @@ function renderAll() {
   renderViewbar(items);
   renderSelbar();
   renderListToggle();
+  reserveLabelWidths(false); // après les textes des barres, avant les mesures de la mise en page
   renderList(items, fl);
   renderGantt(items, fl);
   refreshLayout();
   renderLegend();
   Tabs.paint();
   if (focusId && document.activeElement !== $(focusId) && $(focusId) && !document.querySelector('dialog[open]')) $(focusId).focus();
+}
+
+// ── js/ui/51-disclosure.js ──
+/*
+ * Listes dépliantes des barres (EF-156) : « Fichier ▾ » et « Colonnes ▾ ». Motif « disclosure » (bouton à
+ * aria-expanded qui montre ou cache le panneau placé juste après lui), sans role="menu" : le panneau contient des
+ * boutons et une liste de choix ordinaires, parcourus par Tab. Échap ou un clic au-dehors ferme le panneau ; le
+ * choix d'un bouton du panneau le ferme aussi et place le focus sur le bouton dépliant, pour que la fenêtre ouverte
+ * par ce choix rende ensuite le focus à un élément visible. Un seul panneau ouvert à la fois. Rien n'est enregistré.
+ */
+
+/**
+ * Ferme le panneau ouvert, s'il y en a un, et rend le focus à son bouton si demandé.
+ * Entrée : focusButton, vrai pour rendre le focus au bouton dépliant.
+ * Appelle : $()
+ * Appelée par : action « toggleDisclosure », initDisclosures()
+ */
+function closeDisclosures(focusButton) {
+  for (const btn of document.querySelectorAll('.disc-btn[aria-expanded="true"]')) {
+    btn.setAttribute('aria-expanded', 'false');
+    $(btn.getAttribute('aria-controls')).hidden = true;
+    if (focusButton) btn.focus();
+  }
+}
+
+/**
+ * Déplie ou replie le panneau dont l'identifiant est donné par data-arg ; ferme les autres.
+ * Appelle : $(), closeDisclosures()
+ * Appelée par : l'événement « toggleDisclosure » (table ACTIONS)
+ */
+action('toggleDisclosure', (panelId, btn) => {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  closeDisclosures(false);
+  if (!open) return;
+  btn.setAttribute('aria-expanded', 'true');
+  $(panelId).hidden = false;
+});
+
+/**
+ * Écouteurs : Échap, clic au-dehors, focus qui quitte la liste, choix d'un bouton du panneau. Les écouteurs du
+ * clic et du clavier sont posés sur chaque liste, donc appelés avant l'écouteur général des actions (document).
+ * Appelle : closeDisclosures()
+ * Appelée par : init()
+ */
+function initDisclosures() {
+  for (const box of document.querySelectorAll('.disclosure')) {
+    box.addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape' || !box.querySelector('.disc-btn[aria-expanded="true"]')) return;
+      ev.preventDefault(); ev.stopPropagation();
+      closeDisclosures(true);
+    });
+    box.addEventListener('click', ev => {
+      const item = ev.target.closest('.disc-panel button');
+      if (item && box.contains(item)) closeDisclosures(true);
+    });
+    box.addEventListener('focusout', ev => {
+      if (ev.relatedTarget && !box.contains(ev.relatedTarget)) closeDisclosures(false);
+    });
+  }
+  document.addEventListener('pointerdown', ev => {
+    // Rien à faire le plus souvent : on ne cherche les panneaux que si l'un d'eux est ouvert.
+    if (!ev.target.closest('.disclosure') && document.querySelector('.disc-btn[aria-expanded="true"]')) closeDisclosures(false);
+  });
 }
 
 // ── js/ui/52-viewbar.js ──
@@ -7799,6 +7977,86 @@ function initViewbar() {
     const inField = ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable]');
     if (ev.key === '/' && !inField && !document.querySelector('dialog[open]')) { ev.preventDefault(); $('search').focus(); }
   });
+}
+
+// ── js/ui/53-labelwidth.js ──
+/*
+ * Largeur réservée des libellés des barres (EF-158) : à largeur de fenêtre égale, changer de langue ne déplace aucun
+ * bouton ni contrôle des barres du haut et de la barre « Affichage ». Chaque libellé reçoit la largeur de sa traduction
+ * la plus longue (français ou anglais), mesurée dans la page et non codée en dur : les libellés gardent leur police, leur
+ * marge et leur flèche « ▾ ». La largeur est posée en em (style.setProperty, pas d'attribut style) : elle suit le zoom du
+ * texte. Les barres peuvent toujours passer à la ligne (petits écrans, zoom de 200 %, RGAA 10.11).
+ * Coût : quelques mises en page forcées, seulement au lancement, au chargement des polices et au changement de langue,
+ * jamais à chaque affichage (EX-25). Les textes essayés sont remis aussitôt, avant tout affichage à l'écran.
+ */
+let labelWidthsLang = null; // langue pour laquelle les largeurs ont été posées
+const LABEL_LANGS = ['fr', 'en'];
+// Libellés écrits par le code (et non par data-i18n) : toutes leurs formes possibles, dans une langue donnée (tr).
+const LABEL_FORMS = {
+  'btn-theme': tr => ['system', 'light', 'dark'].map(x => tr('top.theme', { theme: tr('theme.' + x) })),
+  'btn-lang': tr => [tr('top.lang')],
+  'btn-links': tr => ['on', 'off'].map(s => tr('top.links', { state: tr('state.' + s) })),
+  'btn-list': tr => [tr('view.listShow'), tr('view.listHide')],
+};
+
+/**
+ * Textes possibles d'un libellé dans toutes les langues ; tableau vide si le libellé n'est pas traduit.
+ * Appelle : I18n.tIn()
+ * Appelée par : reserveLabelWidths()
+ */
+function labelVariants(el) {
+  const forms = LABEL_FORMS[el.id];
+  if (forms) return LABEL_LANGS.flatMap(l => forms((k, p) => I18n.tIn(l, k, p)));
+  return el.dataset.i18n ? LABEL_LANGS.map(l => I18n.tIn(l, el.dataset.i18n)) : [];
+}
+
+/**
+ * Pose sur chaque libellé des barres la largeur de sa forme la plus longue. Une option de liste mesure sa liste.
+ * Un bouton masqué par son attribut hidden (« Résoudre », retour à la page d'accueil…) est montré le temps de la mesure,
+ * pour avoir sa largeur le jour où il apparaît ; un libellé sans boîte (barre masquée) garde sa largeur précédente.
+ * Toutes les écritures sont groupées, puis toutes les lectures, à chaque tour (GR491_Frontend_9).
+ * force : remesurer même si la langue n'a pas changé (polices).
+ * Appelle : I18n.getLang(), labelVariants()
+ * Appelée par : initLabelWidths(), renderAll()
+ */
+function reserveLabelWidths(force) {
+  if (!force && labelWidthsLang === I18n.getLang()) return;
+  labelWidthsLang = I18n.getLang();
+  const items = [];
+  for (const bar of document.querySelectorAll('header.topbar .tbar, #viewbar')) {
+    for (const el of bar.querySelectorAll('[data-i18n], [id]')) {
+      if (el.closest('.disc-panel')) continue; // listes dépliantes : posées par-dessus, elles ne poussent rien
+      const texts = labelVariants(el);
+      if (!texts.length) continue;
+      items.push({ el, box: el.tagName === 'OPTION' ? el.parentElement : el, texts, keep: el.textContent });
+    }
+  }
+  const boxes = new Map(); // boîte mesurée → { w : largeur maximale en px, em : taille de police, was : réserve précédente }
+  for (const it of items) {
+    if (boxes.has(it.box)) continue;
+    boxes.set(it.box, { w: 0, em: parseFloat(getComputedStyle(it.box).fontSize), was: it.box.style.getPropertyValue('min-inline-size'), hid: it.box.hidden });
+  }
+  for (const [box, b] of boxes) { box.style.removeProperty('min-inline-size'); if (b.hid) box.hidden = false; }
+  const rounds = Math.max(0, ...items.map(it => it.texts.length));
+  for (let k = 0; k < rounds; k++) {
+    for (const it of items) if (k < it.texts.length) it.el.textContent = it.texts[k]; // la dernière forme reste en place
+    for (const [box, b] of boxes) b.w = Math.max(b.w, box.getBoundingClientRect().width);
+  }
+  for (const it of items) it.el.textContent = it.keep;
+  for (const [box, b] of boxes) {
+    if (b.hid) box.hidden = true;
+    const v = b.w > 0 && b.em > 0 ? (b.w / b.em).toFixed(4) + 'em' : b.was;
+    if (v) box.style.setProperty('min-inline-size', v);
+  }
+}
+
+/**
+ * Remesure une fois les polices intégrées prêtes : la première mesure peut précéder leur chargement.
+ * Appelle : reserveLabelWidths()
+ * Appelée par : init()
+ */
+function initLabelWidths() {
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => reserveLabelWidths(true));
 }
 
 // ── js/ui/55-tooltip.js ──
@@ -9363,13 +9621,21 @@ function initGestures() {
 }
 
 // ── js/ui/66-layout.js ──
-/* Mise en page de la vue principale (EF-108 à EF-111) : séparateur réglable entre la liste et le Gantt,
- * colonnes figées, plein écran du Gantt. Aucune de ces réglages n'est enregistrée : ils valent pour la
- * session (stockage local seulement sur geste explicite, SECURITY.md). Tout se fait aussi au clavier. */
+/* Mise en page de la vue principale (EF-108 à EF-111, EF-155, EF-157) : séparateur réglable entre la liste et le Gantt,
+ * barre réglable entre le planning et la légende, colonnes figées, plein écran du Gantt, légende repliable en plein
+ * écran. La légende fixée en bas de la fenêtre est en CSS (10-base.css, « Écran fixe ») ; la barre ne fait que poser une
+ * hauteur (--legend-h). Aucun de ces réglages n'est enregistré : ils valent pour la session (stockage local seulement
+ * sur geste explicite, SECURITY.md ; mémorisation de la mise en page = option E6, pas encore décidée).
+ * Tout se fait aussi au clavier. */
 const LIST_MIN = 200, GANTT_MIN = 200, SPLIT_STEP = 20;
+// Écran fixe (EF-155) : seule vue où la barre planning / légende est affichée. Même requête que la règle « Écran fixe »
+// de 10-base.css : les modifier ensemble.
+const FIXED_SCREEN = window.matchMedia('screen and (min-width: 901px) and (min-height: 560px)');
 App.listW = null;   // largeur imposée de la liste en px ; null = automatique
+App.legendH = null; // hauteur imposée de la légende en px ; null = hauteur de son contenu
 App.freeze = 0;     // 0, 1 (identifiant) ou 2 (identifiant et nom)
 App.full = false;   // plein écran du Gantt
+App.legendOpen = true; // légende dépliée en plein écran (dans la vue normale, elle l'est toujours)
 
 /**
  * Appelle : $()
@@ -9391,7 +9657,7 @@ function applyListWidth() {
 
 /**
  * Valeur annoncée par le séparateur : lue à la demande (focus, geste) pour ne pas forcer la mise en page à chaque rendu.
- * Appelle : $(), listBounds()
+ * Appelle : $(), listBounds(), t()
  * Appelée par : initLayout(), setFull(), setListWidth()
  */
 function updateSplitterValue() {
@@ -9400,7 +9666,9 @@ function updateSplitterValue() {
   const w = Math.round($('list').getBoundingClientRect().width);
   sep.setAttribute('aria-valuemin', String(b.min));
   sep.setAttribute('aria-valuemax', String(b.max));
-  sep.setAttribute('aria-valuenow', String(Math.max(b.min, Math.min(b.max, w))));
+  const now = Math.max(b.min, Math.min(b.max, w));
+  sep.setAttribute('aria-valuenow', String(now));
+  sep.setAttribute('aria-valuetext', t('lay.sizePx', { n: now })); // unité lue par les lecteurs d'écran (WCAG 4.1.2)
 }
 
 /**
@@ -9430,37 +9698,35 @@ function applyFreeze() {
   $('freeze-cols').value = String(App.freeze);
 }
 
-/** À rappeler après chaque rendu ou changement de largeur : recalcule ce qui dépend des tailles réelles. */
+let scrollStopsPending = false;
 /**
- * Hauteur de la zone de planning : tout le reste de la fenêtre sous sa position dans la page (au moins 300 px),
- *  pour que le bas des deux colonnes, donc leurs barres de défilement horizontales, soit visible en haut de page.
- * Appelle : $()
- * Appelée par : initLayout(), schedulePlannerHeight()
- */
-function applyPlannerHeight() {
-  const pl = $('planner');
-  const top = pl.getBoundingClientRect().top + window.scrollY;
-  pl.style.setProperty('--planner-h', Math.max(300, Math.round(window.innerHeight - top - 12)) + 'px');
-}
-
-let plannerHeightPending = false;
-/**
+ * La légende et la liste d'alertes défilent dans leur zone quand elles sont longues (EF-155) : elles ne sont un arrêt
+ * de tabulation (défilement au clavier, axe « scrollable-region-focusable ») que si elles débordent vraiment.
  * Différé à l'image suivante : la mesure force une mise en page, trop coûteuse à chaque rendu d'un grand projet (EX-25).
- * Appelle : applyPlannerHeight()
- * Appelée par : refreshLayout()
+ * Appelle : $()
+ * Appelée par : applyLegendState(), initLayout(), refreshLayout(), setLegendHeight()
  */
-function schedulePlannerHeight() {
-  if (plannerHeightPending) return;
-  plannerHeightPending = true;
-  requestAnimationFrame(() => { plannerHeightPending = false; applyPlannerHeight(); });
+function scheduleScrollStops() {
+  if (scrollStopsPending) return;
+  scrollStopsPending = true;
+  requestAnimationFrame(() => {
+    scrollStopsPending = false;
+    for (const id of ['legend-body', 'alerts-list']) {
+      const el = $(id);
+      // Zone qui ne déborde plus : on ne retire pas l'arrêt de tabulation tant qu'elle a le focus (sinon il partirait sur body).
+      if (el.scrollHeight > el.clientHeight + 1) el.setAttribute('tabindex', '0');
+      else if (document.activeElement !== el) el.removeAttribute('tabindex');
+    }
+  });
 }
 
 /**
- * Appelle : applyFreeze(), applyListWidth(), schedulePlannerHeight()
+ * À rappeler après chaque rendu ou changement de largeur : recalcule ce qui dépend des tailles réelles.
+ * Appelle : applyFreeze(), applyListWidth(), scheduleScrollStops()
  * Appelée par : initLayout(), renderAll(), setFull()
  */
 function refreshLayout() {
-  schedulePlannerHeight();
+  scheduleScrollStops();
   applyListWidth();
   applyFreeze();
 }
@@ -9476,24 +9742,46 @@ action('freezeCols', (arg, el) => { App.freeze = Number(el.value) || 0; applyFre
  */
 action('resetColumns', () => { App.colWidths = {}; applyColWidths(); applyFreeze(); announce(t('lay.colsResetDone')); });
 
-const FULL_LOCKED = ['tabs', 'selbar', 'kpis', 'alerts', 'viewbar', 'legend'];
 /**
- * Appelle : $(), announce(), refreshLayout(), t(), updateSplitterValue()
+ * Légende repliée seulement en plein écran et sur demande ; dans la vue normale, elle est toujours dépliée.
+ * Appelle : $(), scheduleScrollStops()
+ * Appelée par : action « toggleLegend », setFull()
+ */
+function applyLegendState() {
+  const open = !App.full || App.legendOpen;
+  $('legend-body').hidden = !open;
+  $('btn-legend').setAttribute('aria-expanded', String(open));
+  scheduleScrollStops();
+}
+/**
+ * Appelle : applyLegendState()
+ * Appelée par : l'événement « toggleLegend » (table ACTIONS)
+ */
+action('toggleLegend', () => { if (!App.full) return; App.legendOpen = !App.legendOpen; applyLegendState(); });
+
+// Masqués en plein écran (10-base.css) et rendus inertes : rien n'y est atteignable au clavier.
+const FULL_LOCKED = ['tabs', 'selbar', 'kpis', 'alerts', 'viewbar'];
+let fullScrollY = 0; // position de la page avant le plein écran, rendue à la sortie (petits écrans : la page défile)
+/**
+ * Appelle : $(), announce(), applyLegendState(), refreshLayout(), t(), updateSplitterValue()
  * Appelée par : action « toggleFull », initLayout()
  */
 function setFull(on) {
   if (App.full === on) return;
   App.full = on;
+  if (on) fullScrollY = window.scrollY;
   document.body.classList.toggle('planner-full', on);
   for (const id of FULL_LOCKED) $(id).inert = on;
   document.querySelector('header.topbar').inert = on;
   $('full-bar').hidden = !on;
   const btn = $('btn-full');
   btn.setAttribute('aria-pressed', String(on));
+  applyLegendState();
   announce(t(on ? 'lay.fullOn' : 'lay.fullOff'));
   refreshLayout();
   updateSplitterValue();
-  (on ? $('btn-full-exit') : btn).focus();
+  (on ? $('btn-full-exit') : btn).focus({ preventScroll: !on });
+  if (!on) window.scrollTo(0, fullScrollY);
 }
 /**
  * Appelle : setFull()
@@ -9502,39 +9790,139 @@ function setFull(on) {
 action('toggleFull', () => setFull(!App.full));
 
 /**
- * Appelle : $(), applyPlannerHeight(), Editor.isOpen(), refreshLayout(), setFull(), setListWidth(),
- *   updateSplitterValue()
- * Appelée par : init()
+ * Hauteur affichée de la légende, en px entiers.
+ * Appelle : $()
+ * Appelée par : initLayout(), legendBounds(), updateLegendSplitterValue()
  */
-function initLayout() {
-  const sep = $('splitter');
+function legendHeight() { return Math.round($('legend').getBoundingClientRect().height); }
+
+/**
+ * Bornes de la hauteur de la légende (EF-157) : au moins une ligne (marges, bordures et première entrée, ou le
+ * min-height CSS s'il est plus grand) ; au plus ce qui laisse au planning sa hauteur minimale, lue dans le CSS (200 px,
+ * « Écran fixe ») pour n'avoir qu'une source. Mesurées à la demande (focus, touche, début d'un glisser), jamais au rendu.
+ * Appelle : $(), legendHeight()
+ * Appelée par : setLegendHeight(), updateLegendSplitterValue()
+ */
+function legendBounds() {
+  const cs = getComputedStyle($('legend'));
+  const px = k => parseFloat(cs[k]) || 0;
+  const li = $('legend-body').querySelector('li');
+  const line = li ? li.getBoundingClientRect().height : 20;
+  const min = Math.ceil(Math.max(px('minHeight'), px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') + line));
+  const planner = $('planner');
+  const room = Math.floor(legendHeight() + planner.getBoundingClientRect().height - (parseFloat(getComputedStyle(planner).minHeight) || 0));
+  return { min, max: Math.max(min, room) };
+}
+
+/**
+ * Valeur annoncée par la barre planning / légende : hauteur de la légende et ses bornes. b (facultatif) : bornes déjà
+ * mesurées ; avec une hauteur imposée, la valeur est App.legendH, sans nouvelle mesure.
+ * Appelle : $(), legendBounds(), legendHeight(), t()
+ * Appelée par : initLayout(), setLegendHeight()
+ */
+function updateLegendSplitterValue(b) {
+  if (!FIXED_SCREEN.matches || App.full) return; // barre masquée : rien à mesurer
+  const sep = $('legend-splitter');
+  if (!b || !b.min) b = legendBounds(); // appelée aussi comme gestionnaire de focus (b est alors l'événement)
+  const now = App.legendH != null ? App.legendH : legendHeight();
+  sep.setAttribute('aria-valuemin', String(b.min));
+  sep.setAttribute('aria-valuemax', String(b.max));
+  const v = Math.max(b.min, Math.min(b.max, now));
+  sep.setAttribute('aria-valuenow', String(v));
+  sep.setAttribute('aria-valuetext', t('lay.sizePx', { n: v }));
+}
+
+/**
+ * Pose (ou retire, h = null) la hauteur imposée de la légende, bornée par legendBounds(). Sans effet hors de l'écran
+ * fixe et en plein écran, où la barre n'est pas affichée (la légende y suit EF-155).
+ * Appelle : $(), legendBounds(), scheduleScrollStops(), updateLegendSplitterValue()
+ * Appelée par : initLayout()
+ */
+function setLegendHeight(h) {
+  if (!FIXED_SCREEN.matches || App.full) return; // barre masquée (petit écran, plein écran)
+  const leg = $('legend');
+  let b = null;
+  if (h == null) {
+    App.legendH = null;
+    leg.classList.remove('legend-sized');
+    leg.style.removeProperty('--legend-h');
+  } else {
+    b = legendBounds(); // une seule mesure : la valeur annoncée reprend ces bornes
+    App.legendH = Math.max(b.min, Math.min(b.max, Math.round(h)));
+    leg.style.setProperty('--legend-h', App.legendH + 'px');
+    leg.classList.add('legend-sized');
+  }
+  updateLegendSplitterValue(b);
+  scheduleScrollStops();
+}
+
+/**
+ * Branche un séparateur réglable (EF-108 liste / Gantt, EF-157 planning / légende) : glisser à la souris ou au doigt,
+ * flèches (SPLIT_STEP px, Maj : cinq fois plus), Début ou double-clic pour revenir à la taille automatique, valeur
+ * annoncée au focus. o.measure() donne la taille réglée en px, o.set(px | null) la pose, o.update() met à jour les
+ * attributs aria ; o.axis vaut 'x' ou 'y' ; o.less / o.more sont les touches qui diminuent / augmentent la taille ;
+ * o.sign vaut 1 si le geste vers la droite (ou le bas) augmente la taille, -1 sinon. Pendant un glisser, les
+ * déplacements sont regroupés à raison d'un réglage par image (requestAnimationFrame) : chaque réglage mesure la mise
+ * en page, inutile de le faire plus souvent que l'écran ne se redessine (GR491_Frontend_10).
+ * Appelle : aucune
+ * Appelée par : initLayout()
+ */
+function bindSeparator(sep, o) {
   sep.addEventListener('keydown', ev => {
-    const cur = Math.round($('list').getBoundingClientRect().width);
     const step = ev.shiftKey ? SPLIT_STEP * 5 : SPLIT_STEP;
-    if (ev.key === 'ArrowLeft') setListWidth(cur - step);
-    else if (ev.key === 'ArrowRight') setListWidth(cur + step);
-    else if (ev.key === 'Home') setListWidth(null);
+    if (ev.key === o.less) o.set(o.measure() - step);
+    else if (ev.key === o.more) o.set(o.measure() + step);
+    else if (ev.key === 'Home') o.set(null);
     else return;
     ev.preventDefault();
   });
-  sep.addEventListener('dblclick', () => setListWidth(null));
-  sep.addEventListener('focus', updateSplitterValue);
+  sep.addEventListener('dblclick', () => o.set(null));
+  sep.addEventListener('focus', o.update);
+  const pos = ev => (o.axis === 'y' ? ev.clientY : ev.clientX);
   sep.addEventListener('pointerdown', ev => {
     if (ev.button !== 0 && ev.pointerType === 'mouse') return;
     ev.preventDefault();
     sep.setPointerCapture(ev.pointerId);
-    const x0 = ev.clientX, w0 = $('list').getBoundingClientRect().width;
-    const move = e => setListWidth(w0 + e.clientX - x0);
-    const up = () => { sep.removeEventListener('pointermove', move); sep.removeEventListener('pointerup', up); sep.removeEventListener('pointercancel', up); };
+    const p0 = pos(ev), s0 = o.measure();
+    let last = p0, frame = 0;
+    const apply = () => { frame = 0; o.set(s0 + o.sign * (last - p0)); };
+    const move = e => { last = pos(e); if (!frame) frame = requestAnimationFrame(apply); };
+    const up = () => {
+      if (frame) { cancelAnimationFrame(frame); apply(); } // dernière position appliquée tout de suite
+      sep.removeEventListener('pointermove', move); sep.removeEventListener('pointerup', up); sep.removeEventListener('pointercancel', up);
+    };
     sep.addEventListener('pointermove', move);
     sep.addEventListener('pointerup', up);
     sep.addEventListener('pointercancel', up);
   });
+}
+
+/**
+ * Appelle : $(), bindSeparator(), Editor.isOpen(), legendHeight(), refreshLayout(), scheduleScrollStops(), setFull(),
+ *   setLegendHeight(), setListWidth(), updateLegendSplitterValue(), updateSplitterValue()
+ * Appelée par : init()
+ */
+function initLayout() {
+  bindSeparator($('splitter'), { axis: 'x', sign: 1, less: 'ArrowLeft', more: 'ArrowRight', set: setListWidth,
+    measure: () => $('list').getBoundingClientRect().width, update: updateSplitterValue });
+  // Vers le haut, la légende grandit ; vers le bas, le planning grandit (A.9, ligne 6).
+  bindSeparator($('legend-splitter'), { axis: 'y', sign: -1, less: 'ArrowDown', more: 'ArrowUp', set: setLegendHeight,
+    measure: legendHeight, update: updateLegendSplitterValue });
   // Défilement vertical commun : la liste et le Gantt défilent chacun dans leur zone (barres horizontales toujours visibles).
   const list = $('list'), gantt = $('gantt');
   const mirror = (from, to) => from.addEventListener('scroll', () => { if (to.scrollTop !== from.scrollTop) to.scrollTop = from.scrollTop; }, { passive: true });
   mirror(list, gantt); mirror(gantt, list);
-  window.addEventListener('resize', () => { applyPlannerHeight(); if (App.listW != null) setListWidth(App.listW); else updateSplitterValue(); });
+  // Redimensionnement : un seul recalcul par image, quel que soit le nombre d'événements (GR491_Frontend_10).
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      scheduleScrollStops();
+      if (App.listW != null) setListWidth(App.listW); else updateSplitterValue();
+      if (App.legendH != null) setLegendHeight(App.legendH); else updateLegendSplitterValue(); // reborne la hauteur choisie (sans effet hors écran fixe)
+    });
+  });
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && App.full && !ev.defaultPrevented && !document.querySelector('dialog[open]') && !(typeof Editor !== 'undefined' && Editor.isOpen())) {
       ev.preventDefault(); setFull(false);
@@ -9542,6 +9930,7 @@ function initLayout() {
   });
   refreshLayout();
   updateSplitterValue();
+  updateLegendSplitterValue();
 }
 
 // ── js/ui/70-windows.js ──
@@ -13966,7 +14355,7 @@ function initKeyboard() {
 }
 
 /**
- * Appelle : 27 fonctions
+ * Appelle : 29 fonctions
  * Appelée par : (initialisation de 99-main.js)
  */
 function init() {
@@ -13976,6 +14365,8 @@ function init() {
   applyTheme();
   App.maskAmounts = Settings.get('mask') === 'on';
   initActions();
+  initDisclosures();
+  initLabelWidths();
   initKeyboard();
   Tooltip.init();
   initViewbar();
