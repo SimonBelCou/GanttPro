@@ -14,7 +14,7 @@ const URL_ATTR = /^(href|src|action|xlink:href)$/i;
  * h('button', {class:'x', data:{click:'save'}, aria:{label:'…'}, css:{left:'4px'}, text:'OK'}, enfants…)
  * Les enfants sont des nœuds ou des chaînes (insérées comme texte).
  * Appelle : append()
- * Appelée par : 87 fonctions (usage général)
+ * Appelée par : 92 fonctions (usage général)
  */
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -65,8 +65,8 @@ function clear(el) {
 /**
  * Couleur sûre pour le CSSOM : uniquement #rgb ou #rrggbb (EX-13), sinon la teinte neutre.
  * Appelle : aucune
- * Appelée par : baselinesWindow(), buildPrintGantt(), categoriesWindow(), curveLegend(), ganttPng(), inkOn(),
- *   paintResourceSheet(), renderGantt(), renderLegend(), resourcesWindow(), sCurveChart()
+ * Appelée par : baselinesWindow(), buildPrintGantt(), categoriesWindow(), curveSeries(), ganttPng(), inkOn(),
+ *   paintResourceSheet(), renderGantt(), renderLegend(), resourcesWindow()
  */
 function safeColor(c, fallback = '#8a94a6') { return typeof c === 'string' && Model.COLOR_RE.test(c) ? c : fallback; }
 
@@ -83,10 +83,24 @@ function inkOn(hex) {
   return L > 0.179 ? '#000000' : '#ffffff';
 }
 
+/**
+ * Donne le focus à un élément juste après la fermeture d'une confirmation, et le lui redonne après le rendu suivant si le
+ * navigateur l'a déplacé entre-temps. Firefox rend le focus, après la fermeture d'une fenêtre modale, à l'élément qui l'avait
+ * ouverte ; si celui-ci a disparu (bouton « Supprimer » d'un élément supprimé), il se rabat sur le premier champ de la
+ * fenêtre du dessous, et cela après notre propre placement (recette Taux 13, étape 5, 7 décembre 2026).
+ * Appelle : aucune
+ * Appelée par : action « profDelete »
+ */
+function focusSettled(el) {
+  if (!el) return;
+  el.focus();
+  requestAnimationFrame(() => setTimeout(() => { if (el.isConnected && document.activeElement !== el) el.focus(); }));
+}
+
 let liveTimer = 0;
 /**
  * Message annoncé aux lecteurs d'écran (EX-02) et affiché brièvement.
- * Appelle : $()
+ * Appelle : $(), Dialog.announceTop()
  * Appelée par : 59 fonctions (usage général)
  */
 function announce(msg) {
@@ -94,4 +108,5 @@ function announce(msg) {
   live.textContent = '';
   clearTimeout(liveTimer);
   liveTimer = setTimeout(() => { live.textContent = msg; }, 30);
+  Dialog.announceTop(msg); // une fenêtre modale rend la région de la page inerte : la sienne prend le relais
 }

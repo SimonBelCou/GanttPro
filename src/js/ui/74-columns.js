@@ -39,7 +39,7 @@ function columnsWindow() {
   };
   columnsWindow.paint = paint;
   paint();
-  return Dialog.open({ title: t('cols.title'), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close' }] })
+  return Dialog.open({ title: t('cols.title'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] })
     .then(() => { columnsWindow.paint = null; });
 }
 
