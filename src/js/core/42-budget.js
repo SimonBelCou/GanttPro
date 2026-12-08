@@ -30,7 +30,7 @@ const Budget = (() => {
   function parse(text, symbol = '') {
     let s = String(text == null ? '' : text);
     if (symbol) s = s.split(symbol).join('');
-    s = s.replace(/[\s  ]/g, '');
+    s = s.replace(/[\s\u00a0\u202f]/g, '');
     if (s === '') return { ok: true, cents: 0 };
     if (s[0] === '-' || s[0] === '−') return /^[-−]\d+([.,]\d*)?$/.test(s) ? { ok: false, reason: 'negative' } : { ok: false, reason: 'format' };
     const m = /^(\d+)(?:([.,])(\d*))?$/.exec(s);

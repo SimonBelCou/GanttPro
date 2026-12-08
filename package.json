@@ -1,0 +1,19 @@
+{
+  "name": "ganttpro-outils",
+  "private": true,
+  "description": "Outils de développement de GanttPro (lint, contrôle d'accessibilité, graphe des dépendances). L'application elle-même n'a aucune dépendance.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "lint": "eslint . && node tools/lint.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "acorn": "8.19.0",
+    "axe-core": "4.14.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0"
+  }
+}

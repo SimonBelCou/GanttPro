@@ -11,6 +11,13 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 ## Non publié
 
 ### Outils et CI
+- **ESLint, `package.json` et lockfile, plafond de 1 Mo** : les outils Node (eslint 10.16.0, @eslint/js 10.0.1,
+  globals 17.15.0, axe-core 4.14.1, acorn 8.19.0) sont déclarés en versions exactes dans `package.json` et verrouillés
+  par `package-lock.json` ; la CI les installe par `npm ci --ignore-scripts`, lance `npm audit --audit-level=high` et
+  `npm run lint` (ESLint sur les outils et tests, puis sur le script assemblé avec `tools/lint.mjs`, qui rapporte chaque
+  remarque au fichier de `src/`). Neuf remarques corrigées dans `src/` (paramètres et fonction inutilisés, affectations
+  sans effet, caractères invisibles écrits en échappements) et sept dans les tests et outils (clés en double, espaces, paramètre inutilisé). Le build
+  refuse un `GanttPro.html` de plus de 1 Mo (test dans `tests/test_build.py`). Le workflow de publication passe à Node 26.
 - **Ménage du 8 décembre 2026** : documents remis à jour après les fusions du jour (état du chantier dans
   `docs/reprise-budget.md`, écarts 3 et 10 de Specs C.2, commandes de test Firefox et WebKit alignées sur la CI dans
   `CLAUDE.md` et `README.md`, branches remplacées par leurs numéros de PR) ; branches et copies de travail fusionnées supprimées.

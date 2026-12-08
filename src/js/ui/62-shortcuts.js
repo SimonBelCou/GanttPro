@@ -32,9 +32,8 @@ action('duplicateTask', () => {
   if (App.multi.size > 1) { ACTIONS.duplicateSelection(); return; }
   const id = App.selected;
   if (!taskById(id)) return;
-  let ids = null;
   const trial = clone(App.project);
-  ids = duplicateBlock(trial, id);
+  const ids = duplicateBlock(trial, id);
   if (!ids) { Dialog.message(t('edit.duplicate'), t('err.limit', { max: Model.LIMITS.tasks, what: 'tâches' })); return; }
   try { Schedule.compute(trial); } catch (e) { Journal.calc(e, 'shortcuts'); announce(t('calc.error')); return; }
   commit(p => { duplicateBlock(p, id); });

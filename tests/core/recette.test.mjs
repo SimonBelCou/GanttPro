@@ -16,7 +16,7 @@ function project({ start = '2026-01-05', tasks, resources = [], calendar } = {})
     resources: resources.map(r => ({ capacity: 100, absences: [], ...r })),
     categories: [], baselines: [],
     tasks: tasks.map(t => ({
-      type: 'task', parent: '', dur: 5, deps: [], assign: [], pct: 0, forcedStart: '', notBefore: '', deadline: '',
+      type: 'task', parent: '', dur: 5, pct: 0, forcedStart: '', notBefore: '', deadline: '',
       realStart: '', realEnd: '', ...t,
       deps: (t.deps || []).map(d => (typeof d === 'string' ? { id: d, type: 'FS', lag: 0 } : { type: 'FS', lag: 0, ...d })),
       assign: (t.assign || []).map(a => (typeof a === 'string' ? { res: a, units: 100 } : a)),

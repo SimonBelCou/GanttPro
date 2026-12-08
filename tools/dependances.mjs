@@ -14,7 +14,7 @@
  * Entrées : fichiers `src/js/core/*.js` puis `src/js/ui/*.js` (ordre alphabétique, comme le build : tous les fichiers
  * partagent une seule portée) et `Architecture.md`. Sortie : ces mêmes fichiers, modifiés seulement dans leurs
  * commentaires ; le code n'est jamais touché (vérifié par comparaison des lexèmes lors du rétrofit).
- * Dépendance de développement : acorn (`npm install --no-save acorn@8.19.0`), non livrée dans GanttPro.html.
+ * Dépendance de développement : acorn (épinglée par package-lock.json, `npm ci`), non livrée dans GanttPro.html.
  *
  * Ce qui compte comme « appel » : un appel direct, et aussi une fonction transmise en rappel (`liste.map(f)`,
  * `addEventListener('click', f)`) : la dépendance existe dans les deux cas.
@@ -32,7 +32,7 @@ const ROOT = process.env.DEPENDANCES_RACINE ? path.resolve(process.env.DEPENDANC
 const require = createRequire(import.meta.url);
 let acorn;
 try { acorn = require('acorn'); } catch {
-  console.error("acorn est absent : lancer « npm install --no-save acorn@8.19.0 » (outil de développement, non livré).");
+  console.error("acorn est absent : lancer « npm ci » (outil de développement, non livré).");
   process.exit(2);
 }
 
@@ -219,7 +219,7 @@ function analyse(unit, env) {
     hoistVars(fn.body, names);
     const inner = [names, ...scopes];
     for (const p of fn.params) visitPattern(p, inner);
-    if (fn.body.type === 'BlockStatement') visitBlock(fn.body, inner, true); else visit(fn.body, inner);
+    if (fn.body.type === 'BlockStatement') visitBlock(fn.body, inner); else visit(fn.body, inner);
   }
   function hoistVars(node, names) {
     if (!node || typeof node.type !== 'string') return;
@@ -230,7 +230,7 @@ function analyse(unit, env) {
       if (Array.isArray(v)) v.forEach(x => hoistVars(x, names)); else if (v && typeof v.type === 'string') hoistVars(v, names);
     }
   }
-  function visitBlock(block, scopes, isFunctionBody = false) {
+  function visitBlock(block, scopes) {
     const names = new Set();
     for (const s of block.body) {
       if (s.type === 'VariableDeclaration' && s.kind !== 'var') for (const d of s.declarations) patternNames(d.id).forEach(n => names.add(n));

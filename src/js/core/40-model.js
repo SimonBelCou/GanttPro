@@ -294,6 +294,8 @@ const Model = (() => {
       project.columns = cols.slice();
     }
     if (P.present('baselineRef') && (typeof raw.baselineRef !== 'string' || raw.baselineRef.length > 64)) fail('imp.field', { obj: 'project', field: 'baselineRef', rule: 'rule.ident' });
+    // Voulu : la devise importée ne doit contenir aucun caractère de contrôle (liste blanche, A08).
+    // eslint-disable-next-line no-control-regex
     if (/[\u0000-\u001f\u007f]/.test(project.currency)) fail('imp.field', { obj: 'project', field: 'currency', rule: 'rule.text', min: 1, max: LIMITS.currency });
     if (project.id && !/^[A-Za-z0-9._-]+$/.test(project.id)) fail('imp.field', { obj: 'project', field: 'id', rule: 'rule.ident' });
 

@@ -31,7 +31,9 @@ const Xml = (() => {
    * Appelée par : (initialisation de Exchange), (initialisation de Xlsx), Exchange, Xlsx
    */
   function escape(s) {
-    return String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '')
+    // Voulu : XML 1.0 interdit ces caractères de contrôle ; on les retire avant d'échapper le texte.
+    // eslint-disable-next-line no-control-regex
+    return String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
