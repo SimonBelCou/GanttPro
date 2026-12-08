@@ -3,7 +3,17 @@
 Document de passage pour démarrer une conversation neuve. Lisez-le en entier avant de coder.
 Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
 
-## 1. Où en est-on (30 octobre 2026)
+## 1. Où en est-on (8 décembre 2026)
+
+- **Fait et fusionné dans `main`** : étapes A (PR #11) et B (PR #12, courbes PV / EV / AC et bloc du rapport PR #30),
+  colonnes de la liste (PR #13), étape C taux de ressource (PR #14 et #26, recette Taux 1 à 15 faite le 7 décembre 2026),
+  journal local d'erreurs (PR #31), versionnement et format de fichier 4 (PR #32), ergonomie de l'écran principal :
+  légende fixée en bas, boutons en trois barres, hauteur réglable (PR #33 et #34), WebKit en CI (PR #23 et #24),
+  CI en Node 26 (PR #35). Version en préparation : 3.0.0 (non publiée).
+- **Reste à faire**, dans l'ordre convenu : ESLint, `package.json` et fichier de verrouillage, plafond de 1 Mo du
+  fichier livré (Specs C.2, écarts 2, 3 et 10) ; suites de l'étape C (§ 4) ; publication de la 3.0.0
+  (`docs/recettes/publication-version.md`) ; audit RGAA (chantier D, `docs/plan-audit-rgaa.md`).
+- Le détail daté ci-dessous est l'historique du chantier ; la source à jour reste `Specs_fonctionnelles.md`.
 
 - Dépôt `SimonBelCou/GanttPro`. Fusionnés dans `main` : **étape A** du budget (PR #11), **étape B** valeur acquise (PR #12,
   après la recette Budget 15 à 20), **colonnes de la liste** (PR #13, recette Colonnes 1).
@@ -11,7 +21,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   enregistrée dans le projet ; PV par palier, EV, AC, CV, SV, CPI, SPI (« non calculable » avec raison), voyants et
   seuils par projet, ETC, EAC en trois hypothèses, VAC, diagramme CPI / SPI, points de situation (60 au plus,
   sans montants à l'export), bloc du rapport. Moteur : `src/js/core/43-evm.js` ; tests `tests/core/evm.test.mjs`,
-  `tests/core/baselines.test.mjs`. Reste de l'étape B fait le 3 novembre 2026 (branche `claude/courbes-pv-ev-ac-c4dd89`, après la PR #14) : courbes PV / EV / AC dans le temps (`Evm.curves`, EF-151, RG-59, R-101, fiches `docs/recettes/courbes-pv-ev-ac.md` et `docs/recettes/rapport-valeur-acquise-points-seuls.md` ; PV continue sur la baseline de référence, EV et AC aux seuls points de situation et à aujourd'hui) et bloc « Valeur acquise » du rapport d'état avec des points seuls (décision X2).
+  `tests/core/baselines.test.mjs`. Reste de l'étape B fait le 3 novembre 2026 (PR #30) : courbes PV / EV / AC dans le temps (`Evm.curves`, EF-151, RG-59, R-101, fiches `docs/recettes/courbes-pv-ev-ac.md` et `docs/recettes/rapport-valeur-acquise-points-seuls.md` ; PV continue sur la baseline de référence, EV et AC aux seuls points de situation et à aujourd'hui) et bloc « Valeur acquise » du rapport d'état avec des points seuls (décision X2).
 - Colonnes de la liste (fusionné, PR #13) : choix et ordre des colonnes enregistrés dans le projet (`columns`) ; moteur `src/js/core/44-columns.js`, fenêtre `src/js/ui/74-columns.js`, tests `tests/core/colonnes.test.mjs`, recette « Colonnes 1 ».
 - Étape A faite : budget et coût réel par tâche, devise, provision, BAC, baselines, courbe en S des coûts, onglet
   Budget du tableau de bord, bloc du rapport, export et impression « sans montants », masquage à l'écran, affichage
@@ -21,8 +31,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   (EF-129), bouton « Masquer les montants » dans les fenêtres Tableau de bord, Baselines et Rapport (EF-130) ; recette
   Budget 14 ; thème clair par défaut, raccourcis au survol, icône d'onglet intégrée. Cahier des charges : EX-29 à EX-38.
   Reste à valider par l'utilisateur : G15 (mobile).
-- **Étape C (taux de ressource)**, développée sur la branche `budget-etape-c-taux-ressources` (PR en attente de la recette
-  par fiches « Taux 1 à 15 », `docs/recettes/`) : voir le § 3 bis. Moteur `src/js/core/46-rates.js`, interface `src/js/ui/71-rates.js`, tests
+- **Étape C (taux de ressource)**, fusionnée (PR #14 et #26, recette par fiches « Taux 1 à 15 » faite le 7 décembre 2026) : voir le § 3 bis. Moteur `src/js/core/46-rates.js`, interface `src/js/ui/71-rates.js`, tests
   `tests/core/taux.test.mjs` (R-92 à R-100) et la fin de `tests/test_v3_budget.py`.
 - Reste à faire : ~~nouvelle tâche « versionnement »~~ (faite le 3 novembre 2026 : EX-42, RG-65, EF-153, EF-154) ; chantier D (dette, voir la demande du 30 octobre) ; et, en réserve, les
   suites de l'étape C listées au § 3 bis.
@@ -34,7 +43,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   `tests/fixtures/`. Tests : `tests/test_v3_budget.py`, `tests/core/budget.test.mjs`.
 - Le cadrage d'origine (Claude Doc « GanttPro — Cadrage de la gestion du budget »,
   https://claude.ai/code/artifact/5a393a3b-48d1-41d0-8751-f884c55e284a) est antérieur au développement : il parle
-  d'un « format 4 » ; le choix retenu est de rester en format 3 avec des champs facultatifs (A.8).
+  d'un « format 4 » ; le budget est resté en format 3 avec des champs facultatifs (A.8), puis le versionnement a fixé le format 4 (PR #32, RG-65).
 
 ## 2. Règles à respecter (résumé, la référence reste `CLAUDE.md` et `SECURITY.md`)
 
@@ -134,7 +143,7 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
 - Moteur sans DOM dans `src/js/core/` ; interface dans `src/js/ui/` (fichiers triés par nom, concaténés).
 - Textes : `src/js/core/50-i18n.js` (test de complétude FR/EN).
 
-## 6. Ordre de travail proposé pour la conversation neuve
+## 6. Ordre de travail suivi au départ (historique, 16 octobre 2026)
 
 1. Lire ce fichier, `CLAUDE.md`, le cadrage (section 8 incluse) et l'annexe A de `Specs_fonctionnelles.md`.
 2. (Fait le 16 octobre 2026 : toutes les valeurs du paragraphe 3 sont confirmées.)
@@ -149,16 +158,16 @@ Scénario chiffré à reprendre comme test de recette (cours) : BAC 200, PV 100,
 - Guide de recette manuelle `docs/recette-manuelle.md` + faux projets JSON dans `tests/fixtures/` (règle 5 de `CLAUDE.md`) :
   fait (parties A et B, jusqu'aux fiches Taux, dans `docs/recettes/`) ; il absorbe la fiche EX-16 (Firefox, Safari, tablette).
 - [x] Plan d'audit RGAA EX-05 dans `docs/` : rédigé le 3 novembre 2026 (`docs/plan-audit-rgaa.md`). Reste à réaliser l'audit.
-- Mémorisation facultative de la mise en page et hauteur réglable de la zone (le choix et l'ordre des colonnes sont faits, PR #13).
-- ~~Mesurer EX-15 (1000 tâches) sans `PERF_FACTOR`.~~ Fait le 3 novembre 2026 : 223 ms en médiane pour 500 ms de seuil (`PCA.md` §5, « Mesures de performance »). Reste le regroupement d'EX-25 (110 ms pour 100 ms).
-- **Légende fixée en bas de la fenêtre** (demande du propriétaire du produit, 3 novembre 2026) : la zone du Gantt prend
+- [x] Hauteur réglable de la zone (PR #33) ; le choix et l'ordre des colonnes sont faits (PR #13). Reste facultatif : mémoriser la mise en page.
+- ~~Mesurer EX-15 (1000 tâches) sans `PERF_FACTOR`.~~ Fait le 3 novembre 2026 : 223 ms en médiane pour 500 ms de seuil (`PCA.md` §5, « Mesures de performance »). Regroupement d'EX-25 sous 100 ms : fait (PR #28).
+- [x] **Légende fixée en bas de la fenêtre** (fait, PR #33 ; demande du propriétaire du produit, 3 novembre 2026) : la zone du Gantt prend
   toute la hauteur disponible et la légende (types de tâches, ressources, statuts) reste visible en bas, sans défiler
   avec le diagramme. À vérifier : petits écrans, zoom 200 %, impression, mode « Plein écran du Gantt ».
-- **Rendre la légende repérable** (remarque du propriétaire du produit en recette, 7 décembre 2026) — **traité le 8 décembre 2026** (titre seul en vue normale, A.9 ligne 7, fiche `docs/recettes/ecran-legende-reperable.md` ; à confirmer en recette) : même fixée en bas,
+- [x] **Rendre la légende repérable** (remarque du propriétaire du produit en recette, 7 décembre 2026) — **fait et validé en recette le 8 décembre 2026** (titre seul en vue normale, A.9 ligne 7, PR #33) : même fixée en bas,
   on voit mal qu'une légende existe, car son titre « Légende » n'apparaît qu'en plein écran du Gantt (EF-155). À traiter
   sur la branche ergonomie avant sa PR : titre visible en vue normale aussi, à arbitrer (titre seul ou titre repliable),
   avec un test et une étape dans la fiche `ecran-hauteur-legende.md`. Ordre des branches inchangé (décision du même jour).
-- **Revoir la position et l'ordre des boutons** (même demande) : certains sont bien placés, d'autres non. L'interface
+- [x] **Revoir la position et l'ordre des boutons** (fait : trois barres par thème, PR #33 ; même demande) : certains sont bien placés, d'autres non. L'interface
   doit être claire et logique, chaque élément à l'endroit où on le cherche. Constats de départ, à confirmer avec le
   propriétaire du produit avant toute maquette :
   - la barre du haut mêle sur deux lignes la création (tâche, jalon, récapitulative), les fenêtres de gestion

@@ -17,4 +17,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-155, EF-157 ; décision A.9 (ligne 7) et journal C.1 du 8 décembre 2026 ; remarque de recette notée dans `docs/reprise-budget.md`. Branche `claude/ergonomie-ecran-979ec7`.
+EF-155, EF-157 ; décision A.9 (ligne 7) et journal C.1 du 8 décembre 2026 ; remarque de recette notée dans `docs/reprise-budget.md`. PR #33.
