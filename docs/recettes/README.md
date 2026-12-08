@@ -28,10 +28,10 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [perf-01-regroupement.md](perf-01-regroupement.md) | Regrouper 1 000 tâches est plus rapide ; la liste et le Gantt s'affichent exactement comme avant | #28 | 7 minutes | faite le 7 décembre 2026 |
 | [courbes-pv-ev-ac.md](courbes-pv-ev-ac.md) | Courbes PV / EV / AC de l'onglet Budget (EF-151) | #30 | 10 minutes | faite le 8 décembre 2026 |
 | [rapport-valeur-acquise-points-seuls.md](rapport-valeur-acquise-points-seuls.md) | Bloc « Valeur acquise » du rapport avec des points de situation seuls (X2) | #30 | 5 minutes | faite le 8 décembre 2026 |
-| [version-affichee.md](version-affichee.md) | Numéro de version dans l'onglet, l'aide, le rapport et le fichier enregistré (EF-153) | Versionnement | 5 minutes | à faire |
-| [fichier-trop-recent.md](fichier-trop-recent.md) | Refus d'un fichier d'une version plus récente, lecture des anciens fichiers (RG-65) | Versionnement | 5 minutes | à faire |
-| [champs-inconnus-garde-fou.md](champs-inconnus-garde-fou.md) | Avertissement et confirmation avant de perdre des données inconnues (EF-154) | Versionnement | 15 minutes | à faire |
-| [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | Versionnement | 15 minutes | à faire |
+| [version-affichee.md](version-affichee.md) | Numéro de version dans l'onglet, l'aide, le rapport et le fichier enregistré (EF-153) | #32 | 5 minutes | à faire |
+| [fichier-trop-recent.md](fichier-trop-recent.md) | Refus d'un fichier d'une version plus récente, lecture des anciens fichiers (RG-65) | #32 | 5 minutes | à faire |
+| [champs-inconnus-garde-fou.md](champs-inconnus-garde-fou.md) | Avertissement et confirmation avant de perdre des données inconnues (EF-154) | #32 | 15 minutes | à faire |
+| [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | à faire |
 
 ## Ordre conseillé
 
