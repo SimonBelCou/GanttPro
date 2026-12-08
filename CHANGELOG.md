@@ -11,9 +11,10 @@ prévu (Specs_fonctionnelles.md, annexe A.8, ligne 8).
 
 ### Corrections
 - **Clic perdu sous Safari / WebKit** : après la saisie d'un champ (date de début du projet), le premier clic sur un
-  bouton de la barre d'outils (thème, langue, liens, liste) n'était pas pris en compte, car `render()` réécrivait le
+  bouton de la barre d'outils (thème, langue, liens) n'était pas pris en compte, car `render()` réécrivait le
   texte du bouton entre l'appui et le relâchement. `setText()` n'écrit un texte que s'il change. Test :
   `tests/test_v3_clic_change.py` (échouait sous WebKit avant la correction). Révélé par le job WebKit.
+  Limite restante : un bouton que la saisie déplace (alertes ajoutées au-dessus) peut encore ignorer le premier clic (PCA).
 
 ### Tests
 - **Fuseaux horaires et changements d'heure** : `tests/core/fuseaux.test.mjs` (6 tests) et une étape de CI qui lance toute la suite

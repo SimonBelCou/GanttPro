@@ -10,7 +10,7 @@
 - [ ] 4. Remplacez la date « Début projet » par le 21 septembre 2026, sans cliquer ailleurs. → Attendu : le champ affiche le 21 septembre 2026.
 - [ ] 5. Cliquez une seule fois sur « Liens : ON ». → Attendu : le bouton affiche « Liens : OFF » et les flèches entre les barres disparaissent.
 - [ ] 6. Remplacez la date « Début projet » par le 28 septembre 2026, sans cliquer ailleurs. → Attendu : le champ affiche le 28 septembre 2026.
-- [ ] 7. Cliquez une seule fois sur « Replier la liste ». → Attendu : la liste des tâches se replie et le bouton affiche « Afficher la liste ».
+- [ ] 7. Cliquez une seule fois sur « Thème : sombre ». → Attendu : le bouton affiche « Thème : système ».
 - [ ] 8. Remplacez la date « Début projet » par le 7 septembre 2026, sans cliquer ailleurs. → Attendu : le champ affiche le 7 septembre 2026.
 - [ ] 9. Cliquez une seule fois sur « English ». → Attendu : l'interface passe en anglais et le bouton affiche « Français ».
 - [ ] 10. Cliquez une seule fois sur « Français ». → Attendu : l'interface revient en français.
@@ -18,6 +18,8 @@
 Validé par : ______________________  Date : ____ / ____ / ________
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez, l'appareil et la version de Safari.
+
+**Limite connue, à ne pas compter comme écart** : un bouton placé sous les alertes (par exemple « Replier la liste ») peut encore ignorer le premier clic si la nouvelle date ajoute des lignes d'alertes, car le bouton se déplace pendant le clic.
 
 ## Références
 
