@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YIbabxhFKM488q10oDxGl4oMu5uUvaXufslaRsDcdio='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W97IXWPeCSYZ+SESbIq5XHLtBuUDry82iG31UH+rLAA='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -9635,7 +9635,9 @@ function initGestures() {
   document.addEventListener('pointerup', () => { if (Gesture.g) finishGesture(); });
   document.addEventListener('pointercancel', () => endGesture(true));
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && Gesture.g) { ev.preventDefault(); ev.stopPropagation(); endGesture(true); } }, true);
-  // Un clic qui termine un geste ne sélectionne pas la tâche.
+  // Un clic qui termine un geste ne sélectionne pas la tâche. Un nouvel appui commence une autre interaction : il lève
+  // ce filtre sans attendre le délai de endGesture(), que WebKit peut retarder (sinon le clic suivant serait perdu).
+  document.addEventListener('pointerdown', () => { if (!Gesture.g) Gesture.suppressClick = false; }, true);
   document.addEventListener('click', ev => { if (Gesture.suppressClick) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 }
 

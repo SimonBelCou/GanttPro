@@ -234,6 +234,8 @@ function initGestures() {
   document.addEventListener('pointerup', () => { if (Gesture.g) finishGesture(); });
   document.addEventListener('pointercancel', () => endGesture(true));
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && Gesture.g) { ev.preventDefault(); ev.stopPropagation(); endGesture(true); } }, true);
-  // Un clic qui termine un geste ne sélectionne pas la tâche.
+  // Un clic qui termine un geste ne sélectionne pas la tâche. Un nouvel appui commence une autre interaction : il lève
+  // ce filtre sans attendre le délai de endGesture(), que WebKit peut retarder (sinon le clic suivant serait perdu).
+  document.addEventListener('pointerdown', () => { if (!Gesture.g) Gesture.suppressClick = false; }, true);
   document.addEventListener('click', ev => { if (Gesture.suppressClick) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 }
