@@ -25,6 +25,11 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 - **Changer de langue ne déplace pas les boutons** (EF-158, A.9 ligne 8, écart de recette du 8 décembre 2026) : chaque
   libellé des barres réserve la largeur de sa traduction la plus longue, mesurée dans la page (nouveau module
   `src/js/ui/53-labelwidth.js`, `I18n.tIn()`), au lancement et au changement de langue seulement.
+- **Écran étroit : le doigt ou la molette sur la liste et le Gantt fait défiler la page** (EF-161, A.9 ligne 10, écart de
+  recette du 8 décembre 2026, défaut déjà présent sur `main`) : sous 901 px, le relais vertical vers la page n'est plus
+  bloqué (`overscroll-behavior-y: auto`) ; le défilement horizontal reste contenu. Sur écran tactile étroit, le Gantt n'est
+  plus écrasé dans une colonne de 24 px : la barre élargie pour le doigt ne vaut qu'à partir de 901 px. CSS seul ; tests
+  Chromium et Firefox.
 - **Une fenêtre ouverte défile seule** (EF-159, A.9 ligne 9, écart de recette du 8 décembre 2026, défaut déjà présent
   sur `main`) : tant qu'une fenêtre modale est ouverte, la page derrière ne défile plus, ni à la molette ni au doigt ;
   le corps de la fenêtre défile seul (`overscroll-behavior: contain`). CSS seul ; test sur 13 fenêtres, Chromium et Firefox.

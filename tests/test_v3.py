@@ -919,7 +919,33 @@ def main():
         tp.evaluate("document.querySelector('[data-click=openSettings]').click()"); tp.wait_for_selector('dialog[open]')
         body = tp.locator('dialog[open] .dialog-body').bounding_box(); tp.mouse.move(body['x'] + 20, body['y'] + 20); tp.mouse.wheel(0, 200); tp.wait_for_timeout(200)
         check('EF-159 : le contenu de la fenêtre défile lui-même', tp.evaluate("document.querySelector('dialog[open] .dialog-body').scrollTop") > 0)
-        tp.keyboard.press('Escape')
+        tp.keyboard.press('Escape'); tp.wait_for_timeout(100)
+        lay = tp.evaluate("['list', 'gantt'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().width))")
+        check('EF-161 : écran tactile étroit, la liste et le Gantt prennent chacun toute la largeur (une colonne)', min(lay) >= 680, lay)
+        # Écran étroit (EF-161) : la liste et le Gantt ne défilent pas verticalement par eux-mêmes ; posé sur eux, le doigt
+        # ou la molette fait défiler la page (aucun blocage du défilement vertical).
+        # Molette d'abord sur les deux zones, puis le doigt : l'élan d'un glissé (inertie) perturberait la molette suivante.
+        # Vers le haut : la zone peut être en bas de la page, où il ne reste rien à faire défiler vers le bas.
+        stuck = []
+        def _at_end(sel):
+            tp.evaluate(f"document.querySelector('{sel}').scrollIntoView({{block: 'end'}})"); tp.wait_for_timeout(150)
+            bx = tp.locator(sel).bounding_box()
+            return tp.evaluate('scrollY'), bx['x'] + min(bx['width'] / 2, 200), 120
+        for sel in ('#list', '#gantt'):
+            y0, x, y = _at_end(sel); tp.mouse.move(x, y)
+            for _ in range(4): tp.mouse.wheel(0, -200); tp.wait_for_timeout(60)
+            tp.wait_for_timeout(500); y1 = tp.evaluate('scrollY')
+            if not y1 < y0 - 50: stuck.append(('molette', sel, y0, y1))
+        if cdp:  # vrai glissé du doigt (Chromium seulement)
+            for sel in ('#list', '#gantt'):
+                y0, x, y = _at_end(sel)
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+                for i in range(1, 9):
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y + i * 10}]}); tp.wait_for_timeout(16)
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); tp.wait_for_timeout(1000)
+                y1 = tp.evaluate('scrollY')
+                if not y1 < y0 - 30: stuck.append(('doigt', sel, y0, y1))
+        check('EF-161 : écran étroit, la molette et le doigt sur la liste ou le Gantt font défiler la page', not stuck, stuck)
         tctx.close()
 
         check('aucune erreur JavaScript pendant le parcours', not errors and not csp, (errors, csp))

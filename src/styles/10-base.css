@@ -293,7 +293,9 @@ button, select, input[type="checkbox"], input[type="radio"] { min-height: 24px; 
 /* Écrans étroits (4.4) */
 @media (max-width: 900px) {
   .planner { grid-template-columns: 1fr; }
-  .list, .gantt { max-height: none; min-height: 0; }
+  /* Ici la liste et le Gantt ne défilent plus verticalement : c'est la page qui défile. Le doigt ou la molette posé sur
+     eux doit donc passer à la page (EF-161) ; « contain » ne reste que dans le sens horizontal, où ils défilent. */
+  .list, .gantt { max-height: none; min-height: 0; overscroll-behavior-y: auto; }
   .splitter { display: none; }
   .editor { width: 100vw; }
 }
@@ -540,7 +542,9 @@ body.dragging { user-select: none; cursor: grabbing; }
 .legend-splitter { display: none; }
 .splitter::after, .legend-splitter::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 36px; margin: -18px 0 0 -2px; border-radius: 2px; background: var(--muted); }
 .splitter:hover, .splitter:focus-visible, .legend-splitter:hover, .legend-splitter:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
-@media (pointer: coarse) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
+/* Barre plus large au doigt, seulement quand la liste et le Gantt sont côte à côte : sur écran étroit (4.4), le planning
+   est sur une colonne, et cette règle, placée après, y écrasait le Gantt dans la colonne de la barre (EF-161). */
+@media (pointer: coarse) and (min-width: 901px) { .planner { grid-template-columns: var(--list-w, minmax(520px, 56%)) 24px 1fr; } }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(-n+2) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
 .tasks.frz-2 :is(th, td):nth-child(2) { left: var(--frz-w1, 60px); }
 .tasks.frz-1 :is(th, td):nth-child(1), .tasks.frz-2 :is(th, td):nth-child(2) { box-shadow: 2px 0 0 var(--line); }
