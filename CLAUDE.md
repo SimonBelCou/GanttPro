@@ -314,13 +314,13 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   niveau module et de chaque module, et contrôlées en CI ; le graphe est dans `Architecture.md`. Écrire un commentaire de
   rôle au-dessus de la fonction, lancer l'outil, recommiter.
 - Montants en **entiers de centimes** (jamais de nombre à virgule) ; identifiants de tâche en chaînes.
-- **Versions et format de fichier** (décisions V1 à V9 du 3 novembre 2026, Specs_fonctionnelles.md RG-59, EF-152, EX-42) :
+- **Versions et format de fichier** (décisions V1 à V9 du 3 novembre 2026, Specs_fonctionnelles.md RG-65, EF-154, EX-42) :
   SemVer (majeur = format de fichier incompatible, mineur = fonctionnalité, correctif = correction). Le numéro vient du
   seul fichier `VERSION`, injecté par `tools/build.py` (marqueur `@VERSION@` de `src/index.html`, chaîne `'@VERSION@'` de
   `Model.APP_VERSION`) : ne jamais écrire un numéro ailleurs dans le code ni dans les tests. Format de fichier **4** ;
   règle **souple** : un champ ajouté est **facultatif** et ne change pas le numéro de format ; seul un changement de sens
   (renommage, unité, signification) fait monter le format, et donc la version majeure. Un champ inconnu reste ignoré, avec
-  le garde-fou EF-152 (avertissement, confirmation et nom distinct au premier enregistrement).
+  le garde-fou EF-154 (avertissement, confirmation et nom distinct au premier enregistrement).
 
 ### 13.5 Documents de référence
 | Document | Rôle |

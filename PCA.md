@@ -136,7 +136,7 @@ Codes de validation et de saisie les plus fréquents (extraits du catalogue fran
 | `imp.unreadable` | Ce fichier n'est pas un projet GanttPro lisible. |
 | `imp.tooBig` | Fichier trop volumineux (5 Mo au maximum). |
 | `imp.noTasks` | Le champ "tasks" est manquant ou invalide. |
-| `imp.newer` | Ce fichier est au format {format} : GanttPro {version} ou ultérieur est requis pour l'ouvrir. (RG-59 ; revenir à la bonne version, procédure F) |
+| `imp.newer` | Ce fichier est au format {format} : GanttPro {version} ou ultérieur est requis pour l'ouvrir. (RG-65 ; revenir à la bonne version, procédure F) |
 | `imp.tooMany` | Trop d'éléments « {what} » ({max} au maximum). |
 | `imp.badId` | Tâche n° {n} : identifiant invalide (A-Z, 0-9, ., _ ou -, 12 caractères au plus). |
 | `imp.dupId` | Identifiant de tâche en double : {id}. |

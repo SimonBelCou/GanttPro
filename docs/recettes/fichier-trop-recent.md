@@ -13,4 +13,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-RG-59, R-101 (Specs_fonctionnelles.md).
+RG-65, R-105 (Specs_fonctionnelles.md).

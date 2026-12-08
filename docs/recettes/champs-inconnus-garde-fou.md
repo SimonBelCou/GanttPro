@@ -19,4 +19,4 @@ En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigate
 
 ## Références
 
-EF-152, RG-59, R-103 (Specs_fonctionnelles.md).
+EF-154, RG-65, R-107 (Specs_fonctionnelles.md).

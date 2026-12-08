@@ -12,11 +12,11 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ### Versionnement (premier numéro publié : 3.0.0, format de fichier 4)
 - Fichier `VERSION` (3.0.0), source unique du numéro, injecté par `tools/build.py` : titre de la page, balise
-  `<meta name="generator">`, aide, pied du rapport d'état et champ informatif `app` de tout projet écrit (EF-151).
+  `<meta name="generator">`, aide, pied du rapport d'état et champ informatif `app` de tout projet écrit (EF-153).
 - Format de fichier **4** (il réunit les champs du budget A, B et C) ; formats 3 et antérieurs lus ; un format supérieur
-  est refusé avec la version requise (« format 5 : GanttPro 4.0.0 ou ultérieur requis », RG-59). Nouveau texte du code
+  est refusé avec la version requise (« format 5 : GanttPro 4.0.0 ou ultérieur requis », RG-65). Nouveau texte du code
   d'erreur `imp.newer`.
-- Garde-fou des champs inconnus (EF-152) : avertissement dans l'aperçu de l'import, confirmation au premier export JSON
+- Garde-fou des champs inconnus (EF-154) : avertissement dans l'aperçu de l'import, confirmation au premier export JSON
   ou enregistrement, nom de fichier distinct, nouvelle entrée de bibliothèque ; indicateur conservé par la sauvegarde
   automatique. Fichier d'essai `tests/fixtures/champs-inconnus-version-recente.json`.
 - `tools/version.py` (concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette), contrôlé par

@@ -827,7 +827,7 @@ Départ : `taux-profils-base.json`, **Profils de coût…**.
 Ce parcours est remplacé par des fiches courtes dans [docs/recettes/](recettes/README.md) :
 [version-affichee.md](recettes/version-affichee.md), [fichier-trop-recent.md](recettes/fichier-trop-recent.md),
 [champs-inconnus-garde-fou.md](recettes/champs-inconnus-garde-fou.md) et
-[publication-version.md](recettes/publication-version.md) (EF-151, EF-152, RG-59, EX-42, R-101 à R-103).
+[publication-version.md](recettes/publication-version.md) (EF-153, EF-154, RG-65, EX-42, R-105 à R-107).
 
 ### Contrôle final de la mise à jour
 

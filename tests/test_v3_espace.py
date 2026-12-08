@@ -225,7 +225,7 @@ def main():
         check('projet transmis invalide : refusé comme un import', '"tasks"' in pg.locator('dialog[open]').inner_text(), pg.locator('dialog[open]').inner_text())
         pg.close()
 
-        # ── Garde-fou des champs inconnus (décision V4, EF-151) ────────────────────────────────────
+        # ── Garde-fou des champs inconnus (décision V4, EF-154) ────────────────────────────────────
         pg = page()
         pg.set_input_files('#file-input', str(FIXTURES / 'champs-inconnus-version-recente.json'))
         pg.wait_for_selector('dialog[open] p.warning')

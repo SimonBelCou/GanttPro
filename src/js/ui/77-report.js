@@ -111,7 +111,7 @@ function reportArticle(out = false) {
     if (sec.lines.length) el.append(h('ul', {}, sec.lines.map(l => h('li', {}, lineNode(l, out)))));
     art.append(el);
   }
-  // Version au pied du rapport (décision V7, EF-151) : un rapport imprimé ou copié dit quelle version l'a établi.
+  // Version au pied du rapport (décision V7, EF-153) : un rapport imprimé ou copié dit quelle version l'a établi.
   art.append(h('footer', { class: 'rep-foot hint', text: t('rep.footer', { version: Model.APP_VERSION }) }));
   return art;
 }
