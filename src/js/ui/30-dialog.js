@@ -5,10 +5,12 @@
  * annoncée comme un dialogue titré (EX-02). Plusieurs fenêtres peuvent s'empiler.
  *
  * Appelle : App, I18n
- * Appelée par : 21 modules et fichiers (voir Architecture.md)
+ * Appelée par : 24 modules et fichiers (voir Architecture.md)
  */
 const Dialog = (() => {
-  let seq = 0;
+  let seq = 0, liveTimer = 0;
+  // Fenêtres « vivantes » ouvertes : fenêtre → fonction qui la redessine d'après le projet (voir l'option `live`).
+  const lives = new Map();
 
   /**
    * @param {object} o
@@ -18,12 +20,15 @@ const Dialog = (() => {
    * @param {(value:string, dlg:HTMLDialogElement) => boolean|void} [o.onAction] renvoyer false garde la fenêtre ouverte
    * @param {string} [o.size] 'wide'
    * @param {boolean} [o.maskTool] ajoute dans l'en-tête le bouton « Masquer les montants » (même réglage que la barre du haut, RG-41)
+   * @param {() => (boolean|void)} [o.live] fenêtre qui affiche le projet et le modifie sans brouillon : la fonction la redessine
+   *   d'après le projet courant (renvoyer false la ferme, par exemple si l'objet affiché n'existe plus). Annuler et rétablir
+   *   (Ctrl + Z, Ctrl + Y) restent permis tant que toutes les fenêtres ouvertes sont vivantes (voir canUndo()).
    * @param {boolean|(() => boolean)} [o.guard] formulaire dont la saisie serait perdue : true = un champ a été modifié ; fonction = état « modifié » calculé par l'appelant. La croix et Échap demandent alors confirmation.
    * @returns {Promise<string>} valeur du bouton choisi, ou 'cancel'
    * Appelle : Dialog.confirm(), h(), I18n.t()
-   * Appelée par : 31 fonctions (usage général)
+   * Appelée par : 32 fonctions (usage général)
    */
-  function open({ title, body = [], actions = [], onAction, size, guard, maskTool }) {
+  function open({ title, body = [], actions = [], onAction, size, guard, maskTool, live }) {
     const opener = document.activeElement;
     const id = 'dlg-' + (++seq);
     return new Promise(resolve => {
@@ -36,12 +41,15 @@ const Dialog = (() => {
         h('div', { class: 'dialog-head' }, h('h2', { id: id + '-title', text: title }),
           maskTool ? h('button', { type: 'button', class: 'dlg-mask', data: { click: 'toggleMask' }, aria: { pressed: String(!!App.maskAmounts) }, text: I18n.t('top.mask') }) : null, closeX),
         h('div', { class: 'dialog-body' }, body),
+        // Région annoncée propre à la fenêtre : celle de la page est inerte tant qu'une fenêtre modale est ouverte.
+        h('p', { class: 'sr-only dlg-live', aria: { live: 'polite' } }),
         h('div', { class: 'actions' }, buttons));
       const dlg = h('dialog', { class: ['dialog', size], aria: { labelledby: id + '-title' } }, form);
       let done = false;
       const finish = value => {
         if (done) return;
         done = true;
+        lives.delete(dlg);
         if (dlg.open) dlg.close();
         dlg.remove();
         if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
@@ -72,6 +80,7 @@ const Dialog = (() => {
       };
       closeX.addEventListener('click', requestClose);
       dlg.addEventListener('cancel', ev => { ev.preventDefault(); requestClose(); });
+      if (live) lives.set(dlg, { paint: live, close: () => finish('cancel') });
       document.body.append(dlg);
       dlg.showModal();
       const first = dlg.querySelector('[autofocus]') || dlg.querySelector('input, select, textarea, button:not(.dlg-x)') || closeX;
@@ -82,7 +91,7 @@ const Dialog = (() => {
   /**
    * Message simple.
    * Appelle : Dialog.open(), h(), I18n.t()
-   * Appelée par : 26 fonctions (usage général)
+   * Appelée par : 27 fonctions (usage général)
    */
   function message(title, text) {
     return open({ title, body: [h('p', { text })], actions: [{ label: I18n.t('dlg.ok'), value: 'ok', kind: 'primary', focus: true }] });
@@ -91,7 +100,7 @@ const Dialog = (() => {
   /**
    * Confirmation : « Annuler » est l'action par défaut (4.3). Renvoie true si confirmé.
    * Appelle : Dialog.open(), h(), I18n.t()
-   * Appelée par : 14 fonctions (usage général)
+   * Appelée par : 15 fonctions (usage général)
    */
   async function confirm(title, lines, confirmLabel, danger = true, cancelLabel) {
     const v = await open({
@@ -101,5 +110,56 @@ const Dialog = (() => {
     return v === 'ok';
   }
 
-  return { open, message, confirm };
+  /**
+   * Vrai si aucune fenêtre n'est ouverte, ou si toutes les fenêtres ouvertes sont vivantes : annuler ne fait alors perdre
+   * aucune saisie en cours (une fenêtre à brouillon, comme le calendrier, ou une confirmation bloque l'annulation).
+   * Appelle : aucune
+   * Appelée par : initKeyboard()
+   */
+  function canUndo() {
+    return [...document.querySelectorAll('dialog[open]')].every(d => lives.has(d));
+  }
+
+  /**
+   * Après une annulation ou un rétablissement : redessine les fenêtres vivantes ouvertes, ferme celles qui le demandent,
+   * puis rend le focus au même contrôle de la fenêtre du dessus (même id, ou même action et même argument) s'il existe
+   * encore, sinon à son premier contrôle.
+   * Appelle : aucune
+   * Appelée par : undoStep()
+   */
+  function repaintLive() {
+    const open = [...document.querySelectorAll('dialog[open]')].filter(d => lives.has(d));
+    if (!open.length) return;
+    const a = document.activeElement, top = open[open.length - 1];
+    let sel = null;
+    if (a && top.contains(a)) {
+      if (a.id) sel = '#' + CSS.escape(a.id);
+      else for (const k of ['click', 'change', 'input']) if (a.dataset && a.dataset[k]) { sel = `[data-${k}="${CSS.escape(a.dataset[k])}"]` + (a.dataset.arg ? `[data-arg="${CSS.escape(a.dataset.arg)}"]` : ''); break; }
+    }
+    for (const d of open) if (lives.get(d).paint() === false) lives.get(d).close();
+    const now = [...document.querySelectorAll('dialog[open]')].pop();
+    if (!now) return;
+    // Focus encore sur un contrôle de la fenêtre (croix, boutons du bas, non redessinés) ou rendu à l'ouvreur d'une fiche
+    // fermée : on ne le déplace pas.
+    const still = document.activeElement;
+    if (still && still !== document.body && still.isConnected && now.contains(still)) return;
+    const target = (now === top && sel && now.querySelector(sel)) || now.querySelector('.dialog-body input, .dialog-body select, .dialog-body textarea, .dialog-body button') || now.querySelector('.dlg-x');
+    if (target && document.activeElement !== target) target.focus();
+  }
+
+  /**
+   * Annonce dans la fenêtre du dessus (sa région est la seule restituée tant qu'elle est ouverte).
+   * Appelle : aucune
+   * Appelée par : announce()
+   */
+  function announceTop(msg) {
+    const d = [...document.querySelectorAll('dialog[open]')].pop();
+    const live = d && d.querySelector('.dlg-live');
+    if (!live) return;
+    live.textContent = '';
+    clearTimeout(liveTimer); // deux annonces rapprochées : seule la dernière est restituée, jamais dans le désordre
+    liveTimer = setTimeout(() => { live.textContent = msg; }, 30);
+  }
+
+  return { open, message, confirm, canUndo, repaintLive, announceTop };
 })();

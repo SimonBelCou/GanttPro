@@ -7,9 +7,20 @@
 const initials = name => name.split(/[\s'-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 
 /**
- * Appelle : clear(), Dates.parse(), h(), I18n.date(), I18n.number(), I18n.shortDate(), initials(), inkOn(),
- *   resById(), safeColor(), t()
- * Appelée par : action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity », resourceSheet()
+ * Cellule « Coût prévu » d'une affectation (RG-57) : aucun jour avec taux, « sans taux » seul (jamais un 0 sans
+ * explication, CLAUDE.md §11, même condition que la fiche de tâche) ; coût partiel, le montant suivi de « (sans taux) ».
+ * Appelle : h(), Money.node(), t()
+ * Appelée par : paintResourceSheet()
+ */
+function costCell(ac) {
+  if (ac.unrated && !ac.cents) return h('td', { class: 'num hint', text: t('rt.noRate') });
+  return h('td', { class: 'num' }, Money.node(ac.cents || 0), ac.unrated ? h('span', { class: 'hint', text: ` (${t('rt.noRate')})` }) : null);
+}
+
+/**
+ * Appelle : 16 fonctions
+ * Appelée par : action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity », refreshRateViews(),
+ *   resourceSheet()
  */
 function paintResourceSheet(body, id, focusSel) {
   clear(body);
@@ -22,6 +33,14 @@ function paintResourceSheet(body, id, focusSel) {
   body.append(h('p', { class: 'field-error', id: 'rs-err', role: 'alert', hidden: true }));
   body.append(h('div', { class: 'field' }, h('label', { for: 'rs-cap', text: t('res.capacity') }),
     h('input', { type: 'number', id: 'rs-cap', min: 1, max: 100, step: 1, inputmode: 'numeric', value: r.capacity, data: { change: 'rsCapacity', arg: id }, aria: { describedby: 'rs-err' } })));
+
+  // Étape C : coût de chacune de ses tâches, seulement si le projet utilise des profils ou des taux (EF-147).
+  const tasks = App.project.tasks.filter(x => x.assign.some(a => a.res === id));
+  const costs = Rates.inUse(App.project) && App.sched ? Rates.ofResource(App.project, App.sched, id) : null;
+  if (costs) {
+    const all = [...costs.values()];
+    body.append(resourceCostSection(r, { cents: all.reduce((s, c) => s + (c.cents || 0), 0), unrated: all.filter(c => c.unrated).length }));
+  }
 
   const abs = [...r.absences].map((a, i) => ({ ...a, i })).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   const absBox = h('fieldset', { class: 'sub' }, h('legend', { text: t('rs.absences') }));
@@ -38,24 +57,28 @@ function paintResourceSheet(body, id, focusSel) {
     h('button', { type: 'button', data: { click: 'rsAbsAdd', arg: id } }, t('rs.addAbsence'))));
   body.append(absBox);
 
-  const tasks = App.project.tasks.filter(x => x.assign.some(a => a.res === id));
   let load = 0;
   const rows = tasks.map(x => {
     const a = x.assign.find(z => z.res === id), sr = App.sched && App.sched.tasks.get(x.id);
     load += x.dur * a.units / 100;
+    const ac = costs && costs.get(x.id);
     return h('tr', {}, h('td', { class: 'id', text: x.id }), h('td', { text: x.name }), h('td', { text: `${a.units} %` }),
-      h('td', { text: sr ? I18n.shortDate(sr.startDn) : '' }), h('td', { text: sr ? I18n.shortDate(sr.endDn) : '' }));
+      h('td', { text: sr ? I18n.shortDate(sr.startDn) : '' }), h('td', { text: sr ? I18n.shortDate(sr.endDn) : '' }),
+      ac ? h('td', { class: 'num', text: pdText(ac.pd) }) : null,
+      ac ? costCell(ac) : null);
   });
   body.append(h('h3', { text: t('rs.tasks', { count: tasks.length }) }),
-    h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }),
-    tasks.length ? h('table', { class: 'manage' }, h('thead', {}, h('tr', {}, [t('col.id'), t('col.name'), t('rs.units'), t('dash.pStart'), t('dash.pEnd')].map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows)) : null);
+    h('p', { text: t('rs.load', { load: I18n.number(load, load % 1 ? 1 : 0) }) }));
+  // Pas de tableau sans tâche : l'append natif écrirait « null » en texte (contrairement à h(), qui ignore null).
+  if (tasks.length) body.append(h('table', { class: 'manage' }, h('thead', {}, h('tr', {}, [t('col.id'), t('col.name'), t('rs.units'), t('dash.pStart'), t('dash.pEnd'), ...(costs ? [t('rs.pd'), t('rs.cost')] : [])].map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows)));
   const el = focusSel && body.querySelector(focusSel);
   if (el) el.focus();
 }
 
 /**
  * Appelle : Dialog.open(), h(), paintResourceSheet(), resById(), resourcesWindow(), t()
- * Appelée par : action « openResourceSheet », action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity »
+ * Appelée par : action « openResourceSheet », action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity »,
+ *   refreshRateViews()
  */
 function resourceSheet(id) {
   const r = resById(id);
@@ -63,7 +86,8 @@ function resourceSheet(id) {
   const body = h('div', { id: 'rs-win' });
   resourceSheet.body = body; resourceSheet.id = id;
   paintResourceSheet(body, id);
-  return Dialog.open({ title: t('rs.title', { name: r.name }), body: [body], size: 'wide', actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
+  // Vivante : après une annulation, la fiche se redessine, ou se ferme si la ressource n'existe plus.
+  return Dialog.open({ title: t('rs.title', { name: r.name }), body: [body], size: 'wide', live: () => { if (!resById(id)) return false; paintResourceSheet(body, id); }, actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] })
     .then(() => { resourceSheet.body = null; if (resourcesWindow.paint) resourcesWindow.paint(); });
 }
 

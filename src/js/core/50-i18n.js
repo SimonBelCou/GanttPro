@@ -4,7 +4,7 @@
  * affiche toujours le résultat par textContent, jamais par innerHTML.
  *
  * Appelle : Dates
- * Appelée par : 27 modules et fichiers (voir Architecture.md)
+ * Appelée par : 28 modules et fichiers (voir Architecture.md)
  */
 const I18n = (() => {
   const FR = {
@@ -118,6 +118,8 @@ const I18n = (() => {
     'imp.calendarClash': 'Calendrier : le {date} est à la fois chômé et travaillé.',
     'imp.dupResource': 'Deux ressources portent le nom {name}.',
     'imp.dupCategory': 'Deux catégories portent le nom {name}.',
+    'imp.dupProfile': 'Deux profils de coût portent le nom {name}.',
+    'imp.unknownProfile': 'Ressource n° {n} : le profil {name} n\'existe pas.',
     'imp.dupAssign': 'Tâche n° {n} : la ressource {name} est affectée deux fois.',
     'imp.overCapacity': 'Tâche n° {n} : le taux de {units} % dépasse la capacité de {capacity} % de {name}.',
     'imp.milestoneRes': "Tâche n° {n} : un jalon n'a pas de ressource.",
@@ -136,7 +138,7 @@ const I18n = (() => {
     'imp.cycle': 'Boucle de dépendances : {path}.',
     'imp.version': 'Version n° {n} : {inner}',
     'imp.horizon': 'Le planning dépasserait l\'année 2199 : fichier refusé.',
-    'obj.project': 'Projet', 'obj.task': 'Tâche n° ', 'obj.resource': 'Ressource n° ', 'obj.category': 'Catégorie n° ', 'obj.baseline': 'Baseline n° ',
+    'obj.project': 'Projet', 'obj.task': 'Tâche n° ', 'obj.resource': 'Ressource n° ', 'obj.profile': 'Profil n° ', 'obj.category': 'Catégorie n° ', 'obj.baseline': 'Baseline n° ',
     'obj.baselineTask': 'Tâche de baseline n° ', 'obj.version': 'Version n° ', 'obj.calendar': 'Calendrier', 'obj.statusPoint': 'Point de situation n° ',
     'rule.evmOrder': 'entier de {min} à {max} : le seuil rouge ne dépasse pas le seuil vert',
     'rule.text': 'texte de {min} à {max} caractères', 'rule.int': 'entier de {min} à {max}', 'rule.number': 'nombre positif', 'rule.amount': 'entier de centimes de {min} à {max}',
@@ -166,10 +168,37 @@ const I18n = (() => {
     'bud.cat': 'Catégorie',
     'bud.gap': 'Écart',
     'bud.sum': 'Total',
+    'rt.title': 'Profils de coût', 'rt.open': 'Profils de coût…',
+    'rt.intro': 'Un profil de coût regroupe les ressources qui ont le même taux moyen, fixé par la comptabilité. Le taux est un montant par jour ouvré. Une ressource peut avoir son propre taux (prestataire externe) : il remplace alors celui de son profil.',
+    'rt.add': 'Ajouter un profil', 'rt.new': 'Profil', 'rt.name': 'Nom du profil',
+    'rt.delete': 'Supprimer le profil {name}', 'rt.deleteTitle': 'Supprimer le profil {name} ?',
+    'rt.deleteUsed': { one: '{count} ressource perdra son profil et ne sera plus valorisée.', other: '{count} ressources perdront leur profil et ne seront plus valorisées.' },
+    'rt.usedBy': { one: '{count} ressource utilise ce profil.', other: '{count} ressources utilisent ce profil.' },
+    'rt.none': 'Aucun profil', 'rt.profile': 'Profil de coût', 'rt.rateCol': 'Taux par jour', 'rt.noRate': 'sans taux', 'rt.partialRow': 'partiel',
+    'rt.srcProfile': 'profil', 'rt.srcOwn': 'nominatif',
+    'rt.lines': 'Taux par jour ouvré', 'rt.from': 'À partir du', 'rt.fromStart': 'Depuis le début', 'rt.rate': 'Taux par jour',
+    'rt.addLine': 'Ajouter une ligne de taux', 'rt.removeLine': 'Supprimer la ligne de taux {name}',
+    'rt.errDup': 'Deux lignes de taux ne peuvent pas commencer le même jour.', 'rt.errMax': 'Au plus {max} lignes de taux.',
+    'rt.errDate': 'Date de début : saisir une date valide.',
+    'rt.nameHint': "Intitulé de fonction (ex. Chef de projet), jamais le nom d'une personne",
+    'rt.maskedLines': 'Les montants sont masqués : désactivez « Masquer les montants » pour modifier les taux.',
+    'rt.own.hint': 'Facultatif, réservé à un prestataire externe : ces lignes remplacent le taux du profil.',
+    'rt.own.clear': 'Supprimer le taux nominatif',
+    'rt.pd': '{n} j-p', 'rt.assignCost': 'Coût des ressources selon le planning enregistré : {pd} · {amount}',
+    'rt.assignNone': 'Coût des ressources selon le planning enregistré : {pd} · aucun taux',
+    'rt.assignPart': 'Coût des ressources selon le planning enregistré : {pd} · {amount} (partiel : des jours sans taux)',
+    'rt.tab': 'Coût des ressources',
+    'rt.tabIntro': 'Jours ouvrés de chaque tâche × taux d\'occupation × taux du jour. Le budget saisi de chaque tâche reste la référence du BAC et des indicateurs ; le coût calculé sert à le contrôler.',
+    'rt.colRes': 'Ressource', 'rt.colProfile': 'Profil', 'rt.colPd': 'Jours-personne', 'rt.colRate': 'Taux aujourd\'hui', 'rt.colCost': 'Coût prévu', 'rt.colEst': 'Coût réel estimé',
+    'rt.costTotal': 'Coût des ressources', 'rt.gap': 'Budget des tâches moins coût des ressources',
+    'rt.partial': { one: 'Total partiel : {count} affectation n\'a pas de taux pour tous ses jours.', other: 'Total partiel : {count} affectations n\'ont pas de taux pour tous leurs jours.' },
+    'rt.estNote': 'Le coût réel estimé (coût prévu × avancement de la tâche) est une estimation indicative : il n\'entre ni dans le coût réel ni dans les indicateurs de valeur acquise. Pour un coût réel, saisissez les factures engagées sur la tâche.',
+    'rs.costTitle': 'Coût des ressources', 'rs.pd': 'Jours-personne', 'rs.cost': 'Coût prévu',
     'bud.curve': 'Courbe en S des coûts',
     'bud.curveDesc': 'Coût cumulé à la dernière période : prévu {planned}, réel {real}.',
     'bud.valuesCaption': 'Valeurs de la courbe des coûts (cumul en montants)',
     'rule.columns': 'liste ordonnée de colonnes connues, sans doublon, avec « id » et « name »',
+    'rule.rateOrder': 'deux lignes de taux ne peuvent pas avoir la même date de début',
     'cols.button': 'Colonnes…',
     'cols.title': 'Colonnes de la liste',
     'cols.hint': 'Choisissez les colonnes affichées et leur ordre. Le choix est enregistré dans le projet (et dans ses exports) ; l\'identifiant et le nom sont obligatoires. « Figer » garde les premières colonnes affichées.',
@@ -188,6 +217,21 @@ const I18n = (() => {
     'cols.resetDone': 'Colonnes d\'origine rétablies.',
     'cols.pos': 'position {pos}',
     'cols.hiddenCol': 'masquée',
+    'evc.title': 'Courbes PV / EV / AC',
+    'evc.intro': 'La valeur planifiée (PV) est continue, calculée sur la baseline de référence. La valeur acquise (EV) et le coût réel (AC) ne sont connus qu\'aux points de situation et aujourd\'hui : ils sont marqués à ces dates et reliés par un trait, sans valeur inventée entre deux mesures.',
+    'evc.none.noBaseline': 'Aucune courbe : la valeur planifiée se calcule sur une baseline de référence, et le projet n\'en a aucune. Capturez une baseline (fenêtre Baselines) pour tracer les courbes.',
+    'evc.none.noBudget': 'Aucune courbe : la baseline de référence « {name} » n\'a aucun budget de tâche. Capturez une baseline après avoir saisi les budgets.',
+    'evc.legPv': 'PV, valeur planifiée (trait continu)',
+    'evc.legEv': 'EV, valeur acquise (ronds aux mesures)',
+    'evc.legAc': 'AC, coût réel (carrés aux mesures)',
+    'evc.desc': 'Valeur planifiée cumulée jusqu\'à {bac} ; aujourd\'hui, valeur acquise {ev} et coût réel {ac}.',
+    'evc.acNote': 'Ici, l\'AC est le coût réel total du projet, tâches en cours comprises, comme dans les indicateurs de valeur acquise. La courbe des coûts, plus haut, ne compte que les tâches terminées : les deux courbes « réel » diffèrent donc. La PV est lue à la fin de chaque période, l\'EV et l\'AC à la date de la mesure.',
+    'evc.skipped': 'Points de situation non tracés : {count} (sans montants, après un export sans montants, ou datés après aujourd\'hui ou avant le début du projet).',
+    'evc.valuesCaption': 'Valeurs des courbes PV / EV / AC par période',
+    'evc.measure': 'Mesure',
+    'evc.today': 'Aujourd\'hui',
+    'rep.evmPoints': 'Points de situation :',
+    'rep.evmPoint': '{date}{label} : CPI {cpi}, SPI {spi}',
     'evm.title': 'Valeur acquise',
     'evm.refBaseline': 'Référence : baseline « {name} » (budgets et dates figés à la capture, avancement et coût réel d\'aujourd\'hui).',
     'evm.refPlan': 'Référence : planning actuel (aucune baseline capturée). Capturez une baseline pour mesurer l\'écart avec le plan d\'origine.',
@@ -282,7 +326,7 @@ const I18n = (() => {
     'hol.mlk': 'Jour de Martin Luther King', 'hol.presidents': 'Jour de Washington (Presidents’ Day)', 'hol.memorial': 'Memorial Day',
     'hol.juneteenth': 'Juneteenth', 'hol.independence': "Fête de l'Indépendance", 'hol.laborDay': 'Fête du Travail (Labor Day)',
     'hol.columbus': 'Columbus Day', 'hol.veterans': 'Veterans Day', 'hol.thanksgiving': 'Thanksgiving', 'hol.swissNational': 'Fête nationale suisse',
-    'init.project': 'Nouveau projet', 'init.task': 'Renommer cette tâche…', 'init.resource': 'Ressource', 'init.category': 'Général',
+    'init.project': 'Nouveau projet', 'init.task': 'Renommer cette tâche…', 'init.resource': 'Ressource', 'init.profile': 'Profil', 'init.category': 'Général',
     'top.leveling': 'Charge des ressources', 'lvl.level': 'Nivellement automatique', 'lvl.smooth': 'Lissage dans la marge', 'lvl.off': 'Sans nivellement',
     'top.resolve': 'Résoudre…',
     'rsv.title': 'Résoudre les conflits', 'rsv.none': 'Aucun conflit : rien à résoudre.',
@@ -320,7 +364,7 @@ const I18n = (() => {
     'dash.curve': 'Courbe en S', 'dash.curveDesc': 'Cumul prévu {planned} à la fin du planning ; cumul réel {real} à ce jour.',
     'dash.planned': 'Prévu', 'dash.real': 'Réel', 'dash.dashed': 'pointillé', 'dash.unit': 'Période', 'dash.week': 'Semaines', 'dash.month': 'Mois',
     'dash.showValues': 'Afficher les valeurs', 'dash.hideValues': 'Masquer les valeurs', 'dash.valuesCaption': 'Valeurs de la courbe en S (cumul en pourcentage)',
-    'dash.period': 'Période', 'dash.explore': 'Courbe en S : flèches gauche et droite pour parcourir les périodes',
+    'dash.period': 'Période', 'dash.explore': 'flèches gauche et droite pour parcourir les périodes',
     'dash.done': 'Tâches terminées', 'dash.ongoingN': 'En cours', 'dash.late': 'En retard',
     'dash.tracking': 'Tableau de suivi', 'dash.pStart': 'Début prévu', 'dash.pEnd': 'Fin prévue', 'dash.dev': 'Écart', 'dash.ongoing': '(en cours)',
     'dash.vsBl': 'Écart vs baseline', 'dash.vsBlPick': 'Colonne « Écart vs baseline » :', 'dash.noBl': '— aucune —',
@@ -400,7 +444,7 @@ const I18n = (() => {
     'xp.outline': 'N°', 'xp.id': 'Identifiant', 'xp.name': 'Nom', 'xp.type': 'Type', 'xp.parent': 'Parent', 'xp.dur': 'Durée', 'xp.start': 'Début', 'xp.end': 'Fin',
     'xp.deps': 'Prédécesseurs', 'xp.res': 'Ressources', 'xp.cat': 'Catégorie', 'xp.pct': 'Avancement', 'xp.status': 'Statut', 'xp.critical': 'Critique', 'xp.slack': 'Marge',
     'xp.realStart': 'Début réel', 'xp.realEnd': 'Fin réelle', 'xp.forced': 'Début imposé', 'xp.notBefore': 'Ne pas commencer avant', 'xp.deadline': 'Échéance',
-    'xp.tags': 'Étiquettes', 'xp.notes': 'Notes', 'xp.budget': 'Budget', 'xp.actual': 'Coût réel', 'xp.yes': 'oui', 'xp.to': 'Au', 'xp.kind': 'Nature', 'xp.loadPd': 'Charge totale (jours-personne)',
+    'xp.tags': 'Étiquettes', 'xp.notes': 'Notes', 'xp.budget': 'Budget', 'xp.actual': 'Coût réel', 'xp.resCost': 'Coût des ressources', 'xp.sheet.rates': 'Taux', 'xp.rateOwner': 'Profil ou ressource', 'rt.kindProfile': 'Profil', 'rt.kindOwn': 'Taux nominatif', 'xp.yes': 'oui', 'xp.to': 'Au', 'xp.kind': 'Nature', 'xp.loadPd': 'Charge totale (jours-personne)',
     'xp.sheet.tasks': 'Tâches', 'xp.sheet.resources': 'Ressources', 'xp.sheet.absences': 'Absences', 'xp.sheet.calendar': 'Calendrier', 'xp.sheet.baselines': 'Baselines',
     'imp.durFormat': 'écrire « 5 », « 5j » ou « 5 j »', 'imp.depFormat': '« {value} » ne se lit pas (ex. « A; B DD+2; C FF-1 »)', 'imp.missingDep': 'la tâche {id} est introuvable', 'imp.amountIgnored': '« {value} » n\'est pas un montant valide : valeur ignorée',
     'imp.resFormat': '« {value} » ne se lit pas (ex. « Alice 50 %; Bob »)',
@@ -563,7 +607,9 @@ const I18n = (() => {
     'imp.dupId': 'Duplicate task ID: {id}.', 'imp.field': '{obj}{n}: invalid field “{field}” ({rule}).',
     'imp.rangeOrder': '{obj}: range #{n} — the end is before the start.', 'imp.noWorkday': 'Calendar: no working day in the week.',
     'imp.calendarClash': 'Calendar: {date} is both a day off and a working day.', 'imp.dupResource': 'Two resources are named {name}.',
-    'imp.dupCategory': 'Two categories are named {name}.', 'imp.dupAssign': 'Task #{n}: resource {name} is assigned twice.',
+    'imp.dupCategory': 'Two categories are named {name}.',
+    'imp.dupProfile': 'Two cost profiles are named {name}.',
+    'imp.unknownProfile': 'Resource #{n}: the profile {name} does not exist.', 'imp.dupAssign': 'Task #{n}: resource {name} is assigned twice.',
     'imp.overCapacity': 'Task #{n}: {units}% exceeds the {capacity}% capacity of {name}.', 'imp.milestoneRes': 'Task #{n}: a milestone has no resource.',
     'imp.summaryField': 'Task #{n}: a summary task has no link, assignment, fixed date or constraint.',
     'imp.noAmount': 'Task #{n}: a milestone or summary task has no budget or actual cost of its own.',
@@ -573,7 +619,7 @@ const I18n = (() => {
     'imp.selfLink': 'Task #{n}: a task cannot depend on itself.', 'imp.dupLink': 'Task #{n}: predecessor {pred} is linked twice.',
     'imp.linkSummary': 'Task #{n}: predecessor {pred} is a summary task.', 'imp.linkHierarchy': 'Task #{n}: the link with {pred} connects a task to its own summary task.',
     'imp.cycle': 'Dependency loop: {path}.', 'imp.version': 'Version #{n}: {inner}', 'imp.horizon': 'The schedule would go beyond 2199: file rejected.',
-    'obj.project': 'Project', 'obj.task': 'Task #', 'obj.resource': 'Resource #', 'obj.category': 'Category #', 'obj.baseline': 'Baseline #',
+    'obj.project': 'Project', 'obj.task': 'Task #', 'obj.resource': 'Resource #', 'obj.profile': 'Profile #', 'obj.category': 'Category #', 'obj.baseline': 'Baseline #',
     'obj.baselineTask': 'Baseline task #', 'obj.version': 'Version #', 'obj.calendar': 'Calendar', 'obj.statusPoint': 'Status point #',
     'rule.evmOrder': 'whole number from {min} to {max}: the red threshold does not exceed the green threshold',
     'rule.text': 'text of {min} to {max} characters', 'rule.int': 'whole number from {min} to {max}', 'rule.number': 'positive number', 'rule.amount': 'whole number of cents from {min} to {max}',
@@ -602,10 +648,37 @@ const I18n = (() => {
     'bud.cat': 'Category',
     'bud.gap': 'Variance',
     'bud.sum': 'Total',
+    'rt.title': 'Cost profiles', 'rt.open': 'Cost profiles…',
+    'rt.intro': 'A cost profile groups the resources that share the same average rate, set by accounting. The rate is an amount per working day. A resource can have its own rate (external contractor), which then replaces its profile rate.',
+    'rt.add': 'Add a profile', 'rt.new': 'Profile', 'rt.name': 'Profile name',
+    'rt.delete': 'Delete profile {name}', 'rt.deleteTitle': 'Delete profile {name}?',
+    'rt.deleteUsed': { one: '{count} resource will lose its profile and will no longer be costed.', other: '{count} resources will lose their profile and will no longer be costed.' },
+    'rt.usedBy': { one: '{count} resource uses this profile.', other: '{count} resources use this profile.' },
+    'rt.none': 'No profile', 'rt.profile': 'Cost profile', 'rt.rateCol': 'Daily rate', 'rt.noRate': 'no rate', 'rt.partialRow': 'partial',
+    'rt.srcProfile': 'profile', 'rt.srcOwn': 'personal',
+    'rt.lines': 'Rate per working day', 'rt.from': 'From', 'rt.fromStart': 'From the start', 'rt.rate': 'Daily rate',
+    'rt.addLine': 'Add a rate line', 'rt.removeLine': 'Remove rate line {name}',
+    'rt.errDup': 'Two rate lines cannot start on the same day.', 'rt.errMax': 'At most {max} rate lines.',
+    'rt.errDate': 'Start date: enter a valid date.',
+    'rt.nameHint': "Job title (e.g. Project manager), never a person's name",
+    'rt.maskedLines': 'Amounts are hidden: turn off “Hide amounts” to edit the rates.',
+    'rt.own.hint': 'Optional, for an external contractor: these lines replace the profile rate.',
+    'rt.own.clear': 'Remove the personal rate',
+    'rt.pd': '{n} pd', 'rt.assignCost': 'Resource cost on the saved schedule: {pd} · {amount}',
+    'rt.assignNone': 'Resource cost on the saved schedule: {pd} · no rate',
+    'rt.assignPart': 'Resource cost on the saved schedule: {pd} · {amount} (partial: some days have no rate)',
+    'rt.tab': 'Resource cost',
+    'rt.tabIntro': 'Working days of each task × assignment units × the rate of the day. The budget entered on each task remains the reference for the BAC and the indicators; the computed cost is there to check it.',
+    'rt.colRes': 'Resource', 'rt.colProfile': 'Profile', 'rt.colPd': 'Person-days', 'rt.colRate': 'Rate today', 'rt.colCost': 'Planned cost', 'rt.colEst': 'Estimated actual cost',
+    'rt.costTotal': 'Resource cost', 'rt.gap': 'Task budget minus resource cost',
+    'rt.partial': { one: 'Partial total: {count} assignment has no rate for some of its days.', other: 'Partial total: {count} assignments have no rate for some of their days.' },
+    'rt.estNote': 'The estimated actual cost (planned cost × task progress) is only an indication: it enters neither the actual cost nor the earned-value indicators. For a real actual cost, enter the committed invoices on the task.',
+    'rs.costTitle': 'Resource cost', 'rs.pd': 'Person-days', 'rs.cost': 'Planned cost',
     'bud.curve': 'Cost S-curve',
     'bud.curveDesc': 'Cumulative cost at the last period: planned {planned}, actual {real}.',
     'bud.valuesCaption': 'Cost curve values (cumulative amounts)',
     'rule.columns': 'ordered list of known columns, without duplicates, including "id" and "name"',
+    'rule.rateOrder': 'two rate lines cannot start on the same date',
     'cols.button': 'Columns…',
     'cols.title': 'List columns',
     'cols.hint': 'Choose the columns shown and their order. The choice is saved in the project (and in its exports); the identifier and the name are required. “Freeze” keeps the first columns shown.',
@@ -624,6 +697,21 @@ const I18n = (() => {
     'cols.resetDone': 'Original columns restored.',
     'cols.pos': 'position {pos}',
     'cols.hiddenCol': 'hidden',
+    'evc.title': 'PV / EV / AC curves',
+    'evc.intro': 'Planned value (PV) is continuous, computed on the reference baseline. Earned value (EV) and actual cost (AC) are only known at status points and today: they are marked at those dates and joined by a line, with no value invented between two measurements.',
+    'evc.none.noBaseline': 'No curves: planned value is computed on a reference baseline, and the project has none. Capture a baseline (Baselines window) to draw the curves.',
+    'evc.none.noBudget': 'No curves: the reference baseline “{name}” has no task budget. Capture a baseline after entering the budgets.',
+    'evc.legPv': 'PV, planned value (solid line)',
+    'evc.legEv': 'EV, earned value (circles at measurements)',
+    'evc.legAc': 'AC, actual cost (squares at measurements)',
+    'evc.desc': 'Cumulative planned value up to {bac}; today, earned value {ev} and actual cost {ac}.',
+    'evc.acNote': 'Here, AC is the total actual cost of the project, tasks in progress included, as in the earned value indicators. The cost curve above only counts finished tasks: the two “actual” curves therefore differ. PV is read at the end of each period, EV and AC at the measurement date.',
+    'evc.skipped': 'Status points not drawn: {count} (without amounts, after an export without amounts, or dated after today or before the project start).',
+    'evc.valuesCaption': 'PV / EV / AC curve values by period',
+    'evc.measure': 'Measurement',
+    'evc.today': 'Today',
+    'rep.evmPoints': 'Status points:',
+    'rep.evmPoint': '{date}{label}: CPI {cpi}, SPI {spi}',
     'evm.title': 'Earned value',
     'evm.refBaseline': 'Reference: baseline “{name}” (budgets and dates frozen at capture, today\'s progress and actual cost).',
     'evm.refPlan': 'Reference: current schedule (no baseline captured). Capture a baseline to measure the gap with the original plan.',
@@ -736,7 +824,7 @@ const I18n = (() => {
     'dash.curve': 'S-curve', 'dash.curveDesc': 'Planned cumulative {planned} at the end of the schedule; actual {real} to date.',
     'dash.planned': 'Planned', 'dash.real': 'Actual', 'dash.dashed': 'dashed', 'dash.unit': 'Period', 'dash.week': 'Weeks', 'dash.month': 'Months',
     'dash.showValues': 'Show values', 'dash.hideValues': 'Hide values', 'dash.valuesCaption': 'S-curve values (cumulative percentage)',
-    'dash.period': 'Period', 'dash.explore': 'S-curve: left and right arrows to browse the periods',
+    'dash.period': 'Period', 'dash.explore': 'left and right arrows to browse the periods',
     'dash.done': 'Tasks done', 'dash.ongoingN': 'In progress', 'dash.late': 'Late',
     'dash.tracking': 'Tracking table', 'dash.pStart': 'Planned start', 'dash.pEnd': 'Planned finish', 'dash.dev': 'Variance', 'dash.ongoing': '(ongoing)',
     'dash.vsBl': 'Variance vs baseline', 'dash.vsBlPick': '“Variance vs baseline” column:', 'dash.noBl': '— none —',
@@ -816,7 +904,7 @@ const I18n = (() => {
     'xp.outline': 'No.', 'xp.id': 'ID', 'xp.name': 'Name', 'xp.type': 'Type', 'xp.parent': 'Parent', 'xp.dur': 'Duration', 'xp.start': 'Start', 'xp.end': 'Finish',
     'xp.deps': 'Predecessors', 'xp.res': 'Resources', 'xp.cat': 'Category', 'xp.pct': 'Progress', 'xp.status': 'Status', 'xp.critical': 'Critical', 'xp.slack': 'Slack',
     'xp.realStart': 'Actual start', 'xp.realEnd': 'Actual finish', 'xp.forced': 'Fixed start date', 'xp.notBefore': 'Start no earlier than', 'xp.deadline': 'Deadline',
-    'xp.tags': 'Tags', 'xp.notes': 'Notes', 'xp.budget': 'Budget', 'xp.actual': 'Actual cost', 'xp.yes': 'yes', 'xp.to': 'To', 'xp.kind': 'Kind', 'xp.loadPd': 'Total workload (person-days)',
+    'xp.tags': 'Tags', 'xp.notes': 'Notes', 'xp.budget': 'Budget', 'xp.actual': 'Actual cost', 'xp.resCost': 'Resource cost', 'xp.sheet.rates': 'Rates', 'xp.rateOwner': 'Profile or resource', 'rt.kindProfile': 'Profile', 'rt.kindOwn': 'Personal rate', 'xp.yes': 'yes', 'xp.to': 'To', 'xp.kind': 'Kind', 'xp.loadPd': 'Total workload (person-days)',
     'xp.sheet.tasks': 'Tasks', 'xp.sheet.resources': 'Resources', 'xp.sheet.absences': 'Absences', 'xp.sheet.calendar': 'Calendar', 'xp.sheet.baselines': 'Baselines',
     'imp.durFormat': 'write “5”, “5d” or “5 d”', 'imp.depFormat': '“{value}” cannot be read (e.g. “A; B SS+2; C FF-1”)', 'imp.missingDep': 'task {id} cannot be found', 'imp.amountIgnored': '“{value}” is not a valid amount: value ignored',
     'imp.resFormat': '“{value}” cannot be read (e.g. “Alice 50 %; Bob”)',
@@ -918,7 +1006,7 @@ const I18n = (() => {
     'list.shift': '{count} d shift ({res}: {why})', 'why.overload': 'overload', 'why.absence': 'absence',
     'edit.shift': { one: 'Shifted by {count} working day by levelling ({res}: {why}). Without it, it would start on {date}.', other: 'Shifted by {count} working days by levelling ({res}: {why}). Without it, it would start on {date}.' },
     'alert.smooth': '{task} does not fit in its slack: the overload of {res} is not smoothed',
-    'init.project': 'New project', 'init.task': 'Rename this task…', 'init.resource': 'Resource', 'init.category': 'General',
+    'init.project': 'New project', 'init.task': 'Rename this task…', 'init.resource': 'Resource', 'init.profile': 'Profile', 'init.category': 'General',
     'legend.label': 'Legend', 'legend.critical': 'Critical task (●)', 'legend.forced': 'Fixed date (📌)', 'legend.milestone': 'Milestone (◆)', 'legend.baseline': 'Baseline (thin bar)', 'legend.today': 'Today', 'legend.conflict': 'In conflict (⚠)', 'legend.resources': 'Resources', 'legend.statuses': 'Statuses',
   };
 
@@ -938,7 +1026,7 @@ const I18n = (() => {
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
    * Appelle : aucune
-   * Appelée par : 13 fonctions (usage général)
+   * Appelée par : 15 fonctions (usage général)
    */
   function getLang() { return lang; }
 
@@ -953,8 +1041,7 @@ const I18n = (() => {
   /**
    * Message traduit. Une entrée {one, other} choisit selon params.count.
    * Appelle : I18n.fill()
-   * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(),
-   *   Money.spoken(), t()
+   * Appelée par : Dialog.confirm(), Dialog.message(), Dialog.open(), Exchange.t(), I18n.error(), Money.node(), t()
    */
   function t(key, params = {}) {
     let v = CATALOGS[lang][key];
@@ -987,7 +1074,7 @@ const I18n = (() => {
   /**
    * Date longue : « lun. 05 janv. 2026 » / « Mon 05 Jan 2026 » (RG-32).
    * Appelle : Dates.weekday(), Dates.ymd()
-   * Appelée par : 20 fonctions (usage général)
+   * Appelée par : 23 fonctions (usage général)
    */
   function date(dn) {
     if (dn == null) return '';
@@ -1008,7 +1095,7 @@ const I18n = (() => {
   const numDateCache = new Map(); // un grand projet affiche des milliers de fois les mêmes jours (EX-25)
   /**
    * Appelle : Dates.ymd()
-   * Appelée par : buildPrintGantt(), renderList()
+   * Appelée par : buildPrintGantt(), listRow()
    */
   function numDate(dn, short = false) {
     if (dn == null) return '';
@@ -1064,7 +1151,7 @@ const I18n = (() => {
   /**
    * Appelle : aucune
    * Appelée par : cpiSpiDiagram(), fmtPct(), occText(), openLibrary(), openSettings(), paintEvm(), paintLoad(),
-   *   paintResourceSheet(), ratioText(), renderKpis(), reportSections()
+   *   paintResourceSheet(), pdText(), ratioText(), renderKpis(), reportSections()
    */
   function number(n, digits = 0) {
     const s = n.toFixed(digits);

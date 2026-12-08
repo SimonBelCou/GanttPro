@@ -60,7 +60,7 @@ function recompute() {
  * Applique une modification de données en un seul pas d'annulation.
  * @param {(p:object) => void} mutate
  * Appelle : clone(), normalizeOrder(), recompute(), Recovery.touch(), render()
- * Appelée par : 43 fonctions (usage général)
+ * Appelée par : 50 fonctions (usage général)
  */
 function commit(mutate) {
   const before = clone(App.project);
@@ -89,7 +89,8 @@ function loadProject(project) {
 }
 
 /**
- * Appelle : clone(), Editor.close(), Editor.isOpen(), Editor.open(), recompute(), Recovery.touch(), render()
+ * Appelle : clone(), Dialog.repaintLive(), Editor.close(), Editor.isOpen(), Editor.open(), recompute(),
+ *   Recovery.touch(), render()
  * Appelée par : action « redo », action « undo »
  */
 function undoStep(from, to) {
@@ -103,6 +104,7 @@ function undoStep(from, to) {
   // La fiche d'édition ouverte suit l'état rétabli : rechargée si la tâche existe encore, fermée sinon.
   if (editing) { if (App.selected === editing) Editor.open(editing); else Editor.close(); }
   render();
+  Dialog.repaintLive(); // annulation depuis une fenêtre (Ctrl + Z) : la fenêtre montre l'état rétabli
   Recovery.touch();
   return true;
 }
@@ -129,7 +131,7 @@ const RenderIndex = (() => {
 const taskById = id => (RenderIndex.active(App.project.tasks) ? RenderIndex.get(App.project.tasks, id) : App.project.tasks.find(t => t.id === id));
 /**
  * Appelle : aucune
- * Appelée par : 18 fonctions (usage général)
+ * Appelée par : 21 fonctions (usage général)
  */
 const resById = id => App.project.resources.find(r => r.id === id);
 /**
@@ -155,7 +157,7 @@ function descendants(id, tasks = App.project.tasks) {
 /**
  * Appelle : RenderIndex.active(), RenderIndex.get()
  * Appelée par : action « addTask », depthOk(), Editor.eligiblePreds(), Editor.validate(), ganttPng(),
- *   hierarchyChange(), linkError(), renderList(), topSelected(), visibleTasks()
+ *   hierarchyChange(), linkError(), listRow(), topSelected(), visibleTasks()
  */
 function ancestorsOf(id, tasks = App.project.tasks) {
   const out = [];
