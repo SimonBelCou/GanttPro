@@ -42,9 +42,11 @@ test('versionnement (V3, V5, V6) : formats 3 et 2.3 lus, format 5 refusé avec l
   const e = (() => { try { imp({ format: 5, tasks: [] }); } catch (x) { return x; } })();
   assert.equal(e.key, 'imp.newer');
   I18n.setLang('fr');
-  assert.match(I18n.error(e), /format 5 : GanttPro 4\.0\.0 ou ultérieur/);
+  // Version majeure requise = majeure de cette version + écart de format (un format de plus = une majeure de plus, EX-42).
+  const need = `${Number(Model.APP_VERSION.split('.')[0]) + 5 - Model.FORMAT}.0.0`;
+  assert.ok(I18n.error(e).includes(`format 5 : GanttPro ${need} ou ultérieur`), I18n.error(e));
   I18n.setLang('en');
-  assert.match(I18n.error(e), /format 5: GanttPro 4\.0\.0 or later/);
+  assert.ok(I18n.error(e).includes(`format 5: GanttPro ${need} or later`), I18n.error(e));
   I18n.setLang('fr');
   // « app » est informatif : n'importe quelle valeur est acceptée sans être comptée comme inconnue, puis réécrite.
   const r = imp({ format: 4, app: '<script>99</script>', tasks: [task('A')] });

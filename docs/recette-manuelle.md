@@ -719,7 +719,7 @@ Exigences : EF-152, RG-60 à RG-64. Scénarios : R-102 à R-104. Les parcours so
 - [Conserver le journal sur l'appareil, puis l'effacer](recettes/journal-conserver-et-effacer.md)
 - [Au clavier, au lecteur d'écran, en thème sombre et en anglais](recettes/journal-clavier-lecteur-ecran.md)
 
-## Partie B — Versionnement (version 3.0.0, format 4)
+## Partie B — Versionnement (version 1.0.0, format 4)
 
 Ce parcours est remplacé par des fiches courtes dans [docs/recettes/](recettes/README.md) :
 [version-affichee.md](recettes/version-affichee.md), [fichier-trop-recent.md](recettes/fichier-trop-recent.md),

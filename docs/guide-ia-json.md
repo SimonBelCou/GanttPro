@@ -4,7 +4,7 @@ Ce guide donne deux **prompts prêts à l'emploi** : l'un pour créer le fichier
 mettre à jour un projet existant après une réunion. L'IA produit un fichier JSON ; GanttPro le **contrôle champ par champ** à
 l'import et le refuse en entier, avec un message précis, s'il est incorrect. Rien n'est appliqué avant que vous ayez validé l'aperçu.
 
-> Ce guide complète le [guide utilisateur](guide-utilisateur.md). Le format décrit ici est celui de la version 3 de GanttPro
+> Ce guide complète le [guide utilisateur](guide-utilisateur.md). Le format décrit ici est celui de la version 1.0 de GanttPro
 > (les limites sont celles de l'application).
 
 ## Avant de commencer : vos données

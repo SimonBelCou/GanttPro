@@ -10,9 +10,13 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   journal local d'erreurs (PR #31), versionnement et format de fichier 4 (PR #32), ergonomie de l'écran principal :
   légende fixée en bas, boutons en trois barres, hauteur réglable (PR #33 et #34), WebKit en CI (PR #23 et #24),
   CI en Node 26 (PR #35), ménage des documents (PR #36), ESLint, `package.json` et lockfile, plafond de 1 Mo (PR #37) ;
-  en revue : `pip-audit`, CodeQL et Dependabot npm et pip (PR #38). Version en préparation : 3.0.0 (non publiée).
-- **Reste à faire**, dans l'ordre convenu : suites de l'étape C (§ 4) ; publication de la 3.0.0
-  (`docs/recettes/publication-version.md`) ; audit RGAA (chantier D, `docs/plan-audit-rgaa.md`).
+  `pip-audit`, CodeQL et Dependabot npm et pip (PR #38) ; en revue : veille du 9 décembre (PR #40), numéro 1.0.0 et
+  décisions du 9 décembre. Version en préparation : 1.0.0 (non publiée).
+- **Décision du 9 décembre 2026** : les suites de l'étape C sont reportées après la 1.0, dans des espaces Budget et Risques
+  séparés du Gantt (Specs C.1). Ce document reste l'historique du chantier budget.
+- **Reste à faire** avant la 1.0 : test de restauration du PCA, commentaires de rôle manquants, captures d'écran de
+  `docs/img/`, puis publication de la 1.0.0 (`docs/recettes/publication-version.md`). Restent en l'état dans la 1.0 :
+  Safari et appareils Apple (G15), audit RGAA (chantier D, `docs/plan-audit-rgaa.md`).
 - Le détail daté ci-dessous est l'historique du chantier ; la source à jour reste `Specs_fonctionnelles.md`.
 
 - Dépôt `SimonBelCou/GanttPro`. Fusionnés dans `main` : **étape A** du budget (PR #11), **étape B** valeur acquise (PR #12,
@@ -86,7 +90,7 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
 | Coût réel | **Estimation indicative hors AC** : coût prévu × avancement, jamais injectée dans le coût réel ni dans l'EVM (elle égalerait l'EV et ferait un CPI de 1). Le coût réel de la tâche reste les factures engagées saisies, comme dans le cours. |
 | Ressource sans taux | **Non valorisée (0) et signalée** (« sans taux », « Total partiel : n affectations… »). |
 | Affichage | Fiche de tâche, fiche de ressource, onglet Budget (tableau par ressource), exports JSON / Excel / CSV. Pas de colonne dans la liste, pas dans le rapport d'état ni l'impression pour l'instant. |
-| Hypothèses prises sans question | Montants en centimes entiers, une devise par projet, un seul arrondi par affectation (moitié vers le haut, BigInt). Un taux est un montant : masquage à l'écran, case « Inclure les montants » ; export anonymisé sans taux nominatif ni colonnes de coût ; jamais vers MS Project. Le profil (un intitulé de coût) reste dans un export anonymisé, ce qui est à confirmer si un intitulé peut désigner une personne. |
+| Hypothèses prises sans question | Montants en centimes entiers, une devise par projet, un seul arrondi par affectation (moitié vers le haut, BigInt). Un taux est un montant : masquage à l'écran, case « Inclure les montants » ; export anonymisé sans taux nominatif ni colonnes de coût ; jamais vers MS Project. Dans un export sans noms de personnes, les profils sont renommés « Profil 1 », « Profil 2 »… (décision du 3 novembre 2026, Specs C.1). |
 
 **Gardé en réserve (demande du 30 octobre) : passer plus tard à l'option 3**, un réglage de projet « Budget des tâches :
 saisi / calculé depuis les ressources » (défaut « saisi », donc aucun projet existant ne bouge). Rien n'est à défaire pour y

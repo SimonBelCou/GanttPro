@@ -10,6 +10,14 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+### Version 1.0.0 et décisions du 9 décembre 2026
+- **Premier numéro publié : 1.0.0** (au lieu de 3.0.0) ; format de fichier toujours 4. Un fichier d'un format plus récent
+  demande la version majeure suivante, calculée depuis la version courante (format 5 → GanttPro 2.0.0). Fiches de
+  recette et fichier d'essai mis à jour ; test de `tests/core/fichiers.test.mjs` sans numéro écrit en dur.
+- Décisions consignées dans les Specs (C.1) : journalisation pseudonymisée (question close), périmètre de la 1.0 (Safari,
+  appareils Apple et audit RGAA restent en l'état), budget et risques dans des espaces séparés après la 1.0, quatre
+  décisions de l'assistant confirmées.
+
 ### Sécurité
 - **Alertes CodeQL corrigées** (veille du 9 décembre 2026) : `tools/build.py` compte les balises `<script>` et `<style>`
   sans tenir compte de la casse (un `<SCRIPT src=…>` ajouté au gabarit passait le contrôle ; test dans
@@ -112,11 +120,11 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   identique répétée dans la minute non dupliquée (GR491_Backend_4). Non retenus : écritures regroupées par minuterie (200
   lignes au plus ; une ligne perdue à la fermeture serait pire) et pagination du tableau (fenêtre ouverte à la demande).
 
-### Versionnement (premier numéro publié : 3.0.0, format de fichier 4)
-- Fichier `VERSION` (3.0.0), source unique du numéro, injecté par `tools/build.py` : titre de la page, balise
+### Versionnement (premier numéro publié : 1.0.0, format de fichier 4)
+- Fichier `VERSION` (1.0.0), source unique du numéro, injecté par `tools/build.py` : titre de la page, balise
   `<meta name="generator">`, aide, pied du rapport d'état et champ informatif `app` de tout projet écrit (EF-153).
 - Format de fichier **4** (il réunit les champs du budget A, B et C) ; formats 3 et antérieurs lus ; un format supérieur
-  est refusé avec la version requise (« format 5 : GanttPro 4.0.0 ou ultérieur requis », RG-65). Nouveau texte du code
+  est refusé avec la version requise (« format 5 : GanttPro 2.0.0 ou ultérieur requis », RG-65). Nouveau texte du code
   d'erreur `imp.newer`.
 - Garde-fou des champs inconnus (EF-154) : avertissement dans l'aperçu de l'import, confirmation au premier export JSON
   ou enregistrement, nom de fichier distinct, nouvelle entrée de bibliothèque ; indicateur conservé par la sauvegarde
