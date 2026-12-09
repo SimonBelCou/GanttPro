@@ -277,8 +277,8 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   sauvegarde automatique) et la mémoire de session d'une page d'accueil. Données sensibles : noms et rôles des
   ressources (données personnelles potentielles) et montants du budget. Détail et mesures : `SECURITY.md`.
 - **Contexte et journalisation** (décision du 2 novembre 2026, détail dans `Specs_fonctionnelles.md`, annexe C) :
-  le build interdit `console.*`. Le caractère professionnel de l'usage et le choix d'une journalisation nominative ne
-  sont **pas tranchés** : la journalisation est donc **pseudonymisée** (jamais de nom de ressource, de contenu de
+  le build interdit `console.*`. **Tranché le 9 décembre 2026** : pas de journalisation nominative ; la journalisation
+  est **pseudonymisée** (jamais de nom de ressource, de contenu de
   projet, de message d'exception ni de chemin), locale, consultable et effaçable par l'utilisateur, sans envoi réseau.
   Le **journal local d'erreurs** existe depuis le 3 novembre 2026 (EF-152, RG-60 à RG-64, décisions J1 à J6 en annexe
   C.1) : moteur `src/js/core/55-errlog.js`, interface `src/js/ui/15-errlog.js` ; tout `catch` qui affiche un message de

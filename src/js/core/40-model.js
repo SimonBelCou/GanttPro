@@ -13,8 +13,9 @@
  */
 const Model = (() => {
   // Format de fichier (8.2) : il ne monte qu'en cas de rupture de sens, jamais pour un champ facultatif ajouté (règle V4,
-  // journal C du 3 novembre 2026). Les formats 1 à 3 restent lus ; un format supérieur est refusé. Le format N (N >= 4)
-  // demande GanttPro (N - 1).0.0 ou ultérieur (SemVer : majeur = format incompatible).
+  // journal C du 3 novembre 2026). Les formats 1 à 3 restent lus ; un format supérieur est refusé. Un format de plus
+  // demande une version majeure de plus (SemVer : majeur = format incompatible) : le format N demande la version
+  // (majeure actuelle + N - FORMAT).0.0, soit 2.0.0 pour le format 5 depuis la 1.0.0 (décision du 9 décembre 2026).
   const FORMAT = 4;
   // Version de l'application, injectée par tools/build.py depuis le fichier VERSION : ne jamais écrire de numéro ici.
   const APP_VERSION = '@VERSION@';
@@ -246,7 +247,7 @@ const Model = (() => {
     const stats = { unknown: 0 };
     if (!isObj(raw)) fail('imp.unreadable');
     if (has(raw, 'format') && !(Number.isInteger(raw.format) && raw.format >= 1)) fail('imp.field', { obj: 'project', field: 'format', rule: 'rule.int', min: 1, max: FORMAT });
-    if (raw.format > FORMAT) fail('imp.newer', { format: raw.format, version: `${raw.format - 1}.0.0` });
+    if (raw.format > FORMAT) fail('imp.newer', { format: raw.format, version: `${Number(APP_VERSION.split('.')[0]) + raw.format - FORMAT}.0.0` });
     if (!Array.isArray(raw.tasks)) fail('imp.noTasks');
     // « app » (version qui a écrit le fichier, V6) est informatif : accepté par la liste blanche, jamais contrôlé ni relu.
     const P = reader(raw, { obj: 'project' }, ['format', 'app', 'id', 'createdAt', 'name', 'desc', 'emoji', 'projectStart', 'reportNote', 'calendar', 'leveling',

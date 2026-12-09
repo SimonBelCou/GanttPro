@@ -14,7 +14,7 @@ function exportFileName(name, ext = 'json') {
 
 /**
  * Nom distinct pour ne pas écraser le fichier d'origine quand des champs inconnus seraient perdus (décision V4) :
- * « <nom>_gantt_v3_0_0.json » (version qui écrit le fichier, a-z, 0-9 et « _ » seulement comme EF-50).
+ * « <nom>_gantt_v1_0_0.json » (version qui écrit le fichier, a-z, 0-9 et « _ » seulement comme EF-50).
  * Appelle : exportFileName()
  * Appelée par : doExport(), unknownGuard()
  */

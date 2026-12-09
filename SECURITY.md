@@ -85,7 +85,7 @@ Détail des mesures :
 
 | Version | Prise en charge |
 |---|---|
-| Dernière release publiée (3.x à partir de 3.0.0) | ✅ correctifs de sécurité |
+| Dernière release publiée (1.x à partir de 1.0.0) | ✅ correctifs de sécurité |
 | Releases antérieures | ❌ mettre à jour vers la dernière release |
 
 Seule la dernière release de `GanttPro.html` reçoit des correctifs (une version corrective X.Y.Z+1). Chaque release joint

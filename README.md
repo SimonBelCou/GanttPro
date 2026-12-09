@@ -9,7 +9,7 @@ GanttPro est un éditeur de diagramme de Gantt complet et autonome, livré en **
 
 ![Écran principal de GanttPro avec un projet d'exemple](docs/img/02-principal.png)
 
-## ✨ Fonctionnalités (version 3)
+## ✨ Fonctionnalités (version 1.0)
 
 ### 📋 Planification
 - Tâches, jalons et tâches récapitulatives sur 5 niveaux ; durées en jours ouvrés
