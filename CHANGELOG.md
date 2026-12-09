@@ -10,6 +10,15 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+### Sécurité
+- **Alertes CodeQL corrigées** (veille du 9 décembre 2026) : `tools/build.py` compte les balises `<script>` et `<style>`
+  sans tenir compte de la casse (un `<SCRIPT src=…>` ajouté au gabarit passait le contrôle ; test dans
+  `tests/test_build.py`) ; `tools/lint.mjs` lit aussi un `<SCRIPT>` (nouveau `tests/test_lint.mjs`, en CI) ;
+  `tools/dependances.mjs` lit `Architecture.md` sans contrôle préalable d'existence ; faux positif de
+  `51-disclosure.js` levé en écrivant `getElementById` en clair.
+- `requirements-dev.txt` : `pyee` et `typing_extensions`, épinglés par erreur (Playwright 1.65.3 ne les requiert pas),
+  sont retirés ; la PR Dependabot qui montait `pyee` en version majeure devient sans objet.
+
 ### Outils et CI
 - **Audit des dépendances Python** : `requirements-dev.txt` déclare Playwright et ses dépendances en versions exactes ;
   la CI les installe par `pip install -r requirements-dev.txt` et lance `pip-audit --strict`. Dependabot suit aussi

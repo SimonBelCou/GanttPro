@@ -9,13 +9,15 @@
 /**
  * Ferme le panneau ouvert, s'il y en a un, et rend le focus à son bouton si demandé.
  * Entrée : focusButton, vrai pour rendre le focus au bouton dépliant.
- * Appelle : $()
+ * Appelle : aucune
  * Appelée par : action « toggleDisclosure », initDisclosures()
  */
 function closeDisclosures(focusButton) {
   for (const btn of document.querySelectorAll('.disc-btn[aria-expanded="true"]')) {
     btn.setAttribute('aria-expanded', 'false');
-    $(btn.getAttribute('aria-controls')).hidden = true;
+    // getElementById écrit en clair : CodeQL prenait $() pour celui de jQuery, qui interprète du HTML (faux positif
+    // js/xss-through-dom du 9 décembre 2026). Ici, l'attribut ne sert que d'identifiant.
+    document.getElementById(btn.getAttribute('aria-controls')).hidden = true;
     if (focusButton) btn.focus();
   }
 }

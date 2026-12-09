@@ -133,6 +133,25 @@ def main() -> int:
         finally:
             build.MAX_BYTES = cap
 
+    # 4. Balises en majuscules (alerte CodeQL py/bad-tag-filter, 9 décembre 2026) : un <SCRIPT src=…> ou un second
+    # <Script> ajouté au gabarit doit être refusé comme son équivalent en minuscules (HTML ignore la casse des balises).
+    import shutil
+    for extra in ('<SCRIPT src="x.js"></SCRIPT>', '<Script>window.x = 1</Script>', '<STYLE>p{}</STYLE>'):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'src'
+            shutil.copytree(ROOT / 'src', src)
+            page = src / 'index.html'
+            page.write_text(page.read_text(encoding='utf-8').replace('</body>', extra + '</body>'), encoding='utf-8')
+            saved = (build.SRC, build.ROOT)
+            build.SRC, build.ROOT = src, Path(tmp)
+            try:
+                build.assemble()
+                failures.append(f"gabarit avec {extra!r} accepté")
+            except SystemExit:
+                pass
+            finally:
+                build.SRC, build.ROOT = saved
+
     for f in failures:
         print('ÉCHEC :', f)
     print('build.py portable et versionné : ' + ('ÉCHEC' if failures else 'OK'))

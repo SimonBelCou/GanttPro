@@ -46,7 +46,9 @@ jobs:
           pip-audit -r requirements-dev.txt --strict
 
       - name: Lint (ESLint sur les outils et tests, puis sur le script assemblé, remarques rapportées au fichier source)
-        run: npm run lint
+        run: |
+          npm run lint
+          node --test tests/test_lint.mjs
 
       - name: Fichier assemblé à jour et sans construction interdite (GanttPro.html, CSP par empreinte)
         run: python3 tools/build.py --check

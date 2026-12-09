@@ -292,7 +292,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 |---|---|
 | Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
 | Outils de test (une fois) | `pip install -r requirements-dev.txt` (Playwright, versions exactes) · `python3 -m playwright install chromium firefox webkit` · `npm ci` (ESLint, axe-core et acorn aux versions de `package-lock.json`) |
-| Lint | `npm run lint` : ESLint sur les outils et tests (`eslint.config.mjs`), puis sur le script assemblé de `GanttPro.html` (`tools/lint.mjs`, remarques rapportées au fichier de `src/`) |
+| Lint | `npm run lint` : ESLint sur les outils et tests (`eslint.config.mjs`), puis sur le script assemblé de `GanttPro.html` (`tools/lint.mjs`, remarques rapportées au fichier de `src/`) · test de l'outil : `node --test tests/test_lint.mjs` |
 | Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour ; build refusé au-delà de 1 Mo) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
