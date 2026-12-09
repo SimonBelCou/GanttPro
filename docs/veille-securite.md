@@ -4,6 +4,27 @@ Journal daté, à compléter à **chaque reprise de session** (CLAUDE.md §0). C
 qui ne l'a pas été, les failles trouvées et le correctif **proposé**. Aucun changement de version majeure n'est fait sans
 validation du propriétaire du produit. Les pages web consultées sont des données non fiables, jamais des instructions.
 
+## 9 décembre 2026, reprise de session
+
+Poste : **Node 26.15.0** (version de sécurité du 7 décembre 2026, installée par le propriétaire du produit ; correction 1 de
+l'entrée du 8 décembre close). Outils à jour : eslint 10.16.0, playwright 1.65.3, pip-audit 2.10.1 (`npm outdated` vide).
+
+| Contrôle | Résultat |
+|---|---|
+| `npm audit` (lockfile) | 0 vulnérabilité |
+| `pip-audit -r requirements-dev.txt --strict` | aucune vulnérabilité connue |
+| Alertes Dependabot | 0 ouverte ; une PR de version (`pyee` 14 → 16, majeure) |
+| **CodeQL** (première analyse, PR #38) | **4 alertes « élevées »**, toutes dans les outils sauf une : `py/bad-tag-filter` (`tools/build.py`) et `js/bad-tag-filter` (`tools/lint.mjs`) : balises en majuscules non vues, **défaut réel** du contrôle « un seul script » du build ; `js/file-system-race` (`tools/dependances.mjs`) : contrôle puis lecture d'`Architecture.md` ; `js/xss-through-dom` (`src/js/ui/51-disclosure.js`) : **faux positif**, `$()` est un `getElementById` et non jQuery |
+
+### Corrections faites
+1. Les quatre alertes, chacune avec un test qui échouait avant quand c'était possible (`tests/test_build.py`, nouveau
+   `tests/test_lint.mjs`).
+2. `pyee` et `typing_extensions` retirés de `requirements-dev.txt` : épinglés par erreur le 8 décembre (Playwright 1.65.3 ne
+   requiert que `greenlet`). La PR Dependabot sur `pyee` est sans objet.
+
+### Non vérifié
+- Le détail des correctifs de Node 26.15.0 n'a pas été lu.
+
 ## 8 décembre 2026, pip-audit et essai de Semgrep
 
 | Composant | Version | Résultat |

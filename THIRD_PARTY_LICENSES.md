@@ -215,6 +215,6 @@ paquet, dépendances indirectes comprises) : `npm ci` les installe à l'identiqu
 | axe-core | 4.14.1 (épinglée, lockfile) | MPL-2.0 | Contrôle d'accessibilité dans les tests |
 | acorn | 8.19.0 (épinglée, lockfile) | MIT | Analyse des sources par `tools/dependances.mjs` |
 | Playwright (Python) | 1.65.3 (épinglée, `requirements-dev.txt`) | Apache-2.0 | Tests de bout en bout (Chromium, Firefox, WebKit) |
-| greenlet, pyee, typing_extensions | 3.5.6, 14.0.0, 4.16.0 (épinglées) | MIT et PSF-2.0, MIT, PSF-2.0 | Dépendances de Playwright |
+| greenlet | 3.5.6 (épinglée) | MIT et PSF-2.0 | Seule dépendance de Playwright |
 | pip-audit | 2.10.1 (épinglée en CI) | Apache-2.0 | Audit des dépendances Python en CI |
 | Règles et agents « numérique responsable » (INR, `skill-nr`) | 1.0.0 (copie dans `.claude/`) | CC BY-SA 4.0 | Consignes pour l'assistant de développement ; provenance dans `.claude/regles-nr/LISEZMOI.md` |

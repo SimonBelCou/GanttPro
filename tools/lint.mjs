@@ -49,7 +49,8 @@ export function sourceOf(marks, line) {
 
 /** Analyse le script de la page donnée ; renvoie les remarques déjà rattachées à leur source. */
 export function lintApp(html) {
-  const m = /<script>([\s\S]*?)<\/script>/.exec(html);
+  // Casse ignorée, comme en HTML (alerte CodeQL js/bad-tag-filter du 9 décembre 2026 ; tests/test_lint.mjs).
+  const m = /<script>([\s\S]*?)<\/script>/i.exec(html);
   if (!m) throw new Error('Aucun <script> dans GanttPro.html');
   const code = m[1];
   const marks = fileMarkers(code);

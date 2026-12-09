@@ -485,9 +485,13 @@ for (const f of files) {
   }
 }
 const archPath = path.join(ROOT, 'Architecture.md');
-if (fs.existsSync(archPath)) {
+// Lecture directe plutôt que « existe ? puis lis » : pas d'écart entre le contrôle et la lecture (alerte CodeQL
+// js/file-system-race du 9 décembre 2026). Un Architecture.md absent (dépôt de test) est simplement ignoré.
+let archText = null;
+try { archText = fs.readFileSync(archPath, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+if (archText !== null) {
   const blocks = architectureBlocks(g, files);
-  const cur = fs.readFileSync(archPath, 'utf8');
+  const cur = archText;
   const next = replaceBlock(replaceBlock(cur, 'modules', blocks.modules), 'ui', blocks.ui);
   if (next !== cur) { stale.push('Architecture.md'); if (!CHECK) { fs.writeFileSync(archPath, next); written++; } }
 }

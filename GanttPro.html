@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jhbttibPKvM+/Gw+4zBzqjLFKMLTcMJcUb+1FzfHAX4='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aeYbpFahftOGTgBLMlHBG4kVwKE78v3n796UmBB13b4='; style-src 'sha256-LAoQ884bFzWoOtxFkHisegFvh05nZ0UzQ7gdnF38bBg='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -5853,7 +5853,7 @@ const Secure = (() => {
  * tout attribut par setAttribute après contrôle du nom, tout style par le CSSOM.
  * Un texte venant d'un fichier ne peut donc jamais devenir du code (EX-13).
  * Appelle : aucune
- * Appelée par : 96 fonctions (usage général)
+ * Appelée par : 95 fonctions (usage général)
  */
 const $ = id => document.getElementById(id);
 
@@ -7725,13 +7725,15 @@ function renderAll() {
 /**
  * Ferme le panneau ouvert, s'il y en a un, et rend le focus à son bouton si demandé.
  * Entrée : focusButton, vrai pour rendre le focus au bouton dépliant.
- * Appelle : $()
+ * Appelle : aucune
  * Appelée par : action « toggleDisclosure », initDisclosures()
  */
 function closeDisclosures(focusButton) {
   for (const btn of document.querySelectorAll('.disc-btn[aria-expanded="true"]')) {
     btn.setAttribute('aria-expanded', 'false');
-    $(btn.getAttribute('aria-controls')).hidden = true;
+    // getElementById écrit en clair : CodeQL prenait $() pour celui de jQuery, qui interprète du HTML (faux positif
+    // js/xss-through-dom du 9 décembre 2026). Ici, l'attribut ne sert que d'identifiant.
+    document.getElementById(btn.getAttribute('aria-controls')).hidden = true;
     if (focusButton) btn.focus();
   }
 }

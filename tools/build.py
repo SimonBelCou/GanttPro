@@ -151,10 +151,14 @@ def assemble() -> str:
             raise SystemExit(f"Build refusé : le marqueur {marker} doit apparaître une fois dans src/index.html")
     html = template.replace('/*@STYLES@*/', style)
     html = html.replace('//@SCRIPT@', script)
-    # Les empreintes portent sur le contenu exact des balises, après insertion.
+    # Les empreintes portent sur le contenu exact des balises, après insertion. HTML ignore la casse des balises :
+    # le comptage la fait ignorer aussi, sinon un <SCRIPT src=…> ou un second <Script> échapperait au contrôle
+    # (alerte CodeQL py/bad-tag-filter du 9 décembre 2026 ; test dans tests/test_build.py).
+    if len(re.findall(r'<script\b', html, re.I)) != 1 or len(re.findall(r'<style\b', html, re.I)) != 1:
+        raise SystemExit("Build refusé : exactement un <script> et un <style> en ligne sont attendus.")
     scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
     stylesheets = re.findall(r'<style>(.*?)</style>', html, re.S)
-    if len(scripts) != 1 or len(stylesheets) != 1 or re.search(r'<script[^>]+src=', html):
+    if len(scripts) != 1 or len(stylesheets) != 1 or re.search(r'<script[^>]+src=', html, re.I):
         raise SystemExit("Build refusé : exactement un <script> et un <style> en ligne sont attendus.")
     if '</script' in script.lower() or '</style' in style.lower():
         raise SystemExit("Build refusé : une source contient une balise fermante.")
