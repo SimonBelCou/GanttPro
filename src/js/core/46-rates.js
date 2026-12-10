@@ -19,6 +19,7 @@
  */
 const Rates = (() => {
   /**
+   * Ordre de tri des lignes de taux par date de début.
    * Appelle : aucune
    * Appelée par : Rates.normalize()
    */
@@ -104,6 +105,7 @@ const Rates = (() => {
   }
 
   /**
+   * Total de coût vide, point de départ de add().
    * Appelle : aucune
    * Appelée par : Rates.compute(), Rates.ofTask()
    */

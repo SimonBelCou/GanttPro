@@ -30,6 +30,8 @@ const Dates = (() => {
   }
 
   /**
+   * Numéro de jour (jours depuis le 1er janvier 1970, en UTC) d'une date. m va de 1 à 12 ; un mois 13 passe à
+   * l'année suivante.
    * Appelle : aucune
    * Appelée par : (initialisation de Dates), action « calMonth », Calendar.easter(), Calendar.holidaysGB(),
    *   Calendar.holidaysOf(), Calendar.holidaysUS(), Calendar.nthWeekday(), Dates, Dates.monthEnd(),
@@ -38,6 +40,7 @@ const Dates = (() => {
   function fromYMD(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
 
   /**
+   * Numéro de jour → texte « AAAA-MM-JJ », le format des dates dans les fichiers.
    * Appelle : aucune
    * Appelée par : 18 fonctions (usage général)
    */
@@ -75,16 +78,19 @@ const Dates = (() => {
   }
 
   /**
+   * Numéro de jour du lundi de la semaine qui contient dn.
    * Appelle : Dates.weekday()
    * Appelée par : buildPrintGantt(), calPreview(), ganttPng(), gridRange(), Metrics.periods()
    */
   function mondayOf(dn) { return dn - weekday(dn); }
   /**
+   * Numéro de jour du premier jour du mois qui contient dn.
    * Appelle : Dates.fromYMD(), Dates.ymd()
    * Appelée par : action « calAdd », calendarWindow(), Metrics.periods()
    */
   function monthStart(dn) { const { y, m } = ymd(dn); return fromYMD(y, m, 1); }
   /**
+   * Numéro de jour du dernier jour du mois qui contient dn.
    * Appelle : Dates.fromYMD(), Dates.ymd()
    * Appelée par : calPreview(), Metrics.periods()
    */

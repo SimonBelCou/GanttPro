@@ -9,22 +9,27 @@
 const Xlsx = (() => {
   const esc = Xml.escape;
   /**
+   * Nom de colonne Excel à partir de son rang (0 → A, 26 → AA).
    * Appelle : aucune
    * Appelée par : sheetWizard(), Xlsx.build(), Xlsx.sheetXml()
    */
   const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   /**
+   * Rang de colonne à partir d'une référence de cellule (« AA3 » → 26).
    * Appelle : aucune
    * Appelée par : Xlsx.read()
    */
   const colIndex = ref => { let n = 0; for (const ch of ref.replace(/[0-9]/g, '')) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
   /**
+   * Nom de feuille accepté par Excel : caractères interdits remplacés, 31 au plus, jamais vide.
    * Appelle : aucune
    * Appelée par : Xlsx.build()
    */
   const sheetName = (n, i) => (String(n).replace(/[[\]:*?/\\]/g, ' ').slice(0, 31).trim() || `Feuille${i + 1}`);
 
   /**
+   * XML d'une feuille : première ligne figée et en gras, textes neutralisés contre l'injection de formules. Une
+   * cellule {n} est un montant, au format 0,00.
    * Appelle : Csv.neutralize(), Xlsx.colName()
    * Appelée par : Xlsx.build()
    */

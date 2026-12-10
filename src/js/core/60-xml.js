@@ -12,6 +12,7 @@ const Xml = (() => {
   const ENT = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 
   /**
+   * Décode les entités XML connues ; une entité inconnue reste telle quelle, un code hors Unicode est retiré.
    * Appelle : aucune
    * Appelée par : Xml.parse()
    */
@@ -85,16 +86,19 @@ const Xml = (() => {
   }
 
   /**
+   * Premier enfant direct portant ce nom, ou null.
    * Appelle : aucune
    * Appelée par : Exchange.fromMspXml(), Xlsx.read(), Xml.textOf()
    */
   const child = (n, name) => (n && n.children.find(c => c.name === name)) || null;
   /**
+   * Tous les enfants directs portant ce nom (liste vide si le nœud est absent).
    * Appelle : aucune
    * Appelée par : Exchange.fromMspXml(), Xlsx.read()
    */
   const children = (n, name) => (n ? n.children.filter(c => c.name === name) : []);
   /**
+   * Texte, sans espaces autour, du premier enfant portant ce nom ; vide s'il manque.
    * Appelle : Xml.child()
    * Appelée par : Exchange.fromMspXml(), Xlsx.read()
    */

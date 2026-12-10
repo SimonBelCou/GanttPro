@@ -53,6 +53,7 @@ const Metrics = (() => {
   }
 
   /**
+   * L'élément compte-t-il dans l'avancement global ? Oui pour une tâche, non pour un jalon ou une récapitulative.
    * Appelle : aucune
    * Appelée par : Metrics.globalProgress(), Metrics.plannedToDate(), Metrics.sCurve()
    */

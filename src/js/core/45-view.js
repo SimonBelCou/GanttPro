@@ -15,12 +15,14 @@ const View = (() => {
    */
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   /**
+   * Mots d'une recherche, en minuscules et sans accents.
    * Appelle : View.fold()
    * Appelée par : View.matches(), View.select()
    */
   const words = q => fold(q).split(/\s+/).filter(Boolean);
 
   /**
+   * Texte où chercher une tâche : identifiant, nom, ressources, catégorie, étiquettes et notes.
    * Appelle : View.fold()
    * Appelée par : View.matches()
    */
@@ -43,6 +45,7 @@ const View = (() => {
   }
 
   /**
+   * Au moins un critère de filtre est-il posé ?
    * Appelle : aucune
    * Appelée par : renderViewbar(), View.passes(), View.select(), viewActive()
    */

@@ -1063,17 +1063,20 @@ const I18n = (() => {
   };
 
   /**
+   * Choisit la langue de l'interface ; une langue inconnue donne le français.
    * Appelle : aucune
    * Appelée par : init(), setLanguage()
    */
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
+   * Langue courante : « fr » ou « en ».
    * Appelle : aucune
    * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
+   * Remplace les {paramètres} d'un message ; un paramètre absent reste écrit tel quel.
    * Appelle : aucune
    * Appelée par : I18n.tIn()
    */
@@ -1145,6 +1148,8 @@ const I18n = (() => {
   /** Date numérique complète : « 07/09/2026 » (fr) / « 09/07/2026 » (en), pour les tableaux imprimés. */
   const numDateCache = new Map(); // un grand projet affiche des milliers de fois les mêmes jours (EX-25)
   /**
+   * Date en chiffres : « 07/09/2026 » en français, « 09/07/2026 » en anglais ; short donne l'année sur deux
+   * chiffres. Résultats gardés en mémoire (au plus 20 000), la liste en affichant beaucoup.
    * Appelle : Dates.ymd()
    * Appelée par : buildPrintGantt(), listRow()
    */
@@ -1186,6 +1191,7 @@ const I18n = (() => {
     return '';
   }
   /**
+   * Mois et année du jour dn, pour l'échelle de temps.
    * Appelle : Dates.ymd()
    * Appelée par : buildPrintGantt(), curveTable(), loadChart(), periodLabel(), renderGantt(), sCurveChart()
    */
@@ -1200,6 +1206,7 @@ const I18n = (() => {
     return n < 0 ? '\u2212' + s : s;
   }
   /**
+   * Nombre avec digits décimales et le séparateur décimal de la langue (virgule ou point).
    * Appelle : aucune
    * Appelée par : cpiSpiDiagram(), fmtPct(), occText(), openLibrary(), openSettings(), paintEvm(), paintLoad(),
    *   paintResourceSheet(), pdText(), ratioText(), renderKpis(), reportSections()
@@ -1210,11 +1217,13 @@ const I18n = (() => {
   }
 
   /**
+   * Nom abrégé d'un jour de la semaine (0 = lundi).
    * Appelle : aucune
    * Appelée par : calPreview(), Exchange.xlsx(), paintCalendar()
    */
   const dayName = i => DAYS[lang][i];
   /**
+   * Nom abrégé d'un mois (1 = janvier).
    * Appelle : aucune
    * Appelée par : calPreview()
    */

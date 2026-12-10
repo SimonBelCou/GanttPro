@@ -10,6 +10,7 @@ const Zip = (() => {
   const MAX_ENTRIES = 200, MAX_TOTAL = 50 * 1024 * 1024;
   let table = null;
   /**
+   * Somme de contrôle CRC-32 exigée par le format ZIP. Sa table est calculée au premier appel.
    * Appelle : aucune
    * Appelée par : Zip.write()
    */
@@ -60,6 +61,8 @@ const Zip = (() => {
   }
 
   /**
+   * Décompresse une entrée ZIP, en s'arrêtant dès que le volume total dépasse budget.left (bombe de décompression).
+   * budget est partagé entre les entrées d'une même archive.
    * Appelle : aucune
    * Appelée par : Zip.read()
    */

@@ -6,6 +6,7 @@
  */
 const t = (k, p) => I18n.t(k, p);
 /**
+ * Numéro du jour courant.
  * Appelle : Dates.todayDn()
  * Appelée par : listContext(), renderGantt(), statusOf()
  */
@@ -13,6 +14,7 @@ const today = () => Dates.todayDn();
 
 let staticLang = '';
 /**
+ * Traduit les textes fixes du gabarit, seulement quand la langue a changé.
  * Appelle : I18n.getLang(), t()
  * Appelée par : renderAll()
  */
@@ -26,6 +28,7 @@ function applyStaticTexts() {
 }
 
 /**
+ * Durée affichée d'un élément : « jalon », ou un nombre de jours ouvrés (calculé pour une récapitulative).
  * Appelle : t()
  * Appelée par : buildPrintGantt(), renderGantt(), Tooltip.lines()
  */
@@ -35,6 +38,7 @@ function durText(task, r) {
   return t('dur.days', { count: d });
 }
 /**
+ * Prédécesseurs affichés dans la liste, avec type de lien et délai.
  * Appelle : t()
  * Appelée par : buildPrintGantt(), clipboardTsv(), listRow(), Tooltip.lines()
  */
@@ -42,6 +46,7 @@ function depsText(task) {
   return task.deps.map(d => d.id + (d.type !== 'FS' || d.lag ? ' ' + t('link.short.' + d.type) + (d.lag ? (d.lag > 0 ? '+' : '') + d.lag : '') : '')).join(', ');
 }
 /**
+ * Ressources affichées dans la liste, avec leur pourcentage s'il n'est pas de 100 %.
  * Appelle : resById()
  * Appelée par : buildPrintGantt(), listRow(), Tooltip.lines()
  */
@@ -64,6 +69,7 @@ function flags() {
 }
 
 /**
+ * Met à jour la barre du haut : nom du projet, date de début, zoom, boutons.
  * Appelle : $(), I18n.getLang(), setText(), Settings.get(), t()
  * Appelée par : renderAll()
  */
@@ -114,6 +120,7 @@ function shiftText(r) {
 }
 
 /**
+ * Affiche les chiffres du planning, ou l'erreur de calcul s'il n'y a pas de planning.
  * Appelle : $(), clear(), h(), I18n.date(), I18n.number(), Metrics.globalProgress(), t(), viewActive()
  * Appelée par : renderAll()
  */
@@ -143,6 +150,7 @@ function renderKpis() {
 }
 
 /**
+ * Messages d'alerte à afficher : conflits de ressources et avertissements du planning.
  * Appelle : Dates.parse(), I18n.shortDate(), resById(), t(), taskById()
  * Appelée par : paintResolve(), renderAlerts(), reportSections()
  */
@@ -174,6 +182,7 @@ function alertMessages() {
 }
 
 /**
+ * Affiche la liste des alertes, si elle est ouverte et non vide.
  * Appelle : $(), alertMessages(), clear(), h()
  * Appelée par : renderAll()
  */
@@ -186,6 +195,7 @@ function renderAlerts() {
 }
 
 /**
+ * Statut d'une tâche au jour courant, null sans planning calculé.
  * Appelle : Metrics.status(), today()
  * Appelée par : buildPrintGantt()
  */
@@ -232,6 +242,7 @@ function moneyCell(task, amts, key) {
  *  @returns {string[]} les colonnes affichées, dans l'ordre. */
 let headSignature = '';
 /**
+ * Reconstruit l'en-tête de la liste si ses colonnes ou la langue ont changé ; renvoie les colonnes affichées.
  * Appelle : $(), applyColWidths(), bindColumnHandles(), clear(), Columns.effective(), h(), I18n.getLang(), t()
  * Appelée par : renderList()
  */
@@ -367,6 +378,7 @@ function listRow(it, cols, ctx) {
 }
 
 /**
+ * Reconstruit les lignes de la liste des tâches.
  * Appelle : $(), Budget.amounts(), clear(), groupLabel(), h(), I18n.date(), listContext(), listRow(),
  *   renderListHead(), t()
  * Appelée par : renderAll()
@@ -413,6 +425,7 @@ function gridRange() {
 }
 
 /**
+ * Baselines à tracer sur le Gantt.
  * Appelle : aucune
  * Appelée par : baselineTexts(), gridRange(), renderGantt()
  */
@@ -431,6 +444,7 @@ function baselineTexts(taskId) {
 }
 
 /**
+ * Reconstruit la grille de Gantt : échelle, barres, jalons, liens, baselines.
  * Appelle : 27 fonctions
  * Appelée par : renderAll()
  */
@@ -672,6 +686,7 @@ function linkArrows(rows, rowOf, x, dayW, count) {
 }
 
 /**
+ * Reconstruit la légende : catégories, symboles, ressources, statuts.
  * Appelle : $(), clear(), h(), safeColor(), t()
  * Appelée par : renderAll()
  */
@@ -695,6 +710,7 @@ function renderLegend() {
 }
 
 /**
+ * Réaffiche toute la page. À appeler après tout changement de données ou d'affichage.
  * Appelle : applyShortcutTips(), renderAll(), RenderIndex.close(), RenderIndex.open()
  * Appelée par : 42 fonctions (usage général)
  */
@@ -705,6 +721,7 @@ function render() {
   applyShortcutTips();
 }
 /**
+ * Corps de render() : reconstruit chaque zone, puis rend le focus à l'élément qui l'avait.
  * Appelle : 17 fonctions
  * Appelée par : render()
  */

@@ -7,6 +7,7 @@
  */
 const Exchange = (() => {
   /**
+   * Raccourci vers I18n.t().
    * Appelle : I18n.t()
    * Appelée par : Exchange.fromMspXml(), Exchange.mspXml(), Exchange.rowsToTasks(), Exchange.taskRows(),
    *   Exchange.xlsx()
@@ -38,6 +39,8 @@ const Exchange = (() => {
   }
 
   /**
+   * Prédécesseurs d'une tâche en une cellule, par exemple « A1; B2 DD+3 » (codes de lien dans la langue de
+   * l'interface).
    * Appelle : I18n.getLang()
    * Appelée par : Exchange.taskRows()
    */
@@ -85,6 +88,7 @@ const Exchange = (() => {
   }
 
   /**
+   * Tableau des tâches au format CSV.
    * Appelle : Csv.write(), Exchange.taskRows()
    * Appelée par : doExport()
    */
@@ -135,6 +139,7 @@ const Exchange = (() => {
   const X = Xml.escape;
 
   /**
+   * Projet au format XML de MS Project : tâches, liens, ressources, affectations et calendrier.
    * Appelle : Calendar.create(), Dates.toISO(), Exchange.t(), Metrics.pctOf()
    * Appelée par : doExport()
    */
@@ -309,6 +314,7 @@ const Exchange = (() => {
     budget: ['budget'], actual: ['cout reel', 'cout reel cumule', 'actual cost', 'actual', 'reel'],
   };
   /**
+   * Intitulé de colonne simplifié (sans accents, casse ni ponctuation) pour l'association automatique.
    * Appelle : View.fold()
    * Appelée par : Exchange.guessMapping(), Exchange.rowsToTasks()
    */
@@ -344,6 +350,8 @@ const Exchange = (() => {
   }
 
   /**
+   * Date d'une cellule importée → « AAAA-MM-JJ » : texte ISO, « JJ/MM/AAAA » ou numéro de série Excel. Vide si la
+   * cellule est vide, null si elle est illisible.
    * Appelle : Dates.parse(), Dates.toISO()
    * Appelée par : Exchange.rowsToTasks()
    */

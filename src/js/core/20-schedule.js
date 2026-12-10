@@ -20,16 +20,19 @@
  */
 const Schedule = (() => {
   /**
+   * L'élément est-il un jalon (durée nulle) ?
    * Appelle : aucune
    * Appelée par : Schedule.compute(), Schedule.durOf()
    */
   const isMilestone = t => t.type === 'milestone';
   /**
+   * L'élément est-il une récapitulative (dates déduites de ses enfants) ?
    * Appelle : aucune
    * Appelée par : Schedule.compute(), Schedule.lateStartsWithoutLeveling()
    */
   const isSummary = t => t.type === 'summary';
   /**
+   * Durée en jours ouvrés, 0 pour un jalon quelle que soit la durée enregistrée.
    * Appelle : Schedule.isMilestone()
    * Appelée par : Schedule.compute(), Schedule.spanOf()
    */
@@ -44,6 +47,9 @@ const Schedule = (() => {
   const MODES = Object.freeze(['level', 'smooth', 'off']);
 
   /**
+   * Calcule tout le planning d'un projet : dates, marges, chemin critique, surcharges et avertissements. Ne modifie
+   * pas le projet. opts.mode force le traitement des surcharges (« level », « smooth » ou « off ») ; à défaut, celui
+   * du projet.
    * Appelle : Calendar.create(), Dates.parse(), Schedule.durOf(), Schedule.isMilestone(), Schedule.isSummary(),
    *   Schedule.lateStartsWithoutLeveling(), Schedule.spanOf()
    * Appelée par : 14 fonctions (usage général)

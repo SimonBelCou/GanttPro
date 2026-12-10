@@ -2,6 +2,7 @@
 
 
 /**
+ * Replie ou déplie une récapitulative dans la liste, puis rend le focus à son bouton.
  * Appelle : render(), taskById()
  * Appelée par : l'événement « toggleCollapse » (table ACTIONS)
  */
@@ -16,6 +17,8 @@ action('toggleCollapse', id => {
 });
 
 /**
+ * Ajoute une tâche, un jalon ou une récapitulative au niveau de la sélection (ou dans la récapitulative
+ * choisie). Refus au-delà du nombre ou de la profondeur permis.
  * Appelle : $(), ancestorsOf(), announce(), commit(), Dialog.message(), Editor.open(), Model.nextTaskId(), t(),
  *   taskById()
  * Appelée par : l'événement « addTask » (table ACTIONS)
@@ -38,6 +41,8 @@ action('addTask', type => {
 });
 
 /**
+ * Monte (-1) ou descend (+1) l'élément choisi parmi ses frères, avec sa descendance. Sans effet dans une vue
+ * groupée.
  * Appelle : announce(), commit(), t(), taskById()
  * Appelée par : l'événement « moveTask » (table ACTIONS)
  */
@@ -60,6 +65,7 @@ action('moveTask', dir => {
 });
 
 /**
+ * Change le début du projet ; une date illisible ou un planning devenu incalculable rétablit l'ancienne date.
  * Appelle : announce(), clone(), commit(), Dates.parse(), Journal.calc(), Schedule.compute(), t()
  * Appelée par : l'événement « setProjectStart » (table ACTIONS)
  */
@@ -72,17 +78,20 @@ action('setProjectStart', (arg, el) => {
 });
 
 /**
+ * Annule le dernier changement et l'annonce.
  * Appelle : announce(), t(), undoStep()
  * Appelée par : l'événement « undo » (table ACTIONS)
  */
 action('undo', () => { if (undoStep(App.undo, App.redo)) announce(t('undo.done')); });
 /**
+ * Rétablit le dernier changement annulé et l'annonce.
  * Appelle : announce(), t(), undoStep()
  * Appelée par : l'événement « redo » (table ACTIONS)
  */
 action('redo', () => { if (undoStep(App.redo, App.undo)) announce(t('redo.done')); });
 
 /**
+ * Zoom de l'échelle de temps : un pas de 20 % entre 20 et 400 % ; 0 revient à 100 %.
  * Appelle : announce(), render(), t()
  * Appelée par : l'événement « zoom » (table ACTIONS)
  */
@@ -94,12 +103,14 @@ action('zoom', step => {
 });
 
 /**
+ * Montre ou cache la liste des alertes ; à la fermeture, le focus revient à son bouton.
  * Appelle : $(), render()
  * Appelée par : l'événement « toggleAlerts » (table ACTIONS)
  */
 action('toggleAlerts', () => { App.showAlerts = !App.showAlerts; render(); if (!App.showAlerts) $('btn-alerts').focus(); });
 
 /**
+ * Passe au thème suivant (système, clair, sombre) et le retient.
  * Appelle : applyTheme(), render(), Settings.get(), Settings.set()
  * Appelée par : l'événement « toggleTheme » (table ACTIONS)
  */
@@ -112,6 +123,7 @@ action('toggleTheme', () => {
 });
 
 /**
+ * Bascule l'interface entre français et anglais ; le focus reste sur le bouton.
  * Appelle : $(), I18n.getLang(), setLanguage()
  * Appelée par : l'événement « toggleLang » (table ACTIONS)
  */
@@ -121,37 +133,44 @@ action('toggleLang', () => {
 });
 
 /**
+ * Ouvre la fenêtre du projet.
  * Appelle : editProjectWindow()
  * Appelée par : l'événement « editProject » (table ACTIONS)
  */
 action('editProject', () => editProjectWindow());
 // EF-65 : un lien cliqué s'édite dans le panneau de son successeur.
 /**
+ * Ouvre la fiche du successeur d'un lien, à hauteur de ses prédécesseurs.
  * Appelle : $(), Editor.open(), taskById()
  * Appelée par : l'événement « editLink » (table ACTIONS)
  */
 action('editLink', id => { if (!taskById(id)) return; Editor.open(id); const box = $('deps-box'); if (box) { box.scrollIntoView({ block: 'nearest' }); const sel = box.querySelector('select'); if (sel) sel.focus(); } });
 /**
+ * Ouvre la fenêtre de résolution des conflits.
  * Appelle : resolveWindow()
  * Appelée par : l'événement « openResolve » (table ACTIONS)
  */
 action('openResolve', () => resolveWindow());
 /**
+ * Ouvre la fenêtre des baselines.
  * Appelle : baselinesWindow()
  * Appelée par : l'événement « openBaselines » (table ACTIONS)
  */
 action('openBaselines', () => baselinesWindow());
 /**
+ * Ouvre le tableau de bord.
  * Appelle : dashboardWindow()
  * Appelée par : l'événement « openDashboard » (table ACTIONS)
  */
 action('openDashboard', () => dashboardWindow());
 /**
+ * Montre ou cache les liens entre les barres.
  * Appelle : $(), render()
  * Appelée par : l'événement « toggleLinks » (table ACTIONS)
  */
 action('toggleLinks', () => { App.showLinks = !App.showLinks; render(); $('btn-links').focus(); });
 /**
+ * Change le traitement des surcharges du projet et annonce le nombre de conflits restants.
  * Appelle : announce(), commit(), t()
  * Appelée par : l'événement « setLeveling » (table ACTIONS)
  */
@@ -162,31 +181,37 @@ action('setLeveling', (arg, el) => {
   announce(`${t('top.leveling')} : ${t('lvl.' + el.value)}. ${n ? t('top.conflicts', { count: n }) : t('rsv.left0')}`);
 });
 /**
+ * Ouvre la fenêtre des ressources.
  * Appelle : resourcesWindow()
  * Appelée par : l'événement « openResources » (table ACTIONS)
  */
 action('openResources', () => resourcesWindow());
 /**
+ * Ouvre la fenêtre des catégories.
  * Appelle : categoriesWindow()
  * Appelée par : l'événement « openCategories » (table ACTIONS)
  */
 action('openCategories', () => categoriesWindow());
 /**
+ * Demande la création d'un projet.
  * Appelle : newProjectAction()
  * Appelée par : l'événement « newProject » (table ACTIONS)
  */
 action('newProject', () => newProjectAction());
 /**
+ * Ouvre la fenêtre d'export.
  * Appelle : exportWindow()
  * Appelée par : l'événement « exportFile » (table ACTIONS)
  */
 action('exportFile', () => exportWindow());
 /**
+ * Ouvre le sélecteur de fichiers du navigateur.
  * Appelle : $()
  * Appelée par : l'événement « importFile » (table ACTIONS)
  */
 action('importFile', () => $('file-input').click());
 /**
+ * Importe le fichier choisi. Le champ est vidé aussitôt, pour pouvoir choisir deux fois le même fichier.
  * Appelle : importFile()
  * Appelée par : l'événement « fileChosen » (table ACTIONS)
  */
@@ -197,6 +222,7 @@ action('fileChosen', async (arg, el) => {
 });
 
 /**
+ * Applique le thème retenu à la page ; « système » laisse décider les préférences de l'appareil.
  * Appelle : Settings.get()
  * Appelée par : action « toggleTheme », init(), openSettings()
  */
@@ -207,6 +233,7 @@ function applyTheme() {
 }
 
 /**
+ * Installe les raccourcis clavier de la page (enregistrer, annuler, rétablir…).
  * Appelle : $(), Dialog.canUndo(), Editor.close(), Editor.isOpen(), saveToLibrary()
  * Appelée par : init()
  */
@@ -235,6 +262,7 @@ function initKeyboard() {
 }
 
 /**
+ * Démarre l'application : journal d'erreurs, langue, thème, actions, puis affichage. L'ordre compte.
  * Appelle : 29 fonctions
  * Appelée par : (initialisation de 99-main.js)
  */
