@@ -1,7 +1,7 @@
 # Taux 3 — Saisir un taux par jour
 
 **Ce qui change** : vous pouvez ajouter une ligne de taux à un profil ; les valeurs incorrectes sont refusées avec une explication.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 5 minutes
 
 - [ ] 1. Cliquez **Profils de coût…**, **Ajouter un profil**, nommez-le « Chef de projet » (Tab pour valider). → Attendu : une carte « Chef de projet » apparaît.

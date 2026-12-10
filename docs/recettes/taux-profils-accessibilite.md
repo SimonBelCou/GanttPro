@@ -1,7 +1,7 @@
 # Fiche — Profils de coût et Ressources lisibles au lecteur d'écran
 
 **Ce qui change :** chaque profil de coût a un titre à son nom, chaque taux a une étiquette visible, et une erreur dans la fenêtre Ressources est lue par le lecteur d'écran.
-**Fichier à ouvrir :** `tests/fixtures/taux-sans-taux.json` (bouton **Importer**, puis **Remplacer le projet ouvert**).
+**Fichier à ouvrir :** `tests/fixtures/taux-sans-taux.json` (**Fichier ▾ → Importer**, puis **Remplacer le projet ouvert**).
 **Durée :** 10 minutes (lecteur d'écran conseillé : NVDA sous Windows, VoiceOver sous macOS).
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.

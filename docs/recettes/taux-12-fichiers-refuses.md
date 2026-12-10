@@ -1,7 +1,7 @@
 # Taux 12 — Fichiers refusés
 
 **Ce qui change** : un fichier dont les profils ou taux sont invalides est refusé en entier, sans toucher au projet ouvert.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json` (projet ouvert), puis `refus-taux-negatif.json` et `refus-taux-profil-inconnu.json` (même dossier), par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json` (projet ouvert), puis `refus-taux-negatif.json` et `refus-taux-profil-inconnu.json` (même dossier), par « Fichier ▾ », puis « Importer ».
 **Durée** : 5 minutes
 
 - [ ] 1. Importez `refus-taux-negatif.json`. → Attendu : refusé en entier ; le message nomme le profil n° 1 et le champ « rate ».

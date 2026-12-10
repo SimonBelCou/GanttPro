@@ -2,7 +2,7 @@
 
 **Ce qui change** : Ctrl + Z et Ctrl + Y marchent sans fermer les fenêtres qui modifient le projet ; seul le corps d'une
 fenêtre défile, le titre et la croix restent en haut à droite.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 6 minutes
 
 - [ ] 1. Cliquez **Ressources**. Dans la ligne d'Alice, choisissez « Aucun profil » dans la liste **Profil de coût**. → Attendu : Alice est « sans taux » ; le focus reste sur la liste.

@@ -1,7 +1,7 @@
 # Taux 1 — Sans profil ni taux, rien ne change
 
 **Ce qui change** : tant qu'aucun profil de coût n'existe, l'application se comporte comme avant.
-**Fichier à ouvrir** : `tests/fixtures/budget-base.json` (projet avec budgets, sans profil de coût), par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/budget-base.json` (projet avec budgets, sans profil de coût), par « Fichier ▾ », puis « Importer ».
 **Durée** : 5 minutes
 
 - [ ] 1. Ouvrez **Ressources**. → Attendu : les colonnes sont celles d'avant (Nom, Rôle, Capacité, Couleur, nombre de tâches), sans colonne « Profil de coût » ni colonne « Taux par jour ».

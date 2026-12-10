@@ -1,7 +1,7 @@
 # Taux 13 — Supprimer un profil, annuler
 
 **Ce qui change** : supprimer un profil demande confirmation et peut être annulé, profil des ressources compris.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer », puis **Profils de coût…**.
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer », puis **Profils de coût…**.
 **Durée** : 5 minutes
 
 - [ ] 1. Cliquez **Supprimer le profil Analyste**. → Attendu : une confirmation nomme le profil et dit que « 1 ressource perdra son profil et ne sera plus valorisée ».

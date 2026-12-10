@@ -2,7 +2,7 @@
 
 **Ce qui change** : regrouper un gros projet (1 000 tâches) est plus rapide. L'affichage de la liste et du Gantt doit
 rester exactement le même qu'avant.
-**Fichiers à ouvrir** : `tests/fixtures/projet-exemple.json`, puis `tests/fixtures/projet-1000-taches.json`, par « Importer ».
+**Fichiers à ouvrir** : `tests/fixtures/projet-exemple.json`, puis `tests/fixtures/projet-1000-taches.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 7 minutes
 
 - [ ] 1. Importez `projet-exemple.json`. Dans la barre de vue, choisissez **Grouper par** → **Catégorie**. → Attendu : un en-tête par catégorie, les tâches rangées dessous, le message « Vue regroupée : la hiérarchie est suspendue. »

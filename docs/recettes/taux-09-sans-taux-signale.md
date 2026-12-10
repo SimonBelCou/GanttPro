@@ -1,7 +1,7 @@
 # Taux 9 — Une ressource sans taux est signalée
 
 **Ce qui change** : une ressource sans taux n'est jamais valorisée en silence : elle est signalée « sans taux » et le total est annoncé partiel.
-**Fichier à ouvrir** : `tests/fixtures/taux-sans-taux.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-sans-taux.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 7 minutes
 
 - [ ] 1. Ouvrez **Ressources**. → Attendu : Alice `400,00 €` ; Bob (profil sans ligne de taux) et Camille (aucun profil) affichent « sans taux ».

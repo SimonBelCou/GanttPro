@@ -1,7 +1,7 @@
 # Taux 2 — Créer des profils de coût
 
 **Ce qui change** : vous pouvez créer et nommer des profils de coût (un profil regroupe des lignes de taux par jour, partagées par les ressources qui l'utilisent).
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer », puis ouvrez **Ressources**.
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer », puis ouvrez **Ressources**.
 **Durée** : 5 minutes
 
 - [ ] 1. Regardez le tableau des ressources. → Attendu : deux colonnes de plus, **Profil de coût** (Alice : Analyste, Bob : Développeur).

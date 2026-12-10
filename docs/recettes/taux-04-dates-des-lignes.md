@@ -1,7 +1,7 @@
 # Taux 4 — Dates des lignes de taux
 
 **Ce qui change** : un taux peut changer à une date donnée ; les lignes se classent par date, sans deux lignes le même jour.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 7 minutes
 
 - [ ] 1. Cliquez **Profils de coût…**, **Ajouter un profil**, nommez-le « Chef de projet », ajoutez-lui une ligne de taux et saisissez `600`. → Attendu : une ligne « Depuis le début » à `600`.

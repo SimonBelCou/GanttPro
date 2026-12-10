@@ -1,7 +1,7 @@
 # Fiche — « sans taux » au lieu de 0,00 € dans la fiche d'une ressource
 
 **Ce qui change :** dans la fiche d'une ressource, une tâche dont aucun jour n'a de taux affiche « sans taux » au lieu de « 0,00 € (sans taux) » ; un coût partiel garde son montant. Les montants exportés ne changent pas.
-**Fichier à ouvrir :** `tests/fixtures/taux-cout-partiel.json` (bouton **Importer**, puis **Remplacer le projet ouvert**).
+**Fichier à ouvrir :** `tests/fixtures/taux-cout-partiel.json` (**Fichier ▾ → Importer**, puis **Remplacer le projet ouvert**).
 **Durée :** 8 minutes.
 
 Le projet : Alice (taux de 400,00 € par jour) sur la tâche A ; Bob, dont le profil n'a aucun taux, sur la tâche B (4 jours) ; Camille, dont le profil n'a un taux de 500,00 € qu'à partir du mercredi 7 janvier, sur la tâche C (4 jours, du lundi 5 au jeudi 8 janvier).

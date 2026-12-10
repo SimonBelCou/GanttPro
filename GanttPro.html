@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cpwp+PLnbiSSKwSaYqNfR87IOgst3I0dWyGIrx8FCys='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BVwj+lL0qxRn3EzR3XSvDddhYjoptL5qG4DDqsOQ8e8='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -2139,10 +2139,10 @@ const Model = (() => {
       // Lissage par défaut : l'utilisateur arbitre lui-même les surcharges (A.3). Un fichier 2.3
       // (sans champ format) garde le nivellement automatique pour retrouver ses dates d'origine.
       leveling: P.oneOf('leveling', ['level', 'smooth', 'off'], has(raw, 'format') ? 'smooth' : 'level'),
-      // Budget (étape A) : champs facultatifs du format 3 ; absents, la devise vaut « € » et la provision 0 (A.8).
+      // Budget (étape A) : champs facultatifs ; absents, la devise vaut « € » et la provision 0 (A.8).
       currency: P.text('currency', { min: 1, max: LIMITS.currency, def: '€', trim: true }) || '€',
       provision: P.amount('provision'),
-      // Étape B : champs facultatifs du format 3, sans changer son numéro (A.8 ligne 8). Seuils en centièmes ; ETC absent = inactif.
+      // Étape B : champs facultatifs (A.8 ligne 8). Seuils en centièmes ; ETC absent = inactif.
       evmGreen: P.int('evmGreen', { min: 1, max: LIMITS.evmMax, def: 100 }),
       evmRed: P.int('evmRed', { min: 1, max: LIMITS.evmMax, def: 90 }),
       etc: P.present('etc') ? P.amount('etc') : null,
@@ -3514,7 +3514,7 @@ const I18n = (() => {
     // Liste
     'list.label': 'Liste des tâches',
     'col.id': 'N°', 'col.name': 'Activité', 'col.start': 'Début', 'col.end': 'Fin', 'col.cat': 'Catégorie', 'col.rstart': 'Début réel', 'col.rend': 'Fin réel', 'col.dur': 'Durée', 'col.deps': 'Dépendances', 'col.res': 'Ressource', 'col.status': 'Statut',
-    'list.select': '{id} {name}', 'list.noRes': 'sans ressource',
+    'list.noRes': 'sans ressource',
     'list.critical': 'critique', 'list.conflict': 'en conflit', 'list.warning': 'avertissement',
     'list.msStart': 'Jalon Début', 'list.msEnd': 'Jalon Fin',
     'dur.days': { one: '{count} j', other: '{count} j' }, 'dur.milestone': 'jalon',
@@ -3580,7 +3580,7 @@ const I18n = (() => {
     'cat.add': 'Ajouter la catégorie', 'cat.new': 'Nouvelle catégorie', 'cat.delete': 'Supprimer la catégorie {name} ?',
     'cat.deleteUsed': { one: 'Sa tâche passera dans {other}.', other: 'Ses {count} tâches passeront dans {other}.' },
     'color.pick': 'Couleur {n}',
-    'dlg.new': 'Remplacer le projet ouvert par un nouveau projet ?', 'dlg.unsaved': 'Les modifications non exportées seront perdues.',
+    'dlg.unsaved': 'Les modifications non exportées seront perdues.',
     'imp.title': "Aperçu de l'import", 'imp.replace': 'Remplacer le projet ouvert', 'imp.summary': '{tasks} tâches, {resources} ressources, {categories} catégories, {baselines} baselines ; début le {start} ; avancement moyen {pct} %.',
     'imp.notice.unknown': { one: '{count} champ inconnu a été ignoré : il vient probablement d’une version plus récente de GanttPro et sera perdu si vous réenregistrez ce projet.', other: '{count} champs inconnus ont été ignorés : ils viennent probablement d’une version plus récente de GanttPro et seront perdus si vous réenregistrez ce projet.' },
     // Garde-fou des champs inconnus (décision V4 du 3 novembre 2026).
@@ -3643,8 +3643,6 @@ const I18n = (() => {
     'out.amountsHint': 'Décochée à chaque ouverture : sans cette case, rien de ce qui sort (fichier, impression, copie) ne contient de montant.',
     'rep.b.budget': 'Budget',
     'rep.bacVar': 'Variation du BAC avec {name} : {value}',
-    'rep.budgetOff': 'Le bloc Budget n\'apparaît que si « Inclure les montants » est coché.',
-    'print.colMoney': 'Budget / Réel (si les montants sont inclus)',
     // Budget (étape A) : onglet Budget du tableau de bord
     'dash.tab.budget': 'Budget',
     'bud.bac': 'BAC (budget des tâches)',
@@ -3694,7 +3692,6 @@ const I18n = (() => {
     'cols.mandatory': 'obligatoire',
     'cols.up': 'Monter {name}',
     'cols.down': 'Descendre {name}',
-    'cols.col': 'Colonne',
     'cols.shown': 'Affichée',
     'cols.order': 'Ordre',
     'cols.reset': 'Rétablir l\'ordre d\'origine',
@@ -3703,7 +3700,6 @@ const I18n = (() => {
     'cols.shownDone': 'Colonne {name} affichée.',
     'cols.hiddenDone': 'Colonne {name} masquée.',
     'cols.resetDone': 'Colonnes d\'origine rétablies.',
-    'cols.pos': 'position {pos}',
     'cols.hiddenCol': 'masquée',
     'evc.title': 'Courbes PV / EV / AC',
     'evc.intro': 'La valeur planifiée (PV) est continue, calculée sur la baseline de référence. La valeur acquise (EV) et le coût réel (AC) ne sont connus qu\'aux points de situation et aujourd\'hui : ils sont marqués à ces dates et reliés par un trait, sans valeur inventée entre deux mesures.',
@@ -3804,7 +3800,6 @@ const I18n = (() => {
     // Divers
     'undo.done': 'Modification annulée.', 'redo.done': 'Modification rétablie.', 'saved': 'Tâche {id} enregistrée.', 'deleted': 'Tâche {id} supprimée.',
     'added': 'Tâche {id} ajoutée.', 'newTask': 'Nouvelle tâche', 'newMilestone': 'Nouveau jalon', 'newSummary': 'Nouvelle récapitulative',
-    'unsaved.leave': 'Des modifications n\'ont pas été exportées.',
     'hol.newYear': "Jour de l'an", 'hol.goodFriday': 'Vendredi saint', 'hol.easterMonday': 'Lundi de Pâques', 'hol.labour': 'Fête du Travail',
     'hol.victory': 'Victoire 1945', 'hol.ascension': 'Ascension', 'hol.whitMonday': 'Lundi de Pentecôte', 'hol.bastille': 'Fête nationale',
     'hol.belgium': 'Fête nationale', 'hol.assumption': 'Assomption', 'hol.allSaints': 'Toussaint', 'hol.armistice': 'Armistice 1918',
@@ -4052,7 +4047,7 @@ const I18n = (() => {
     'kpi.label': 'Schedule figures', 'kpi.duration': 'Duration', 'kpi.days': { one: '{count} working day', other: '{count} working days' },
     'kpi.start': 'Start', 'kpi.end': 'Finish', 'kpi.holidays': 'Holidays and days off', 'kpi.critical': 'Critical path', 'kpi.progress': 'Overall progress', 'kpi.none': 'none',
     'list.label': 'Task list', 'col.id': 'ID', 'col.name': 'Activity', 'col.start': 'Start', 'col.end': 'End', 'col.cat': 'Category', 'col.rstart': 'Actual start', 'col.rend': 'Actual end', 'col.dur': 'Duration', 'col.deps': 'Dependencies', 'col.res': 'Resource', 'col.status': 'Status',
-    'list.select': '{id} {name}', 'list.noRes': 'no resource', 'list.critical': 'critical', 'list.conflict': 'in conflict', 'list.warning': 'warning',
+    'list.noRes': 'no resource', 'list.critical': 'critical', 'list.conflict': 'in conflict', 'list.warning': 'warning',
     'list.msStart': 'Start milestone', 'list.msEnd': 'Finish milestone',
     'dur.days': { one: '{count} d', other: '{count} d' }, 'dur.milestone': 'milestone',
     'status.done': 'Done', 'status.late': 'Late', 'status.ongoing': 'In progress', 'status.notStarted': 'Not started', 'status.upcoming': 'Upcoming',
@@ -4099,7 +4094,7 @@ const I18n = (() => {
     'res.privacy': 'Resource names are personal data: prefer first names, initials or job titles.',
     'cat.add': 'Add category', 'cat.new': 'New category', 'cat.delete': 'Delete category {name}?',
     'cat.deleteUsed': { one: 'Its task will move to {other}.', other: 'Its {count} tasks will move to {other}.' }, 'color.pick': 'Colour {n}',
-    'dlg.new': 'Replace the open project with a new one?', 'dlg.unsaved': 'Changes that were not exported will be lost.',
+    'dlg.unsaved': 'Changes that were not exported will be lost.',
     'imp.title': 'Import preview', 'imp.replace': 'Replace the open project',
     'imp.summary': '{tasks} tasks, {resources} resources, {categories} categories, {baselines} baselines; starts {start}; average progress {pct}%.',
     'imp.notice.unknown': { one: '{count} unknown field was ignored: it probably comes from a newer version of GanttPro and will be lost if you save this project again.', other: '{count} unknown fields were ignored: they probably come from a newer version of GanttPro and will be lost if you save this project again.' },
@@ -4145,8 +4140,6 @@ const I18n = (() => {
     'out.amountsHint': 'Unchecked every time this window opens: without this box, nothing that leaves the app (file, print, copy) contains an amount.',
     'rep.b.budget': 'Budget',
     'rep.bacVar': 'BAC variation against {name}: {value}',
-    'rep.budgetOff': 'The Budget block only appears when “Include amounts” is checked.',
-    'print.colMoney': 'Budget / Actual (if amounts are included)',
     // Budget (étape A) : onglet Budget du tableau de bord
     'dash.tab.budget': 'Budget',
     'bud.bac': 'BAC (task budgets)',
@@ -4196,7 +4189,6 @@ const I18n = (() => {
     'cols.mandatory': 'required',
     'cols.up': 'Move {name} up',
     'cols.down': 'Move {name} down',
-    'cols.col': 'Column',
     'cols.shown': 'Shown',
     'cols.order': 'Order',
     'cols.reset': 'Restore the original order',
@@ -4205,7 +4197,6 @@ const I18n = (() => {
     'cols.shownDone': '{name} column shown.',
     'cols.hiddenDone': '{name} column hidden.',
     'cols.resetDone': 'Original columns restored.',
-    'cols.pos': 'position {pos}',
     'cols.hiddenCol': 'hidden',
     'evc.title': 'PV / EV / AC curves',
     'evc.intro': 'Planned value (PV) is continuous, computed on the reference baseline. Earned value (EV) and actual cost (AC) are only known at status points and today: they are marked at those dates and joined by a line, with no value invented between two measurements.',
@@ -4304,7 +4295,7 @@ const I18n = (() => {
     'proj.provision': 'Overall provision',
     'proj.budgetNote': 'One currency for the whole project, no conversion. The tool does not replace project accounting.',
     'undo.done': 'Change undone.', 'redo.done': 'Change redone.', 'saved': 'Task {id} saved.', 'deleted': 'Task {id} deleted.', 'added': 'Task {id} added.',
-    'newTask': 'New task', 'newMilestone': 'New milestone', 'newSummary': 'New summary task', 'unsaved.leave': 'Some changes were not exported.',
+    'newTask': 'New task', 'newMilestone': 'New milestone', 'newSummary': 'New summary task',
     'hol.newYear': "New Year's Day", 'hol.goodFriday': 'Good Friday', 'hol.easterMonday': 'Easter Monday', 'hol.labour': 'Labour Day',
     'hol.victory': 'Victory in Europe Day', 'hol.ascension': 'Ascension Day', 'hol.whitMonday': 'Whit Monday', 'hol.bastille': 'Bastille Day',
     'hol.belgium': 'Belgian National Day', 'hol.assumption': 'Assumption Day', 'hol.allSaints': "All Saints' Day", 'hol.armistice': 'Armistice Day',

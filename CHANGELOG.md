@@ -10,6 +10,12 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+### Ménage
+- `docs/reprise-budget.md` supprimé : note de reprise d'un chantier terminé ; ses décisions et idées gardées sont dans
+  Specs A.8 (ligne 19) et C.1. Sept textes inutilisés retirés de l'interface.
+- Fiches de recette : tableau de l'index réparé, **Importer** indiqué dans **Fichier ▾** ; format de fichier 4 dans
+  `Architecture.md`.
+
 ## [1.0.0] - 2026-12-10
 
 ### En bref
