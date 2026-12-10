@@ -13,38 +13,45 @@ const Tabs = (() => {
   let list = [], active = 0, seq = 0;
 
   /**
+   * Clé aléatoire d'un onglet, pour sa sauvegarde automatique.
    * Appelle : aucune
    * Appelée par : openLibrary(), saveAsTemplate(), saveToLibrary(), Tabs.close(), Tabs.init(), Tabs.open(),
    *   Tabs.replace()
    */
   const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
   /**
+   * Affichage par défaut d'un nouvel onglet : sans recherche, filtre ni regroupement.
    * Appelle : aucune
    * Appelée par : Tabs.open(), Tabs.replace()
    */
   const freshView = () => ({ query: '', highlight: false, filters: null, groupBy: '', collapsedGroups: new Set(), panel: false, showTags: App.view.showTags });
   /**
+   * Copie de l'état de l'onglet actif, à garder quand on le quitte.
    * Appelle : aucune
    * Appelée par : Tabs.open(), Tabs.stateOf(), Tabs.switchTo()
    */
   const snapshot = () => { const s = {}; for (const f of FIELDS) s[f] = App[f]; return s; };
   /**
+   * Remet en place l'état gardé d'un onglet et recalcule son planning.
    * Appelle : recompute()
    * Appelée par : Tabs.close(), Tabs.switchTo()
    */
   const restore = s => { for (const f of FIELDS) App[f] = s[f]; recompute(); };
   /**
+   * Onglet à partir de son numéro.
    * Appelle : aucune
    * Appelée par : Tabs.close(), Tabs.open(), Tabs.switchTo()
    */
   const tabOf = uid => list.find(x => x.uid === uid);
   /**
+   * État d'un onglet, actif ou en attente.
    * Appelle : Tabs.snapshot()
    * Appelée par : Tabs.all(), Tabs.anyDirty(), Tabs.close(), Tabs.paint()
    */
   const stateOf = tab => (tab.uid === active ? snapshot() : tab.state);
 
   /**
+   * Crée le premier onglet, au lancement.
    * Appelle : Tabs.newKey()
    * Appelée par : init()
    */
@@ -54,16 +61,19 @@ const Tabs = (() => {
     list = [{ uid: 1, state: null }];
   }
   /**
+   * Nombre d'onglets ouverts.
    * Appelle : aucune
    * Appelée par : aucune dans le code (point d'entrée ou appel dynamique)
    */
   const count = () => list.length;
   /**
+   * Peut-on ouvrir un onglet de plus ?
    * Appelle : aucune
    * Appelée par : confirmOpen(), Tabs.open()
    */
   const canOpen = () => list.length < MAX;
   /**
+   * Un onglet au moins a-t-il des changements non enregistrés ?
    * Appelle : Tabs.stateOf()
    * Appelée par : init()
    */
@@ -117,6 +127,7 @@ const Tabs = (() => {
   }
 
   /**
+   * Passe à un autre onglet ; la fiche ouverte est fermée sans enregistrer.
    * Appelle : announce(), Editor.close(), render(), t(), Tabs.restore(), Tabs.snapshot(), Tabs.tabOf()
    * Appelée par : action « tabSwitch »
    */
@@ -133,6 +144,7 @@ const Tabs = (() => {
   }
 
   /**
+   * Ferme un onglet, après confirmation s'il a des changements non enregistrés.
    * Appelle : 15 fonctions
    * Appelée par : action « tabClose »
    */
@@ -186,11 +198,13 @@ const Tabs = (() => {
 })();
 
 /**
+ * Passe à l'onglet choisi.
  * Appelle : Tabs.switchTo()
  * Appelée par : l'événement « tabSwitch » (table ACTIONS)
  */
 action('tabSwitch', arg => Tabs.switchTo(Number(arg)));
 /**
+ * Ferme l'onglet choisi.
  * Appelle : Tabs.close()
  * Appelée par : l'événement « tabClose » (table ACTIONS)
  */

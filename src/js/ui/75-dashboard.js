@@ -5,6 +5,7 @@
 const Dash = { unit: 'week', showValues: false, showCostValues: false, showEvcValues: false, ongoing: false, sort: { key: 'order', dir: 1 }, baseline: '', tab: 'summary' };
 
 /**
+ * Nombre entier suivi de « % », selon la langue.
  * Appelle : I18n.number()
  * Appelée par : (initialisation de 75-dashboard.js), curveTable(), paintDashboard(), PCT_CHART.desc()
  */
@@ -157,6 +158,7 @@ function curveTable(curve, o = {}) {
 }
 
 /**
+ * Lignes du tableau de suivi : une par tâche ou jalon, avec ses écarts.
  * Appelle : Dates.parse(), Dates.todayDn(), Metrics.deviation(), Metrics.status()
  * Appelée par : trackingTable()
  */
@@ -172,12 +174,14 @@ function trackingRows() {
   });
 }
 /**
+ * Écart en jours, précédé de son signe.
  * Appelle : aucune
  * Appelée par : reportSections(), trackingTable()
  */
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' j';
 
 /**
+ * Tableau de suivi, trié selon la colonne choisie.
  * Appelle : Dates.parse(), h(), I18n.shortDate(), signed(), t(), trackingRows()
  * Appelée par : paintDashboard()
  */
@@ -220,6 +224,7 @@ function dashTabs() {
 }
 
 /**
+ * Remplit le tableau de bord avec l'onglet choisi.
  * Appelle : 15 fonctions
  * Appelée par : dashboardWindow(), repaintDashboard()
  */
@@ -263,6 +268,7 @@ function paintDashboard(body) {
 }
 
 /**
+ * Ouvre le tableau de bord ; une baseline supprimée entre-temps n'est plus comparée.
  * Appelle : Dialog.open(), h(), paintDashboard(), t()
  * Appelée par : action « openDashboard », repaintDashboard()
  */
@@ -276,6 +282,7 @@ function dashboardWindow() {
 }
 
 /**
+ * Réaffiche le tableau de bord s'il est ouvert, puis place le focus sur l'élément focusSel.
  * Appelle : dashboardWindow(), paintDashboard()
  * Appelée par : 15 fonctions (usage général)
  */
@@ -286,6 +293,7 @@ function repaintDashboard(focusSel) {
   if (el) el.focus();
 }
 /**
+ * Change d'onglet ; un nom inconnu donne la synthèse.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashTab » (table ACTIONS)
  */
@@ -298,31 +306,37 @@ document.addEventListener('keydown', ev => {
   ACTIONS.dashTab(tabs[(at + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]);
 });
 /**
+ * Change l'échelle des courbes : semaine ou mois.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashUnit » (table ACTIONS)
  */
 action('dashUnit', (arg, el) => { Dash.unit = el.value === 'month' ? 'month' : 'week'; repaintDashboard('#' + (el.name === 'evc-unit' ? 'evc-' : 'sc-') + Dash.unit); });
 /**
+ * Compte ou non les tâches en cours dans la courbe des coûts.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashOngoing » (table ACTIONS)
  */
 action('dashOngoing', (arg, el) => { Dash.ongoing = el.checked; repaintDashboard('#bud-ongoing'); });
 /**
+ * Montre ou cache le tableau de valeurs de la courbe des coûts.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashCostValues » (table ACTIONS)
  */
 action('dashCostValues', () => { Dash.showCostValues = !Dash.showCostValues; repaintDashboard('[data-click="dashCostValues"]'); });
 /**
+ * Montre ou cache le tableau de valeurs de la courbe.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashValues » (table ACTIONS)
  */
 action('dashValues', () => { Dash.showValues = !Dash.showValues; repaintDashboard('[data-click="dashValues"]'); });
 /**
+ * Change la baseline de comparaison.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashBaseline » (table ACTIONS)
  */
 action('dashBaseline', (arg, el) => { Dash.baseline = el.value; repaintDashboard('#dash-bl'); });
 /**
+ * Trie le tableau de suivi ; une seconde demande sur la même colonne inverse l'ordre.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashSort » (table ACTIONS)
  */

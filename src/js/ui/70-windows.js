@@ -1,6 +1,7 @@
 /* Fenêtres de gestion : projet (EF-48), ressources (EF-24, EF-25), catégories (EF-27, EF-28). */
 
 /**
+ * Fenêtre du projet : nom, description, emoji et réglages.
  * Appelle : $(), Budget.format(), Budget.parse(), Budget.toInput(), commit(), Dialog.open(), h(), I18n.getLang(),
  *   Money.field(), Money.masked(), t()
  * Appelée par : action « editProject »
@@ -112,6 +113,7 @@ function nameError(list, id, value, label) {
 }
 
 /**
+ * Fenêtre des ressources, en tableau modifiable.
  * Appelle : clear(), Dialog.open(), h(), profileSelect(), Rates.inUse(), rateTodayNode(), safeColor(), t()
  * Appelée par : action « openResources », action « resAdd », action « resDelete », action « resField »,
  *   profilesWindow(), refreshRateViews(), resourceSheet()
@@ -152,6 +154,7 @@ function resourcesWindow() {
 }
 
 /**
+ * Modifie un champ d'une ressource, ou affiche pourquoi la saisie est refusée ; arg vaut « identifiant:champ ».
  * Appelle : $(), announce(), commit(), nameError(), resById(), resourcesWindow(), t()
  * Appelée par : l'événement « resField » (table ACTIONS)
  */
@@ -180,6 +183,7 @@ action('resField', (arg, el) => {
 });
 
 /**
+ * Ajoute une ressource, avec un nom libre et une couleur non utilisée si possible.
  * Appelle : commit(), Dialog.message(), nameError(), resById(), resourcesWindow(), t()
  * Appelée par : l'événement « resAdd » (table ACTIONS)
  */
@@ -197,6 +201,7 @@ action('resAdd', () => {
 });
 
 /**
+ * Supprime une ressource après confirmation, qui dit combien de tâches l'utilisent.
  * Appelle : commit(), Dialog.confirm(), resById(), resourcesWindow(), t()
  * Appelée par : l'événement « resDelete » (table ACTIONS)
  */
@@ -214,6 +219,7 @@ action('resDelete', async id => {
 });
 
 /**
+ * Fenêtre des catégories, en tableau modifiable.
  * Appelle : clear(), Dialog.open(), h(), safeColor(), t()
  * Appelée par : action « catAdd », action « catDelete », action « catField », action « openCategories »
  */
@@ -246,6 +252,7 @@ function categoriesWindow() {
 }
 
 /**
+ * Modifie un champ d'une catégorie, ou affiche pourquoi la saisie est refusée ; arg vaut « identifiant:champ ».
  * Appelle : $(), announce(), catById(), categoriesWindow(), commit(), nameError(), t()
  * Appelée par : l'événement « catField » (table ACTIONS)
  */
@@ -264,6 +271,7 @@ action('catField', (arg, el) => {
 });
 
 /**
+ * Ajoute une catégorie, avec un nom libre et une couleur de la palette.
  * Appelle : catById(), categoriesWindow(), commit(), Dialog.message(), nameError(), t()
  * Appelée par : l'événement « catAdd » (table ACTIONS)
  */
@@ -279,6 +287,7 @@ action('catAdd', () => {
 });
 
 /**
+ * Supprime une catégorie après confirmation ; la dernière ne peut pas l'être.
  * Appelle : catById(), categoriesWindow(), commit(), Dialog.confirm(), Dialog.message(), t()
  * Appelée par : l'événement « catDelete » (table ACTIONS)
  */
@@ -300,6 +309,7 @@ action('catDelete', async id => {
 let resolveState = null;
 
 /**
+ * Phrase décrivant une proposition de résolution de conflit.
  * Appelle : Dates.parse(), I18n.date(), resById(), t()
  * Appelée par : paintResolve()
  */
@@ -314,6 +324,7 @@ function optionLabel(o) {
   }
 }
 /**
+ * Phrase décrivant l'effet simulé d'une proposition : conflits restants et décalage de la fin.
  * Appelle : t()
  * Appelée par : paintResolve()
  */
@@ -324,6 +335,7 @@ function impactLabel(a) {
 }
 
 /**
+ * Remplit la fenêtre « Résoudre les conflits » avec des propositions recalculées.
  * Appelle : alertMessages(), clear(), h(), impactLabel(), optionLabel(), Resolve.suggest(), t()
  * Appelée par : action « applyResolve », resolveWindow()
  */
@@ -348,6 +360,7 @@ function paintResolve(body) {
 }
 
 /**
+ * Ouvre la fenêtre « Résoudre les conflits ».
  * Appelle : Dialog.open(), h(), paintResolve(), t()
  * Appelée par : action « applyResolve », action « openResolve »
  */
@@ -360,6 +373,7 @@ function resolveWindow() {
 }
 
 /**
+ * Applique la proposition choisie ; arg vaut « conflit:option », ou « g:option » pour une proposition globale.
  * Appelle : announce(), commit(), paintResolve(), resolveWindow(), t()
  * Appelée par : l'événement « applyResolve » (table ACTIONS)
  */
@@ -406,11 +420,13 @@ function tagsWindow() {
   return Dialog.open({ title: t('tags.title'), body: [body], live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
 }
 /**
+ * Ouvre la fenêtre des étiquettes.
  * Appelle : tagsWindow()
  * Appelée par : l'événement « openTags » (table ACTIONS)
  */
 action('openTags', () => tagsWindow());
 /**
+ * Renomme une étiquette dans toutes les tâches, sans tenir compte de la casse.
  * Appelle : $(), announce(), commit(), t(), tagsWindow()
  * Appelée par : l'événement « tagRename » (table ACTIONS)
  */
@@ -429,6 +445,7 @@ action('tagRename', (old, el) => {
   tagsWindow.paint && tagsWindow.paint();
 });
 /**
+ * Retire une étiquette de toutes les tâches, après confirmation.
  * Appelle : commit(), Dialog.confirm(), t(), tagsWindow()
  * Appelée par : l'événement « tagDelete » (table ACTIONS)
  */
