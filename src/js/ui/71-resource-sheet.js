@@ -1,6 +1,7 @@
 /* Fiche de ressource (EF-26, EF-71) : avatar, rôle, capacité, absences, tâches et charge. */
 
 /**
+ * Initiales d'un nom (deux au plus), pour la pastille de la ressource.
  * Appelle : aucune
  * Appelée par : paintResourceSheet()
  */
@@ -18,6 +19,7 @@ function costCell(ac) {
 }
 
 /**
+ * Remplit la fiche d'une ressource, puis place le focus sur l'élément focusSel.
  * Appelle : 16 fonctions
  * Appelée par : action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity », refreshRateViews(),
  *   resourceSheet()
@@ -76,6 +78,7 @@ function paintResourceSheet(body, id, focusSel) {
 }
 
 /**
+ * Ouvre la fiche d'une ressource ; elle se ferme si la ressource disparaît.
  * Appelle : Dialog.open(), h(), paintResourceSheet(), resById(), resourcesWindow(), t()
  * Appelée par : action « openResourceSheet », action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity »,
  *   refreshRateViews()
@@ -92,17 +95,20 @@ function resourceSheet(id) {
 }
 
 /**
+ * Affiche et annonce une erreur dans la fiche, en plaçant le focus sur le champ fautif.
  * Appelle : $(), announce()
  * Appelée par : action « rsAbsAdd », action « rsCapacity »
  */
 function rsError(msg, focusId) { const e = $('rs-err'); e.textContent = msg; e.hidden = false; announce(msg); if (focusId) $(focusId).focus(); }
 
 /**
+ * Ouvre la fiche d'une ressource.
  * Appelle : resourceSheet()
  * Appelée par : l'événement « openResourceSheet » (table ACTIONS)
  */
 action('openResourceSheet', id => resourceSheet(id));
 /**
+ * Change la capacité d'une ressource ; refus si une tâche l'emploie déjà davantage.
  * Appelle : commit(), paintResourceSheet(), resourceSheet(), rsError(), t()
  * Appelée par : l'événement « rsCapacity » (table ACTIONS)
  */
@@ -115,6 +121,7 @@ action('rsCapacity', (id, el) => {
   paintResourceSheet(resourceSheet.body, id, '#rs-cap');
 });
 /**
+ * Ajoute une absence à la ressource, après contrôle des dates.
  * Appelle : $(), announce(), clone(), commit(), Dates.parse(), Journal.calc(), paintResourceSheet(), resById(),
  *   resourceSheet(), rsError(), Schedule.compute(), t()
  * Appelée par : l'événement « rsAbsAdd » (table ACTIONS)
@@ -133,6 +140,7 @@ action('rsAbsAdd', id => {
   paintResourceSheet(resourceSheet.body, id, '#rs-from');
 });
 /**
+ * Supprime une absence.
  * Appelle : commit(), paintResourceSheet(), resourceSheet()
  * Appelée par : l'événement « rsAbsRemove » (table ACTIONS)
  */

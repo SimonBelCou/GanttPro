@@ -24,6 +24,7 @@ function costScale(all) {
  */
 const budgetTile = (label, ...value) => h('div', { class: 'tile' }, h('dt', { text: label }), h('dd', {}, value));
 /**
+ * Cellule de tableau contenant un montant.
  * Appelle : h(), Money.node()
  * Appelée par : paintBudget(), paintEvmCurves(), paintRatesCost()
  */
@@ -47,6 +48,7 @@ const moneyAxis = scale => ({
 const rateCostCell = c => h('td', { class: 'num' }, Money.node(c.cents), c.unrated ? h('span', { class: 'hint', text: ` (${t(c.cents ? 'rt.partialRow' : 'rt.noRate')})` }) : null);
 
 /**
+ * Remplit l'onglet Budget du tableau de bord.
  * Appelle : 19 fonctions
  * Appelée par : paintDashboard()
  */
@@ -125,6 +127,7 @@ function paintRatesCost(panel, tot) {
 const LIGHT_MARK = { green: '●', orange: '▲', red: '■', none: '○' }; // forme + texte : la couleur ne porte jamais seule le sens
 
 /**
+ * Indice avec deux décimales, ou « non calculable ».
  * Appelle : I18n.number(), t()
  * Appelée par : cpiSpiDiagram(), paintEvm()
  */
@@ -133,6 +136,7 @@ function ratioText(r) {
 }
 
 /**
+ * Tuile d'un indicateur de valeur acquise, avec son voyant en forme et en texte.
  * Appelle : h(), t()
  * Appelée par : paintEvm()
  */
@@ -148,6 +152,7 @@ function evmTile(label, node, r) {
 }
 
 /**
+ * Diagramme plaçant le projet selon ses indices de coût et de délai.
  * Appelle : I18n.number(), ratioText(), svg(), t()
  * Appelée par : paintEvm()
  */
@@ -174,6 +179,7 @@ function cpiSpiDiagram(res) {
 }
 
 /**
+ * Remplit la section « Valeur acquise ».
  * Appelle : cpiSpiDiagram(), Dates.parse(), Dates.todayDn(), Evm.compute(), evmTile(), h(), I18n.date(),
  *   I18n.number(), Money.node(), ratioText(), t()
  * Appelée par : paintBudget()
@@ -266,12 +272,14 @@ function paintEvmCurves(panel, now) {
 }
 
 /**
+ * Montre ou cache le tableau de valeurs des courbes PV / EV / AC.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashEvcValues » (table ACTIONS)
  */
 action('dashEvcValues', () => { Dash.showEvcValues = !Dash.showEvcValues; repaintDashboard('[data-click="dashEvcValues"]'); });
 
 /**
+ * Enregistre un point de situation au jour courant.
  * Appelle : $(), announce(), commit(), Dates.parse(), Dates.todayDn(), Dialog.message(), Evm.compute(), Evm.point(),
  *   I18n.date(), repaintDashboard(), t()
  * Appelée par : l'événement « evmPointAdd » (table ACTIONS)
@@ -289,6 +297,7 @@ action('evmPointAdd', () => {
 });
 
 /**
+ * Supprime un point de situation.
  * Appelle : commit(), repaintDashboard()
  * Appelée par : l'événement « evmPointDelete » (table ACTIONS)
  */

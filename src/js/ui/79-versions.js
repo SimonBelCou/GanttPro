@@ -27,11 +27,13 @@ function versionsWindow() {
   return Dialog.open({ title: t('top.versions'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { versionsWindow.paint = null; });
 }
 /**
+ * Ouvre la fenêtre des versions.
  * Appelle : versionsWindow()
  * Appelée par : l'événement « openVersions » (table ACTIONS)
  */
 action('openVersions', () => versionsWindow());
 /**
+ * Enregistre l'état du projet comme version, dans le projet lui-même.
  * Appelle : $(), announce(), commit(), Model.serialize(), t(), versionsWindow()
  * Appelée par : l'événement « verSave » (table ACTIONS)
  */
@@ -47,6 +49,8 @@ action('verSave', () => {
   versionsWindow.paint && versionsWindow.paint('#ver-name');
 });
 /**
+ * Remet le projet dans l'état d'une version, après confirmation ; son contenu est contrôlé comme un fichier
+ * importé.
  * Appelle : announce(), clearSelection(), commit(), Dialog.confirm(), Dialog.message(), Editor.close(),
  *   Journal.failure(), Model.sanitize(), render(), t(), versionsWindow()
  * Appelée par : l'événement « verRestore » (table ACTIONS)
@@ -68,6 +72,7 @@ action('verRestore', async id => {
   versionsWindow.paint && versionsWindow.paint();
 });
 /**
+ * Supprime une version, après confirmation.
  * Appelle : commit(), Dialog.confirm(), t(), versionsWindow()
  * Appelée par : l'événement « verDelete » (table ACTIONS)
  */

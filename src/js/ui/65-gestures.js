@@ -5,6 +5,7 @@
 const Gesture = { g: null, suppressClick: false };
 
 /**
+ * Message bref en bas de l'écran, annoncé aux lecteurs d'écran, avec un bouton « Annuler » en option.
  * Appelle : $(), announce(), clear(), h(), t()
  * Appelée par : action « blCapture », action « blField », action « repCopy », doExport(), Editor.save(),
  *   enableAutosave(), finishGesture(), homeSave(), initGestures(), Journal.exportFile(), saveAsTemplate(),
@@ -21,12 +22,14 @@ function toast(text, undoable) {
   toast.timer = setTimeout(() => { box.hidden = true; }, 8000);
 }
 /**
+ * Annule le dernier changement depuis le message.
  * Appelle : $()
  * Appelée par : l'événement « toastUndo » (table ACTIONS)
  */
 action('toastUndo', () => { $('toast').hidden = true; ACTIONS.undo(); });
 
 /**
+ * Infobulle qui suit le pointeur pendant un geste.
  * Appelle : $(), clear(), h()
  * Appelée par : moveGesture()
  */
@@ -38,6 +41,7 @@ function gestureTip(text, x, y) {
 }
 
 /**
+ * Termine un geste et retire ses repères visuels, sans rien modifier.
  * Appelle : $(), announce(), t()
  * Appelée par : finishGesture(), initGestures()
  */
@@ -72,6 +76,7 @@ function ensureHandles(el) {
 }
 
 /**
+ * Type de lien selon les extrémités reliées : fin ou début de chaque tâche.
  * Appelle : aucune
  * Appelée par : finishGesture(), moveGesture()
  */
@@ -94,6 +99,7 @@ function linkError(predId, succId) {
 }
 
 /**
+ * Commence un geste de glisser et crée son repère visuel.
  * Appelle : ensureHandles(), moveGesture(), svg()
  * Appelée par : initGestures()
  */
@@ -118,6 +124,7 @@ function startGesture(g, ev) {
 }
 
 /**
+ * Suit le pointeur pendant un geste : repère, infobulle et valeur visée.
  * Appelle : Dates.toISO(), gestureTip(), I18n.date(), linkType(), t()
  * Appelée par : initGestures(), startGesture()
  */
@@ -161,6 +168,7 @@ function moveGesture(ev) {
 }
 
 /**
+ * Applique le geste au relâchement, si sa valeur est valable.
  * Appelle : clone(), commit(), Dates.parse(), endGesture(), I18n.shortDate(), Journal.calc(), linkError(),
  *   linkType(), Schedule.compute(), t(), toast()
  * Appelée par : initGestures()
@@ -193,6 +201,7 @@ function finishGesture() {
 }
 
 /**
+ * Installe les gestes du Gantt : déplacer, étirer, avancer, relier.
  * Appelle : $(), endGesture(), ensureHandles(), finishGesture(), moveGesture(), startGesture(), t(), taskById(),
  *   toast()
  * Appelée par : init()

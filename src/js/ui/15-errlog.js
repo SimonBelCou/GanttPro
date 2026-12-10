@@ -26,6 +26,7 @@ const Journal = (() => {
   let lines = [], sid = '00000000', busy = false, lastBanner = -Infinity, box = null, opener = null;
 
   /**
+   * L'utilisateur a-t-il choisi de conserver le journal d'erreurs ?
    * Appelle : Settings.get()
    * Appelée par : Journal.init(), Journal.save(), openSettings()
    */
@@ -259,6 +260,7 @@ const Journal = (() => {
   }
 
   /**
+   * Nombre de lignes du journal.
    * Appelle : aucune
    * Appelée par : openSettings()
    */

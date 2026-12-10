@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eLGuFtIqIEWJ2tMJoWeQ0soLhikypiGb0hIbKk3Dpbg='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cpwp+PLnbiSSKwSaYqNfR87IOgst3I0dWyGIrx8FCys='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -5977,6 +5977,8 @@ function h(tag, attrs = {}, ...children) {
 }
 
 /**
+ * Ajoute des enfants à un élément : nœuds, textes ou listes. null, undefined et false sont ignorés ; un texte
+ * entre toujours comme texte, jamais comme HTML.
  * Appelle : aucune
  * Appelée par : h()
  */
@@ -6066,6 +6068,8 @@ function announce(msg) {
 /** Thème par défaut : clair (le thème « système » reste un choix dans les réglages). */
 const DEFAULT_THEME = 'light';
 /**
+ * Préférences de l'utilisateur, gardées dans le stockage du navigateur. Liste blanche de clés et de valeurs.
+ *
  * Appelle : aucune
  * Appelée par : 41-money.js, 50-render.js, 55-tooltip.js, 85-library.js, 87-settings.js, 99-main.js, Journal,
  *   Recovery
@@ -6075,6 +6079,7 @@ const Settings = (() => {
   const ALLOWED = { theme: ['system', 'light', 'dark'], lang: ['fr', 'en'], autosave: ['on', 'off'], recprotect: ['on', 'off'], noticed: ['yes'], mask: ['on', 'off'], tips: ['on', 'off'], errlog: ['on', 'off'] };
 
   /**
+   * Préférence enregistrée, ou null si elle manque, n'est pas permise ou si le stockage est refusé.
    * Appelle : aucune
    * Appelée par : action « toggleTheme », applyShortcutTips(), applyTheme(), init(), Journal.keeping(),
    *   openSettings(), Recovery.enabled(), Recovery.protectedMode(), renderTopbar(), storageNotice()
@@ -6086,6 +6091,7 @@ const Settings = (() => {
     } catch { return null; }
   }
   /**
+   * Enregistre une préférence permise ; renvoie false si elle est refusée.
    * Appelle : aucune
    * Appelée par : action « toggleMask », action « toggleTheme », enableAutosave(), Journal.setKeep(), openSettings(),
    *   setLanguage(), storageNotice()
@@ -6121,6 +6127,7 @@ const Store = (() => {
   const SPACES = { lib: 'ganttpro.lib.', rec: 'ganttpro.rec.', log: 'ganttpro.log.' };
   const KEY_RE = /^[a-z0-9-]{1,40}$/;
   /**
+   * Nom complet d'une clé de stockage ; lève une erreur si l'espace ou la clé n'est pas permis.
    * Appelle : aucune
    * Appelée par : Store.read(), Store.remove(), Store.write()
    */
@@ -6140,6 +6147,7 @@ const Store = (() => {
     }
   }
   /**
+   * Texte enregistré sous une clé, ou null s'il manque ou si le stockage est refusé.
    * Appelle : Store.full()
    * Appelée par : Journal.init(), Library.index(), Library.load(), openLibrary(), Recovery.found()
    */
@@ -6147,6 +6155,7 @@ const Store = (() => {
     try { return window.localStorage.getItem(full(space, key)); } catch { return null; }
   }
   /**
+   * Efface une clé ; renvoie false si le stockage est refusé.
    * Appelle : Store.full()
    * Appelée par : Journal.clearAll(), Journal.setKeep(), Library.put(), Library.remove(), openLibrary(),
    *   openSettings(), Recovery.clearAllCopies(), Recovery.drop()
@@ -6185,6 +6194,7 @@ const Store = (() => {
     return n;
   }
   /**
+   * Le stockage du navigateur fonctionne-t-il ? Essai réel d'écriture.
    * Appelle : aucune
    * Appelée par : enableAutosave(), Journal.setKeep(), storageNotice()
    */
@@ -6201,6 +6211,7 @@ const Store = (() => {
 const HomeLink = (() => {
   const KEYS = { project: 'gantt_project', saved: 'gantt_saved_project', home: 'gantt_home_url' };
   /**
+   * Valeur transmise par une page d'accueil dans la mémoire de session, ou null.
    * Appelle : aucune
    * Appelée par : HomeLink.homeUrl(), HomeLink.takeProject()
    */
@@ -6216,6 +6227,8 @@ const HomeLink = (() => {
     return v;
   }
   /**
+   * Enregistre le projet dans la mémoire de session, pour la page d'accueil : « ok », « full » (plus de place) ou «
+   * off » (refusé).
    * Appelle : aucune
    * Appelée par : homeSave()
    */
@@ -6272,6 +6285,7 @@ const Journal = (() => {
   let lines = [], sid = '00000000', busy = false, lastBanner = -Infinity, box = null, opener = null;
 
   /**
+   * L'utilisateur a-t-il choisi de conserver le journal d'erreurs ?
    * Appelle : Settings.get()
    * Appelée par : Journal.init(), Journal.save(), openSettings()
    */
@@ -6505,6 +6519,7 @@ const Journal = (() => {
   }
 
   /**
+   * Nombre de lignes du journal.
    * Appelle : aucune
    * Appelée par : openSettings()
    */
@@ -6520,12 +6535,14 @@ const Journal = (() => {
 const ACTIONS = Object.create(null);
 
 /**
+ * Déclare l'action déclenchée par data-click, data-change, data-input ou data-submit.
  * Appelle : aucune
  * Appelée par : (initialisation de Editor), Editor
  */
 function action(name, fn) { ACTIONS[name] = fn; }
 
 /**
+ * Lance l'action de l'élément visé par un événement, sauf s'il est désactivé.
  * Appelle : aucune
  * Appelée par : initActions()
  */
@@ -6539,6 +6556,7 @@ function dispatch(kind, ev) {
 }
 
 /**
+ * Installe les écouteurs d'événements uniques de la page, dont Entrée et Espace sur les boutons non natifs.
  * Appelle : dispatch()
  * Appelée par : init()
  */
@@ -6793,6 +6811,7 @@ const App = {
 const UNDO_MAX = 50;
 
 /**
+ * Copie profonde de données JSON.
  * Appelle : aucune
  * Appelée par : 19 fonctions (usage général)
  */
@@ -6818,6 +6837,7 @@ function normalizeOrder(project) {
 }
 
 /**
+ * Recalcule le planning ; en cas d'échec, App.sched vaut null et l'erreur est affichée.
  * Appelle : Journal.calc(), Schedule.compute()
  * Appelée par : commit(), loadProject(), Tabs.restore(), undoStep()
  */
@@ -6852,6 +6872,7 @@ function commit(mutate) {
 }
 
 /**
+ * Remplace le projet ouvert et vide l'historique d'annulation.
  * Appelle : normalizeOrder(), recompute()
  * Appelée par : init(), Tabs.open(), Tabs.replace()
  */
@@ -6865,6 +6886,7 @@ function loadProject(project) {
 }
 
 /**
+ * Passe à l'état précédent (ou suivant) d'une pile à l'autre ; renvoie false si la pile est vide.
  * Appelle : clone(), Dialog.repaintLive(), Editor.close(), Editor.isOpen(), Editor.open(), recompute(),
  *   Recovery.touch(), render()
  * Appelée par : action « redo », action « undo »
@@ -6901,16 +6923,19 @@ const RenderIndex = (() => {
   };
 })();
 /**
+ * Tâche à partir de son identifiant, en temps constant pendant un affichage.
  * Appelle : RenderIndex.active(), RenderIndex.get()
  * Appelée par : 29 fonctions (usage général)
  */
 const taskById = id => (RenderIndex.active(App.project.tasks) ? RenderIndex.get(App.project.tasks, id) : App.project.tasks.find(t => t.id === id));
 /**
+ * Ressource à partir de son identifiant.
  * Appelle : aucune
  * Appelée par : 21 fonctions (usage général)
  */
 const resById = id => App.project.resources.find(r => r.id === id);
 /**
+ * Catégorie à partir de son identifiant.
  * Appelle : aucune
  * Appelée par : action « catAdd », action « catDelete », action « catField », buildPrintGantt(), ganttPng(),
  *   pasteInternal(), renderGantt()
@@ -6931,6 +6956,7 @@ function descendants(id, tasks = App.project.tasks) {
   return out;
 }
 /**
+ * Identifiants des récapitulatives au-dessus d'une tâche, de la plus proche à la plus haute.
  * Appelle : RenderIndex.active(), RenderIndex.get()
  * Appelée par : action « addTask », depthOk(), Editor.eligiblePreds(), Editor.validate(), ganttPng(),
  *   hierarchyChange(), linkError(), listRow(), topSelected(), visibleTasks()
@@ -6973,12 +6999,14 @@ function projectTagCount(tasks) { return new Set(tasks.flatMap(x => x.tags.map(g
 const Money = (() => {
   const DOTS = '••••';
   /**
+   * Symbole de la devise du projet.
    * Appelle : aucune
    * Appelée par : action « rlField », bulkWindow(), Editor.budgetEditor(), Editor.validate(), Money.opts(),
    *   rateLinesEditor(), sheetWizard()
    */
   const symbol = () => (App.project && App.project.currency) || '€';
   /**
+   * Les montants sont-ils masqués à l'écran ?
    * Appelle : aucune
    * Appelée par : action « rlAdd », action « rlField », action « rlRemove », action « rsOwnClear », bulkWindow(),
    *   Editor.budgetEditor(), Editor.validate(), editProjectWindow(), Money.node(), Money.text(), rateLinesEditor(),
@@ -6986,6 +7014,7 @@ const Money = (() => {
    */
   const masked = () => !!App.maskAmounts;
   /**
+   * Options d'écriture des montants : langue et devise.
    * Appelle : I18n.getLang(), Money.symbol()
    * Appelée par : Money.node(), Money.plain(), Money.text()
    */
@@ -8203,6 +8232,7 @@ const Tooltip = (() => {
   let current = null;
 
   /**
+   * Lignes de l'infobulle d'une tâche ; liste vide sans planning calculé.
    * Appelle : baselineTexts(), Dates.parse(), Dates.todayDn(), depsText(), durText(), I18n.date(), Metrics.pctOf(),
    *   Metrics.status(), resText(), shiftText(), t()
    * Appelée par : Tooltip.show()
@@ -8226,6 +8256,7 @@ const Tooltip = (() => {
   }
 
   /**
+   * Affiche l'infobulle d'une barre du Gantt.
    * Appelle : $(), Budget.amounts(), Budget.hasAmounts(), clear(), h(), Money.node(), t(), taskById(),
    *   Tooltip.lines()
    * Appelée par : Tooltip.init()
@@ -8252,6 +8283,7 @@ const Tooltip = (() => {
     current = el;
   }
   /**
+   * Affiche une infobulle de texte simple près d'un élément.
    * Appelle : $(), clear(), h()
    * Appelée par : Tooltip.init()
    */
@@ -8266,6 +8298,7 @@ const Tooltip = (() => {
     current = el;
   }
   /**
+   * Cache l'infobulle.
    * Appelle : $()
    * Appelée par : renderAll(), Tooltip.init()
    */
@@ -8275,12 +8308,14 @@ const Tooltip = (() => {
     current = null;
   }
   /**
+   * Barre, jalon ou récapitulative du Gantt visé par un événement.
    * Appelle : aucune
    * Appelée par : Tooltip.init()
    */
   const target = ev => ev.target.closest && ev.target.closest('#gantt .bar, #gantt .ms[data-arg], #gantt .sbar');
 
   /**
+   * Installe l'infobulle du Gantt, au survol et au focus.
    * Appelle : Tooltip.hide(), Tooltip.show(), Tooltip.showText(), Tooltip.target()
    * Appelée par : init()
    */
@@ -8303,6 +8338,7 @@ const Tooltip = (() => {
  *  l'infobulle native du navigateur reprend le nom du bouton et son raccourci, d'après aria-keyshortcuts. */
 const KEY_NAMES = { Control: 'Ctrl', ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓' };
 /**
+ * Écrit le raccourci clavier des boutons dans leur infobulle, ou l'enlève selon le réglage.
  * Appelle : I18n.getLang(), Settings.get()
  * Appelée par : openSettings(), render()
  */
@@ -8843,6 +8879,7 @@ function duplicateBlock(p, id) {
 }
 
 /**
+ * Duplique la tâche choisie avec sa descendance, ou toute la sélection multiple.
  * Appelle : announce(), clone(), commit(), Dialog.message(), duplicateBlock(), Editor.close(), Journal.calc(),
  *   render(), Schedule.compute(), t(), taskById()
  * Appelée par : l'événement « duplicateTask » (table ACTIONS)
@@ -8891,6 +8928,7 @@ function nudge(dir, duration) {
 }
 
 /**
+ * Installe les raccourcis de la sélection, inactifs dans un champ ou une fenêtre.
  * Appelle : nudge()
  * Appelée par : init()
  */
@@ -9420,6 +9458,7 @@ function initListKeys() {
  * si une tâche refuse une valeur, rien n'est appliqué et le message liste les tâches en cause. */
 
 /**
+ * Duplique toutes les tâches choisies, ou aucune si la limite est dépassée.
  * Appelle : announce(), clone(), commit(), Dialog.message(), duplicateBlock(), Journal.calc(), render(),
  *   Schedule.compute(), t(), taskById(), topSelected()
  * Appelée par : l'événement « duplicateSelection » (table ACTIONS)
@@ -9438,6 +9477,7 @@ action('duplicateSelection', () => {
 });
 
 /**
+ * Fenêtre de modification groupée des tâches et jalons choisis.
  * Appelle : 19 fonctions
  * Appelée par : action « bulkEdit »
  */
@@ -9532,6 +9572,7 @@ function bulkWindow() {
   });
 }
 /**
+ * Ouvre la modification groupée.
  * Appelle : bulkWindow()
  * Appelée par : l'événement « bulkEdit » (table ACTIONS)
  */
@@ -9545,6 +9586,7 @@ action('bulkEdit', () => bulkWindow());
 const Gesture = { g: null, suppressClick: false };
 
 /**
+ * Message bref en bas de l'écran, annoncé aux lecteurs d'écran, avec un bouton « Annuler » en option.
  * Appelle : $(), announce(), clear(), h(), t()
  * Appelée par : action « blCapture », action « blField », action « repCopy », doExport(), Editor.save(),
  *   enableAutosave(), finishGesture(), homeSave(), initGestures(), Journal.exportFile(), saveAsTemplate(),
@@ -9561,12 +9603,14 @@ function toast(text, undoable) {
   toast.timer = setTimeout(() => { box.hidden = true; }, 8000);
 }
 /**
+ * Annule le dernier changement depuis le message.
  * Appelle : $()
  * Appelée par : l'événement « toastUndo » (table ACTIONS)
  */
 action('toastUndo', () => { $('toast').hidden = true; ACTIONS.undo(); });
 
 /**
+ * Infobulle qui suit le pointeur pendant un geste.
  * Appelle : $(), clear(), h()
  * Appelée par : moveGesture()
  */
@@ -9578,6 +9622,7 @@ function gestureTip(text, x, y) {
 }
 
 /**
+ * Termine un geste et retire ses repères visuels, sans rien modifier.
  * Appelle : $(), announce(), t()
  * Appelée par : finishGesture(), initGestures()
  */
@@ -9612,6 +9657,7 @@ function ensureHandles(el) {
 }
 
 /**
+ * Type de lien selon les extrémités reliées : fin ou début de chaque tâche.
  * Appelle : aucune
  * Appelée par : finishGesture(), moveGesture()
  */
@@ -9634,6 +9680,7 @@ function linkError(predId, succId) {
 }
 
 /**
+ * Commence un geste de glisser et crée son repère visuel.
  * Appelle : ensureHandles(), moveGesture(), svg()
  * Appelée par : initGestures()
  */
@@ -9658,6 +9705,7 @@ function startGesture(g, ev) {
 }
 
 /**
+ * Suit le pointeur pendant un geste : repère, infobulle et valeur visée.
  * Appelle : Dates.toISO(), gestureTip(), I18n.date(), linkType(), t()
  * Appelée par : initGestures(), startGesture()
  */
@@ -9701,6 +9749,7 @@ function moveGesture(ev) {
 }
 
 /**
+ * Applique le geste au relâchement, si sa valeur est valable.
  * Appelle : clone(), commit(), Dates.parse(), endGesture(), I18n.shortDate(), Journal.calc(), linkError(),
  *   linkType(), Schedule.compute(), t(), toast()
  * Appelée par : initGestures()
@@ -9733,6 +9782,7 @@ function finishGesture() {
 }
 
 /**
+ * Installe les gestes du Gantt : déplacer, étirer, avancer, relier.
  * Appelle : $(), endGesture(), ensureHandles(), finishGesture(), moveGesture(), startGesture(), t(), taskById(),
  *   toast()
  * Appelée par : init()
@@ -9798,6 +9848,7 @@ App.full = false;   // plein écran du Gantt
 App.legendOpen = true; // légende dépliée en plein écran (dans la vue normale, elle l'est toujours)
 
 /**
+ * Largeurs minimale et maximale de la liste, pour laisser de la place au Gantt.
  * Appelle : $()
  * Appelée par : setListWidth(), updateSplitterValue()
  */
@@ -9807,6 +9858,7 @@ function listBounds() {
 }
 
 /**
+ * Applique la largeur choisie de la liste.
  * Appelle : $()
  * Appelée par : refreshLayout(), setListWidth()
  */
@@ -9832,6 +9884,7 @@ function updateSplitterValue() {
 }
 
 /**
+ * Change la largeur de la liste, bornée ; null revient à l'automatique.
  * Appelle : applyListWidth(), listBounds(), updateSplitterValue()
  * Appelée par : initLayout()
  */
@@ -9843,6 +9896,7 @@ function setListWidth(w) {
 }
 
 /**
+ * Fige les premières colonnes de la liste pendant le défilement horizontal.
  * Appelle : $()
  * Appelée par : action « freezeCols », action « resetColumns », applyColWidths(), bindColumnHandles(),
  *   refreshLayout()
@@ -9892,11 +9946,13 @@ function refreshLayout() {
 }
 
 /**
+ * Choisit le nombre de colonnes figées.
  * Appelle : applyFreeze()
  * Appelée par : l'événement « freezeCols » (table ACTIONS)
  */
 action('freezeCols', (arg, el) => { App.freeze = Number(el.value) || 0; applyFreeze(); });
 /**
+ * Rétablit les largeurs de colonnes par défaut.
  * Appelle : announce(), applyColWidths(), applyFreeze(), t()
  * Appelée par : l'événement « resetColumns » (table ACTIONS)
  */
@@ -9914,6 +9970,7 @@ function applyLegendState() {
   scheduleScrollStops();
 }
 /**
+ * Replie ou déplie la légende ; en plein écran seulement.
  * Appelle : applyLegendState()
  * Appelée par : l'événement « toggleLegend » (table ACTIONS)
  */
@@ -9923,6 +9980,7 @@ action('toggleLegend', () => { if (!App.full) return; App.legendOpen = !App.lege
 const FULL_LOCKED = ['tabs', 'selbar', 'kpis', 'alerts', 'viewbar'];
 let fullScrollY = 0; // position de la page avant le plein écran, rendue à la sortie (petits écrans : la page défile)
 /**
+ * Passe le Gantt en plein écran ou en revient ; le reste de la page est alors inatteignable au clavier.
  * Appelle : $(), announce(), applyLegendState(), refreshLayout(), t(), updateSplitterValue()
  * Appelée par : action « toggleFull », initLayout()
  */
@@ -9944,6 +10002,7 @@ function setFull(on) {
   if (!on) window.scrollTo(0, fullScrollY);
 }
 /**
+ * Bascule le plein écran du Gantt.
  * Appelle : setFull()
  * Appelée par : l'événement « toggleFull » (table ACTIONS)
  */
@@ -10058,6 +10117,7 @@ function bindSeparator(sep, o) {
 }
 
 /**
+ * Installe les séparateurs réglables et le défilement commun de la liste et du Gantt.
  * Appelle : $(), bindSeparator(), Editor.isOpen(), legendHeight(), refreshLayout(), scheduleScrollStops(), setFull(),
  *   setLegendHeight(), setListWidth(), updateLegendSplitterValue(), updateSplitterValue()
  * Appelée par : init()
@@ -10558,6 +10618,7 @@ action('tagDelete', async name => {
  * il suit le masquage à l'écran (saisie désactivée) et la case « Inclure les montants » des fichiers. */
 
 /**
+ * Nombre de jours-personne affiché, à partir de centièmes.
  * Appelle : I18n.number(), t()
  * Appelée par : Editor.assignEditor(), paintRatesCost(), paintResourceSheet()
  */
@@ -10645,6 +10706,7 @@ function rateLinesEditor(kind, id, label) {
 }
 
 /**
+ * Affiche une erreur de saisie de taux, l'annonce et remet le focus sur le champ.
  * Appelle : $(), announce()
  * Appelée par : action « rlField », rlApply()
  */
@@ -10672,6 +10734,7 @@ function rlApply(kind, id, key, lines, focusEl) {
 }
 
 /**
+ * Modifie une ligne de taux, sauf si les montants sont masqués ; arg vaut « type:identifiant:rang:champ ».
  * Appelle : $(), Budget.format(), Budget.parse(), Dates.parse(), I18n.getLang(), Money.masked(), Money.symbol(),
  *   rateOwner(), refreshRateViews(), rlApply(), rlError(), t()
  * Appelée par : l'événement « rlField » (table ACTIONS)
@@ -10700,6 +10763,7 @@ action('rlField', (arg, el) => {
 });
 
 /**
+ * Ajoute une ligne de taux, datée d'un jour libre et au dernier taux connu.
  * Appelle : $(), Dates.todayDn(), Dates.toISO(), Money.masked(), rateOwner(), refreshRateViews(), rlApply()
  * Appelée par : l'événement « rlAdd » (table ACTIONS)
  */
@@ -10720,6 +10784,7 @@ action('rlAdd', arg => {
 });
 
 /**
+ * Supprime une ligne de taux.
  * Appelle : commit(), Money.masked(), rateOwner(), refreshRateViews()
  * Appelée par : l'événement « rlRemove » (table ACTIONS)
  */
@@ -10735,6 +10800,7 @@ action('rlRemove', arg => {
 /* ---------- Fenêtre « Profils de coût » (EF-147) ---------- */
 
 /**
+ * Fenêtre des profils de coût.
  * Appelle : $(), clear(), Dialog.open(), h(), rateLinesEditor(), resourcesWindow(), t()
  * Appelée par : action « openProfiles », refreshRateViews()
  */
@@ -10770,12 +10836,14 @@ function profilesWindow() {
 }
 
 /**
+ * Ouvre la fenêtre des profils de coût.
  * Appelle : profilesWindow()
  * Appelée par : l'événement « openProfiles » (table ACTIONS)
  */
 action('openProfiles', () => profilesWindow());
 
 /**
+ * Ajoute un profil de coût, avec un nom libre.
  * Appelle : $(), commit(), Dialog.message(), nameError(), refreshRateViews(), t()
  * Appelée par : l'événement « profAdd » (table ACTIONS)
  */
@@ -10791,6 +10859,7 @@ action('profAdd', () => {
 });
 
 /**
+ * Renomme un profil de coût, ou affiche pourquoi c'est refusé.
  * Appelle : $(), announce(), commit(), nameError(), refreshRateViews(), t()
  * Appelée par : l'événement « profName » (table ACTIONS)
  */
@@ -10804,6 +10873,7 @@ action('profName', (id, el) => {
 });
 
 /**
+ * Supprime un profil après confirmation ; les ressources qui l'utilisaient n'ont plus de profil.
  * Appelle : $(), commit(), Dialog.confirm(), focusSettled(), refreshRateViews(), t()
  * Appelée par : l'événement « profDelete » (table ACTIONS)
  */
@@ -10833,6 +10903,7 @@ function profileSelect(r, idAttr) {
 }
 
 /**
+ * Change le profil de coût d'une ressource.
  * Appelle : commit(), refreshRateViews(), resById()
  * Appelée par : l'événement « resProfile » (table ACTIONS)
  */
@@ -10847,6 +10918,7 @@ action('resProfile', (id, el) => {
 });
 
 /**
+ * Supprime les taux propres d'une ressource, sauf si les montants sont masqués.
  * Appelle : $(), commit(), Money.masked(), refreshRateViews(), resById()
  * Appelée par : l'événement « rsOwnClear » (table ACTIONS)
  */
@@ -10878,6 +10950,7 @@ function resourceCostSection(r, c) {
 /* Fiche de ressource (EF-26, EF-71) : avatar, rôle, capacité, absences, tâches et charge. */
 
 /**
+ * Initiales d'un nom (deux au plus), pour la pastille de la ressource.
  * Appelle : aucune
  * Appelée par : paintResourceSheet()
  */
@@ -10895,6 +10968,7 @@ function costCell(ac) {
 }
 
 /**
+ * Remplit la fiche d'une ressource, puis place le focus sur l'élément focusSel.
  * Appelle : 16 fonctions
  * Appelée par : action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity », refreshRateViews(),
  *   resourceSheet()
@@ -10953,6 +11027,7 @@ function paintResourceSheet(body, id, focusSel) {
 }
 
 /**
+ * Ouvre la fiche d'une ressource ; elle se ferme si la ressource disparaît.
  * Appelle : Dialog.open(), h(), paintResourceSheet(), resById(), resourcesWindow(), t()
  * Appelée par : action « openResourceSheet », action « rsAbsAdd », action « rsAbsRemove », action « rsCapacity »,
  *   refreshRateViews()
@@ -10969,17 +11044,20 @@ function resourceSheet(id) {
 }
 
 /**
+ * Affiche et annonce une erreur dans la fiche, en plaçant le focus sur le champ fautif.
  * Appelle : $(), announce()
  * Appelée par : action « rsAbsAdd », action « rsCapacity »
  */
 function rsError(msg, focusId) { const e = $('rs-err'); e.textContent = msg; e.hidden = false; announce(msg); if (focusId) $(focusId).focus(); }
 
 /**
+ * Ouvre la fiche d'une ressource.
  * Appelle : resourceSheet()
  * Appelée par : l'événement « openResourceSheet » (table ACTIONS)
  */
 action('openResourceSheet', id => resourceSheet(id));
 /**
+ * Change la capacité d'une ressource ; refus si une tâche l'emploie déjà davantage.
  * Appelle : commit(), paintResourceSheet(), resourceSheet(), rsError(), t()
  * Appelée par : l'événement « rsCapacity » (table ACTIONS)
  */
@@ -10992,6 +11070,7 @@ action('rsCapacity', (id, el) => {
   paintResourceSheet(resourceSheet.body, id, '#rs-cap');
 });
 /**
+ * Ajoute une absence à la ressource, après contrôle des dates.
  * Appelle : $(), announce(), clone(), commit(), Dates.parse(), Journal.calc(), paintResourceSheet(), resById(),
  *   resourceSheet(), rsError(), Schedule.compute(), t()
  * Appelée par : l'événement « rsAbsAdd » (table ACTIONS)
@@ -11010,6 +11089,7 @@ action('rsAbsAdd', id => {
   paintResourceSheet(resourceSheet.body, id, '#rs-from');
 });
 /**
+ * Supprime une absence.
  * Appelle : commit(), paintResourceSheet(), resourceSheet()
  * Appelée par : l'événement « rsAbsRemove » (table ACTIONS)
  */
@@ -11025,12 +11105,14 @@ action('rsAbsRemove', arg => {
  * la suppression ; une baseline est la référence de la valeur acquise (RG-44). */
 
 /**
+ * Nombre de baselines affichées dans une vue (key vaut « shownOnGantt » ou « shownOnScurve »).
  * Appelle : aucune
  * Appelée par : captureBaseline(), shownText()
  */
 const shownCount = (p, key) => p.baselines.filter(b => b[key]).length;
 
 /**
+ * Baseline qui fige le planning actuel. Ne l'ajoute pas au projet.
  * Appelle : Dates.toISO(), shownCount()
  * Appelée par : action « blCapture »
  */
@@ -11050,12 +11132,14 @@ function captureBaseline(p, sched, name, color) {
 }
 
 /**
+ * Phrase indiquant combien de baselines sont affichées dans chaque vue.
  * Appelle : shownCount(), t()
  * Appelée par : action « blField », baselinesWindow()
  */
 const shownText = () => t('bl.shownHint', { gantt: shownCount(App.project, 'shownOnGantt'), scurve: shownCount(App.project, 'shownOnScurve') });
 
 /**
+ * Fenêtre des baselines.
  * Appelle : Budget.baselineBac(), Budget.totals(), clear(), Dates.todayDn(), Dialog.open(), Evm.reference(), h(),
  *   I18n.date(), Money.node(), safeColor(), shownText(), t()
  * Appelée par : action « blCapture », action « blDelete », action « blRef », action « openBaselines », action «
@@ -11102,6 +11186,7 @@ function baselinesWindow() {
 }
 
 /**
+ * Prend une nouvelle baseline du planning actuel.
  * Appelle : announce(), baselinesWindow(), captureBaseline(), commit(), Dialog.message(), t(), toast()
  * Appelée par : l'événement « blCapture » (table ACTIONS)
  */
@@ -11126,6 +11211,7 @@ action('blCapture', () => {
 });
 
 /**
+ * Modifie un champ d'une baseline, ou affiche pourquoi c'est refusé.
  * Appelle : $(), announce(), commit(), render(), shownText(), t(), toast()
  * Appelée par : l'événement « blField » (table ACTIONS)
  */
@@ -11160,6 +11246,7 @@ action('blField', (arg, el) => {
 
 // Référence de la valeur acquise (RG-44) : enregistrée dans le projet, annulable comme une modification.
 /**
+ * Choisit la baseline de référence de la valeur acquise.
  * Appelle : $(), baselinesWindow(), commit()
  * Appelée par : l'événement « blRef » (table ACTIONS)
  */
@@ -11170,6 +11257,7 @@ action('blRef', id => {
 });
 
 /**
+ * Supprime une baseline, après une confirmation renforcée pour l'initiale.
  * Appelle : baselinesWindow(), commit(), Dialog.confirm(), t()
  * Appelée par : l'événement « blDelete » (table ACTIONS)
  */
@@ -11192,6 +11280,7 @@ action('blDelete', async id => {
 const CalWin = { draft: null, month: null };
 
 /**
+ * Liste modifiable des jours chômés ou des jours travaillés exceptionnels.
  * Appelle : Dates.parse(), h(), I18n.date(), t()
  * Appelée par : paintCalendar()
  */
@@ -11214,6 +11303,7 @@ function calRangeList(kind) {
 }
 
 /**
+ * Aperçu d'un mois du calendrier en cours de réglage.
  * Appelle : Calendar.create(), Dates.mondayOf(), Dates.monthEnd(), Dates.ymd(), h(), I18n.dayName(),
  *   I18n.monthName(), t()
  * Appelée par : paintCalendar()
@@ -11250,6 +11340,7 @@ function calPreview() {
 }
 
 /**
+ * Remplit la fenêtre du calendrier, puis place le focus sur l'élément focusSel.
  * Appelle : calPreview(), calRangeList(), clear(), h(), I18n.dayName(), t()
  * Appelée par : calendarWindow(), repaintCal()
  */
@@ -11270,12 +11361,14 @@ function paintCalendar(body, focusSel) {
 }
 
 /**
+ * Affiche et annonce une erreur dans la fenêtre du calendrier.
  * Appelle : $(), announce()
  * Appelée par : action « calAdd », calendarWindow()
  */
 function calError(msg) { const e = $('cal-err'); e.textContent = msg; e.hidden = false; announce(msg); }
 
 /**
+ * Fenêtre du calendrier. Les réglages portent sur un brouillon, appliqué à l'enregistrement.
  * Appelle : 14 fonctions
  * Appelée par : action « openCalendar », repaintCal()
  */
@@ -11303,27 +11396,32 @@ function calendarWindow() {
 }
 
 /**
+ * Réaffiche la fenêtre du calendrier, si elle est ouverte.
  * Appelle : calendarWindow(), paintCalendar()
  * Appelée par : action « calAdd », action « calMonth », action « calRemove », action « calSet », action « calWeekday
  *   »
  */
 const repaintCal = sel => calendarWindow.body && paintCalendar(calendarWindow.body, sel);
 /**
+ * Ouvre la fenêtre du calendrier.
  * Appelle : calendarWindow()
  * Appelée par : l'événement « openCalendar » (table ACTIONS)
  */
 action('openCalendar', () => calendarWindow());
 /**
+ * Coche ou décoche un jour de la semaine de travail.
  * Appelle : repaintCal()
  * Appelée par : l'événement « calWeekday » (table ACTIONS)
  */
 action('calWeekday', (arg, el) => { CalWin.draft.workDays[Number(arg)] = el.checked ? 1 : 0; repaintCal('#cal-wd-' + arg); });
 /**
+ * Choisit le jeu de jours fériés.
  * Appelle : repaintCal()
  * Appelée par : l'événement « calSet » (table ACTIONS)
  */
 action('calSet', (arg, el) => { if (Calendar.HOLIDAY_SETS.includes(el.value)) CalWin.draft.holidays = el.value; repaintCal('#cal-set'); });
 /**
+ * Change le mois de l'aperçu.
  * Appelle : Dates.fromYMD(), Dates.ymd(), repaintCal()
  * Appelée par : l'événement « calMonth » (table ACTIONS)
  */
@@ -11333,11 +11431,13 @@ action('calMonth', dir => {
   repaintCal(`[data-click="calMonth"][data-arg="${dir}"]`);
 });
 /**
+ * Retire une période du calendrier.
  * Appelle : repaintCal()
  * Appelée par : l'événement « calRemove » (table ACTIONS)
  */
 action('calRemove', arg => { const [kind, i] = arg.split(':'); CalWin.draft[kind].splice(Number(i), 1); repaintCal(`[data-click="calAdd"][data-arg="${kind}"]`); });
 /**
+ * Ajoute une période au calendrier, après contrôle des dates.
  * Appelle : $(), calError(), Dates.monthStart(), Dates.parse(), repaintCal(), t()
  * Appelée par : l'événement « calAdd » (table ACTIONS)
  */
@@ -11357,12 +11457,14 @@ action('calAdd', kind => {
  * Le choix est enregistré dans le projet, annulable comme une modification ; l'identifiant et le nom sont obligatoires. */
 
 /**
+ * Nom affiché d'une colonne.
  * Appelle : t()
  * Appelée par : action « colMove », action « colShow », columnsWindow()
  */
 const columnName = k => t('col.' + k);
 
 /**
+ * Fenêtre de choix et d'ordre des colonnes de la liste.
  * Appelle : clear(), columnName(), Columns.layout(), Dialog.open(), h(), t()
  * Appelée par : action « colMove », action « colReset », action « colShow », action « openColumns »
  */
@@ -11399,12 +11501,14 @@ function columnsWindow() {
 }
 
 /**
+ * Ouvre la fenêtre des colonnes.
  * Appelle : columnsWindow()
  * Appelée par : l'événement « openColumns » (table ACTIONS)
  */
 action('openColumns', () => { columnsWindow(); });
 
 /**
+ * Montre ou cache une colonne.
  * Appelle : announce(), columnName(), Columns.effective(), Columns.toggle(), columnsWindow(), commit(), t()
  * Appelée par : l'événement « colShow » (table ACTIONS)
  */
@@ -11417,6 +11521,7 @@ action('colShow', (key, el) => {
 });
 
 /**
+ * Déplace une colonne d'un rang.
  * Appelle : announce(), columnName(), Columns.effective(), Columns.move(), columnsWindow(), commit(), t()
  * Appelée par : l'événement « colMove » (table ACTIONS)
  */
@@ -11433,6 +11538,7 @@ action('colMove', arg => {
 });
 
 /**
+ * Rétablit les colonnes par défaut.
  * Appelle : announce(), columnsWindow(), commit(), t()
  * Appelée par : l'événement « colReset » (table ACTIONS)
  */
@@ -11817,6 +11923,7 @@ function costScale(all) {
  */
 const budgetTile = (label, ...value) => h('div', { class: 'tile' }, h('dt', { text: label }), h('dd', {}, value));
 /**
+ * Cellule de tableau contenant un montant.
  * Appelle : h(), Money.node()
  * Appelée par : paintBudget(), paintEvmCurves(), paintRatesCost()
  */
@@ -11840,6 +11947,7 @@ const moneyAxis = scale => ({
 const rateCostCell = c => h('td', { class: 'num' }, Money.node(c.cents), c.unrated ? h('span', { class: 'hint', text: ` (${t(c.cents ? 'rt.partialRow' : 'rt.noRate')})` }) : null);
 
 /**
+ * Remplit l'onglet Budget du tableau de bord.
  * Appelle : 19 fonctions
  * Appelée par : paintDashboard()
  */
@@ -11918,6 +12026,7 @@ function paintRatesCost(panel, tot) {
 const LIGHT_MARK = { green: '●', orange: '▲', red: '■', none: '○' }; // forme + texte : la couleur ne porte jamais seule le sens
 
 /**
+ * Indice avec deux décimales, ou « non calculable ».
  * Appelle : I18n.number(), t()
  * Appelée par : cpiSpiDiagram(), paintEvm()
  */
@@ -11926,6 +12035,7 @@ function ratioText(r) {
 }
 
 /**
+ * Tuile d'un indicateur de valeur acquise, avec son voyant en forme et en texte.
  * Appelle : h(), t()
  * Appelée par : paintEvm()
  */
@@ -11941,6 +12051,7 @@ function evmTile(label, node, r) {
 }
 
 /**
+ * Diagramme plaçant le projet selon ses indices de coût et de délai.
  * Appelle : I18n.number(), ratioText(), svg(), t()
  * Appelée par : paintEvm()
  */
@@ -11967,6 +12078,7 @@ function cpiSpiDiagram(res) {
 }
 
 /**
+ * Remplit la section « Valeur acquise ».
  * Appelle : cpiSpiDiagram(), Dates.parse(), Dates.todayDn(), Evm.compute(), evmTile(), h(), I18n.date(),
  *   I18n.number(), Money.node(), ratioText(), t()
  * Appelée par : paintBudget()
@@ -12059,12 +12171,14 @@ function paintEvmCurves(panel, now) {
 }
 
 /**
+ * Montre ou cache le tableau de valeurs des courbes PV / EV / AC.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashEvcValues » (table ACTIONS)
  */
 action('dashEvcValues', () => { Dash.showEvcValues = !Dash.showEvcValues; repaintDashboard('[data-click="dashEvcValues"]'); });
 
 /**
+ * Enregistre un point de situation au jour courant.
  * Appelle : $(), announce(), commit(), Dates.parse(), Dates.todayDn(), Dialog.message(), Evm.compute(), Evm.point(),
  *   I18n.date(), repaintDashboard(), t()
  * Appelée par : l'événement « evmPointAdd » (table ACTIONS)
@@ -12082,6 +12196,7 @@ action('evmPointAdd', () => {
 });
 
 /**
+ * Supprime un point de situation.
  * Appelle : commit(), repaintDashboard()
  * Appelée par : l'événement « evmPointDelete » (table ACTIONS)
  */
@@ -12098,6 +12213,7 @@ action('evmPointDelete', id => {
 const Load = { unit: 'week', res: null, showValues: false };
 
 /**
+ * Périodes à afficher (jours, semaines ou mois) sur la durée du projet.
  * Appelle : Metrics.periods()
  * Appelée par : paintLoad()
  */
@@ -12114,6 +12230,7 @@ function loadPeriods() {
   return Metrics.periods(lo, hi, Load.unit);
 }
 /**
+ * Libellé d'une période, selon l'échelle choisie.
  * Appelle : I18n.date(), I18n.monthLabel(), I18n.shortDate(), t()
  * Appelée par : loadChart(), paintLoad()
  */
@@ -12123,6 +12240,7 @@ function periodLabel(p) {
   return I18n.date(p.start);
 }
 /**
+ * Occupation en toutes lettres, pour le tableau et les lecteurs d'écran.
  * Appelle : I18n.number(), t()
  * Appelée par : loadChart(), paintLoad()
  */
@@ -12132,6 +12250,7 @@ function occText(o) {
 }
 
 /**
+ * Graphique d'occupation d'une ressource.
  * Appelle : I18n.monthLabel(), I18n.shortDate(), Metrics.occupation(), occText(), periodLabel(), svg(), t()
  * Appelée par : paintLoad()
  */
@@ -12165,6 +12284,7 @@ function loadChart(res, periods) {
 }
 
 /**
+ * Remplit l'onglet Charge du tableau de bord.
  * Appelle : h(), I18n.number(), loadChart(), loadPeriods(), occText(), periodLabel(), t()
  * Appelée par : paintDashboard()
  */
@@ -12203,16 +12323,19 @@ function paintLoad(box) {
 }
 
 /**
+ * Change l'échelle : jours, semaines ou mois.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « loadUnit » (table ACTIONS)
  */
 action('loadUnit', (arg, el) => { Load.unit = ['day', 'week', 'month'].includes(el.value) ? el.value : 'week'; repaintDashboard('#ld-' + Load.unit); });
 /**
+ * Montre ou cache une ressource.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « loadRes » (table ACTIONS)
  */
 action('loadRes', (id, el) => { if (el.checked) Load.res.add(id); else Load.res.delete(id); repaintDashboard('#ld-r-' + CSS.escape(id)); });
 /**
+ * Montre ou cache les tableaux de valeurs.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « loadValues » (table ACTIONS)
  */
@@ -12499,6 +12622,7 @@ action('repCopy', async () => { const ok = await copyText(reportText()); announc
 const PrintOpt = { amounts: false, period: 'all', from: '', to: '', scale: 'fit', orient: 'landscape', legend: true, cols: { id: true, name: true, cat: true, start: true, end: true, dur: true, deps: true, res: true, status: true } };
 
 /**
+ * Construit le Gantt à imprimer, en tableaux, selon les choix de la fenêtre d'impression.
  * Appelle : 21 fonctions
  * Appelée par : printWindow()
  */
@@ -12591,6 +12715,7 @@ function buildPrintGantt() {
 }
 
 /**
+ * Fenêtre de choix de l'impression. Sans effet si le planning n'a pas pu être calculé.
  * Appelle : buildPrintGantt(), Dialog.open(), h(), printNode(), t()
  * Appelée par : action « openPrint »
  */
@@ -12613,11 +12738,13 @@ function printWindow() {
     onAction: v => { if (v === 'ok') setTimeout(() => printNode(buildPrintGantt(), 'print-gantt', `A4 ${PrintOpt.orient}`), 50); return true; } });
 }
 /**
+ * Ouvre la fenêtre d'impression.
  * Appelle : printWindow()
  * Appelée par : l'événement « openPrint » (table ACTIONS)
  */
 action('openPrint', () => printWindow());
 /**
+ * Retient un choix d'impression.
  * Appelle : Dates.parse()
  * Appelée par : l'événement « printOpt » (table ACTIONS)
  */
@@ -12659,11 +12786,13 @@ function versionsWindow() {
   return Dialog.open({ title: t('top.versions'), body: [body], size: 'wide', live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close' }] }).then(() => { versionsWindow.paint = null; });
 }
 /**
+ * Ouvre la fenêtre des versions.
  * Appelle : versionsWindow()
  * Appelée par : l'événement « openVersions » (table ACTIONS)
  */
 action('openVersions', () => versionsWindow());
 /**
+ * Enregistre l'état du projet comme version, dans le projet lui-même.
  * Appelle : $(), announce(), commit(), Model.serialize(), t(), versionsWindow()
  * Appelée par : l'événement « verSave » (table ACTIONS)
  */
@@ -12679,6 +12808,8 @@ action('verSave', () => {
   versionsWindow.paint && versionsWindow.paint('#ver-name');
 });
 /**
+ * Remet le projet dans l'état d'une version, après confirmation ; son contenu est contrôlé comme un fichier
+ * importé.
  * Appelle : announce(), clearSelection(), commit(), Dialog.confirm(), Dialog.message(), Editor.close(),
  *   Journal.failure(), Model.sanitize(), render(), t(), versionsWindow()
  * Appelée par : l'événement « verRestore » (table ACTIONS)
@@ -12700,6 +12831,7 @@ action('verRestore', async id => {
   versionsWindow.paint && versionsWindow.paint();
 });
 /**
+ * Supprime une version, après confirmation.
  * Appelle : commit(), Dialog.confirm(), t(), versionsWindow()
  * Appelée par : l'événement « verDelete » (table ACTIONS)
  */
@@ -12751,6 +12883,7 @@ async function unknownGuard(where) {
 }
 
 /**
+ * Fait enregistrer des données dans un fichier, par le navigateur.
  * Appelle : h()
  * Appelée par : doExport(), Journal.exportFile()
  */
@@ -12769,6 +12902,7 @@ const ExportOpt = { amounts: false, format: 'json', anonymize: false, protect: f
 const FORMATS = ['json', 'xlsx', 'csv', 'msp', 'png'];
 
 /**
+ * Contenu de la fenêtre d'export, selon le format choisi.
  * Appelle : h(), t()
  * Appelée par : action « expOpt », exportWindow()
  */
@@ -12806,6 +12940,7 @@ function exportBody() {
 }
 
 /**
+ * Fenêtre d'export ; « Inclure les montants » est décochée à chaque ouverture.
  * Appelle : Dialog.open(), doExport(), exportBody(), h(), t()
  * Appelée par : action « expOpt », action « exportFile »
  */
@@ -12821,6 +12956,7 @@ function exportWindow() {
 }
 
 /**
+ * Retient un choix d'export.
  * Appelle : $(), clear(), Dates.parse(), exportBody(), exportWindow()
  * Appelée par : l'événement « expOpt » (table ACTIONS)
  */
@@ -12838,6 +12974,7 @@ action('expOpt', (key, el) => {
 });
 
 /**
+ * Écrit le fichier au format choisi, ou affiche l'erreur dans la fenêtre.
  * Appelle : 20 fonctions
  * Appelée par : exportWindow()
  */
@@ -12994,6 +13131,7 @@ async function askPassword(title, hint) {
 }
 
 /**
+ * Importe un texte de projet GanttPro, en demandant le mot de passe s'il est chiffré.
  * Appelle : announce(), askPassword(), confirmOpen(), Dialog.message(), Journal.failure(), Model.parseFile(),
  *   Secure.decrypt(), t()
  * Appelée par : importFile()
@@ -13051,6 +13189,7 @@ async function confirmOpen(p, extraLines, origin, unknown = 0) {
 }
 
 /**
+ * Importe un fichier XML de MS Project, avec la liste de ce qui n'est pas repris.
  * Appelle : confirmOpen(), Exchange.fromMspXml(), Model.sanitize(), t()
  * Appelée par : importFile()
  */
@@ -13161,6 +13300,7 @@ function initialNames() {
 }
 
 /**
+ * Crée un projet dans un nouvel onglet.
  * Appelle : Dates.todayDn(), Dates.toISO(), initialNames(), Model.newProject(), Tabs.open()
  * Appelée par : action « newProject », action « tabPlus »
  */
@@ -13179,6 +13319,7 @@ App.clipboard = null;
 const CLIP_COLS = ['name', 'dur', 'deps', 'res', 'cat', 'pct', 'tags'];
 
 /**
+ * Tâches en tableau pour un tableur (colonnes séparées par des tabulations).
  * Appelle : Csv.write(), depsText(), resById(), t(), taskById()
  * Appelée par : initClipboard()
  */
@@ -13195,6 +13336,7 @@ function clipboardTsv(ids) {
 }
 
 /**
+ * Colle des tâches copiées dans GanttPro, avec de nouveaux identifiants.
  * Appelle : 16 fonctions
  * Appelée par : initClipboard()
  */
@@ -13223,6 +13365,7 @@ function pasteInternal(clip) {
 }
 
 /**
+ * Colle un tableau venu d'un tableur, en devinant ses colonnes.
  * Appelle : announce(), commit(), Csv.parse(), Dialog.message(), Dialog.open(), Exchange.guessMapping(),
  *   Exchange.mergeRows(), Exchange.rowsToTasks(), h(), Journal.failure(), render(), t()
  * Appelée par : initClipboard()
@@ -13251,6 +13394,7 @@ async function pasteText(text) {
 }
 
 /**
+ * Installe copier et coller des tâches, inactifs dans un champ ou une fenêtre.
  * Appelle : announce(), clipboardTsv(), clone(), descendants(), pasteInternal(), pasteText(), t(), taskById(),
  *   topSelected()
  * Appelée par : init()
@@ -13522,6 +13666,7 @@ const Library = (() => {
   const INDEX = 'index', MAX_ENTRIES = 50, READ_MAX = 200;
 
   /**
+   * Liste des projets et modèles enregistrés. Contenu non fiable : toute entrée mal formée est écartée.
    * Appelle : Store.keys(), Store.read()
    * Appelée par : Library.full(), Library.put(), Library.remove(), Library.rename(), newFromTemplate(),
    *   openLibrary(), saveToLibrary()
@@ -13537,6 +13682,7 @@ const Library = (() => {
         date: Number.isFinite(e.date) ? e.date : 0, tasks: Number.isInteger(e.tasks) && e.tasks >= 0 ? e.tasks : 0, enc: e.enc === true, withRes: e.withRes === true }));
   }
   /**
+   * Enregistre la liste.
    * Appelle : Store.write()
    * Appelée par : Library.put(), Library.remove(), Library.rename()
    */
@@ -13582,16 +13728,19 @@ const Library = (() => {
   }
 
   /**
+   * Supprime une entrée et son contenu.
    * Appelle : Library.index(), Library.writeIndex(), Store.remove()
    * Appelée par : openLibrary()
    */
   function remove(key) { writeIndex(index().filter(e => e.key !== key)); Store.remove('lib', key); }
   /**
+   * Renomme une entrée.
    * Appelle : Library.index(), Library.writeIndex()
    * Appelée par : openLibrary()
    */
   function rename(key, name) { const list = index(); const e = list.find(x => x.key === key); if (e) { e.name = name; writeIndex(list); } }
   /**
+   * La bibliothèque est-elle pleine ?
    * Appelle : Library.index()
    * Appelée par : openLibrary()
    */
@@ -13616,6 +13765,7 @@ async function storageNotice() {
 }
 
 /**
+ * Explique pourquoi l'enregistrement a échoué, et le note au journal.
  * Appelle : Dialog.message(), Journal.store(), t()
  * Appelée par : openLibrary(), saveAsTemplate(), saveToLibrary()
  */
@@ -13726,6 +13876,7 @@ function shiftTemplate(p, start) {
 }
 
 /**
+ * Enregistre le projet comme modèle.
  * Appelle : $(), Dialog.open(), h(), Library.put(), storageNotice(), storeFailed(), t(), Tabs.newKey(), toast(),
  *   toTemplate()
  * Appelée par : openLibrary()
@@ -13883,11 +14034,13 @@ async function openLibrary(focusSel) {
 }
 
 /**
+ * Ouvre la bibliothèque.
  * Appelle : openLibrary()
  * Appelée par : l'événement « openLibrary » (table ACTIONS)
  */
 action('openLibrary', () => openLibrary());
 /**
+ * Crée un projet à partir d'un modèle.
  * Appelle : newFromTemplate()
  * Appelée par : l'événement « newFromTemplate » (table ACTIONS)
  */
@@ -13912,17 +14065,20 @@ const Recovery = (() => {
   let timer = 0, password = null, lastSaved = 0, failed = '';
 
   /**
+   * La sauvegarde automatique est-elle activée ?
    * Appelle : Settings.get()
    * Appelée par : openSettings(), Recovery.flushSync(), Recovery.paint(), Recovery.paused(), Recovery.saveAll(),
    *   Recovery.touch()
    */
   const enabled = () => Settings.get('autosave') === 'on';
   /**
+   * Les sauvegardes sont-elles protégées par mot de passe ?
    * Appelle : Settings.get()
    * Appelée par : openSettings(), Recovery.flushSync(), Recovery.offer(), Recovery.paused(), Recovery.wrap()
    */
   const protectedMode = () => Settings.get('recprotect') === 'on';
   /**
+   * Sauvegarde en attente : protégée, mais le mot de passe n'est pas encore connu.
    * Appelle : Recovery.enabled(), Recovery.protectedMode()
    * Appelée par : openSettings(), Recovery.paint(), Recovery.saveAll()
    */
@@ -13943,6 +14099,7 @@ const Recovery = (() => {
   }
 
   /**
+   * Sauvegarde chaque onglet modifié dans le stockage du navigateur.
    * Appelle : Dialog.message(), Journal.store(), Recovery.enabled(), Recovery.paint(), Recovery.paused(),
    *   Recovery.wrap(), Store.write(), t(), Tabs.all()
    * Appelée par : enableAutosave(), openSettings(), Recovery.touch()
@@ -13972,16 +14129,19 @@ const Recovery = (() => {
     timer = setTimeout(saveAll, DELAY);
   }
   /**
+   * Efface la sauvegarde d'un onglet.
    * Appelle : Store.remove()
    * Appelée par : Recovery.clearCurrent(), Recovery.offer(), Tabs.close(), Tabs.replace()
    */
   function drop(key) { if (key) Store.remove('rec', key); }
   /**
+   * Efface la sauvegarde de l'onglet actif.
    * Appelle : Recovery.drop()
    * Appelée par : doExport(), homeSave(), saveToLibrary()
    */
   function clearCurrent() { drop(App.recKey); }
   /**
+   * Efface toutes les sauvegardes.
    * Appelle : Store.keys(), Store.remove()
    * Appelée par : openSettings()
    */
@@ -14006,6 +14166,7 @@ const Recovery = (() => {
   }
 
   /**
+   * Projet contenu dans une sauvegarde, déchiffrée si besoin et contrôlée comme un fichier importé.
    * Appelle : Model.parseFile(), Secure.decrypt()
    * Appelée par : Recovery.offer()
    */
@@ -14087,11 +14248,13 @@ const Recovery = (() => {
   }
 
   /**
+   * Retient le mot de passe pour la session et relance la sauvegarde.
    * Appelle : Recovery.paint(), Recovery.touch()
    * Appelée par : openSettings()
    */
   function setPassword(p) { password = p; touch(); paint(); }
   /**
+   * Arrête la sauvegarde automatique et oublie le mot de passe.
    * Appelle : Recovery.paint()
    * Appelée par : openSettings()
    */
@@ -14104,6 +14267,7 @@ const Recovery = (() => {
 const APP_VERSION = Model.APP_VERSION; // source unique : fichier VERSION, injecté par tools/build.py
 
 /**
+ * Change la langue de l'interface et la retient.
  * Appelle : Editor.isOpen(), Editor.open(), I18n.getLang(), I18n.setLang(), Recovery.paint(), render(),
  *   Settings.set()
  * Appelée par : action « toggleLang », openSettings()
@@ -14136,6 +14300,7 @@ async function enableAutosave() {
 }
 
 /**
+ * Fenêtre des réglages.
  * Appelle : 38 fonctions
  * Appelée par : action « openSettings »
  */
@@ -14296,6 +14461,7 @@ async function initHome() {
 }
 
 /**
+ * Enregistre le projet pour la page d'accueil ; renvoie false si c'est refusé ou impossible.
  * Appelle : Dialog.message(), HomeLink.saveProject(), Journal.store(), Model.serialize(), Recovery.clearCurrent(),
  *   render(), t(), toast(), unknownGuard()
  * Appelée par : action « goHome », action « homeSave »
@@ -14312,11 +14478,13 @@ async function homeSave() {
 }
 
 /**
+ * Bouton « Enregistrer » d'un projet venu d'une page d'accueil.
  * Appelle : homeSave()
  * Appelée par : l'événement « homeSave » (table ACTIONS)
  */
 action('homeSave', () => homeSave());
 /**
+ * Enregistre, puis revient à la page d'accueil.
  * Appelle : homeSave()
  * Appelée par : l'événement « goHome » (table ACTIONS)
  */
@@ -14325,11 +14493,13 @@ action('goHome', async () => {
   window.location.assign(Home.url); // adresse déjà validée : même origine, http(s) ou file
 });
 /**
+ * Ouvre les réglages.
  * Appelle : openSettings()
  * Appelée par : l'événement « openSettings » (table ACTIONS)
  */
 action('openSettings', () => openSettings());
 /**
+ * Ouvre l'aide.
  * Appelle : openHelp()
  * Appelée par : l'événement « openHelp » (table ACTIONS)
  */

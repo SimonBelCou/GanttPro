@@ -13,6 +13,7 @@ const Library = (() => {
   const INDEX = 'index', MAX_ENTRIES = 50, READ_MAX = 200;
 
   /**
+   * Liste des projets et modèles enregistrés. Contenu non fiable : toute entrée mal formée est écartée.
    * Appelle : Store.keys(), Store.read()
    * Appelée par : Library.full(), Library.put(), Library.remove(), Library.rename(), newFromTemplate(),
    *   openLibrary(), saveToLibrary()
@@ -28,6 +29,7 @@ const Library = (() => {
         date: Number.isFinite(e.date) ? e.date : 0, tasks: Number.isInteger(e.tasks) && e.tasks >= 0 ? e.tasks : 0, enc: e.enc === true, withRes: e.withRes === true }));
   }
   /**
+   * Enregistre la liste.
    * Appelle : Store.write()
    * Appelée par : Library.put(), Library.remove(), Library.rename()
    */
@@ -73,16 +75,19 @@ const Library = (() => {
   }
 
   /**
+   * Supprime une entrée et son contenu.
    * Appelle : Library.index(), Library.writeIndex(), Store.remove()
    * Appelée par : openLibrary()
    */
   function remove(key) { writeIndex(index().filter(e => e.key !== key)); Store.remove('lib', key); }
   /**
+   * Renomme une entrée.
    * Appelle : Library.index(), Library.writeIndex()
    * Appelée par : openLibrary()
    */
   function rename(key, name) { const list = index(); const e = list.find(x => x.key === key); if (e) { e.name = name; writeIndex(list); } }
   /**
+   * La bibliothèque est-elle pleine ?
    * Appelle : Library.index()
    * Appelée par : openLibrary()
    */
@@ -107,6 +112,7 @@ async function storageNotice() {
 }
 
 /**
+ * Explique pourquoi l'enregistrement a échoué, et le note au journal.
  * Appelle : Dialog.message(), Journal.store(), t()
  * Appelée par : openLibrary(), saveAsTemplate(), saveToLibrary()
  */
@@ -217,6 +223,7 @@ function shiftTemplate(p, start) {
 }
 
 /**
+ * Enregistre le projet comme modèle.
  * Appelle : $(), Dialog.open(), h(), Library.put(), storageNotice(), storeFailed(), t(), Tabs.newKey(), toast(),
  *   toTemplate()
  * Appelée par : openLibrary()
@@ -374,11 +381,13 @@ async function openLibrary(focusSel) {
 }
 
 /**
+ * Ouvre la bibliothèque.
  * Appelle : openLibrary()
  * Appelée par : l'événement « openLibrary » (table ACTIONS)
  */
 action('openLibrary', () => openLibrary());
 /**
+ * Crée un projet à partir d'un modèle.
  * Appelle : newFromTemplate()
  * Appelée par : l'événement « newFromTemplate » (table ACTIONS)
  */

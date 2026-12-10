@@ -4,6 +4,7 @@
 const Load = { unit: 'week', res: null, showValues: false };
 
 /**
+ * Périodes à afficher (jours, semaines ou mois) sur la durée du projet.
  * Appelle : Metrics.periods()
  * Appelée par : paintLoad()
  */
@@ -20,6 +21,7 @@ function loadPeriods() {
   return Metrics.periods(lo, hi, Load.unit);
 }
 /**
+ * Libellé d'une période, selon l'échelle choisie.
  * Appelle : I18n.date(), I18n.monthLabel(), I18n.shortDate(), t()
  * Appelée par : loadChart(), paintLoad()
  */
@@ -29,6 +31,7 @@ function periodLabel(p) {
   return I18n.date(p.start);
 }
 /**
+ * Occupation en toutes lettres, pour le tableau et les lecteurs d'écran.
  * Appelle : I18n.number(), t()
  * Appelée par : loadChart(), paintLoad()
  */
@@ -38,6 +41,7 @@ function occText(o) {
 }
 
 /**
+ * Graphique d'occupation d'une ressource.
  * Appelle : I18n.monthLabel(), I18n.shortDate(), Metrics.occupation(), occText(), periodLabel(), svg(), t()
  * Appelée par : paintLoad()
  */
@@ -71,6 +75,7 @@ function loadChart(res, periods) {
 }
 
 /**
+ * Remplit l'onglet Charge du tableau de bord.
  * Appelle : h(), I18n.number(), loadChart(), loadPeriods(), occText(), periodLabel(), t()
  * Appelée par : paintDashboard()
  */
@@ -109,16 +114,19 @@ function paintLoad(box) {
 }
 
 /**
+ * Change l'échelle : jours, semaines ou mois.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « loadUnit » (table ACTIONS)
  */
 action('loadUnit', (arg, el) => { Load.unit = ['day', 'week', 'month'].includes(el.value) ? el.value : 'week'; repaintDashboard('#ld-' + Load.unit); });
 /**
+ * Montre ou cache une ressource.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « loadRes » (table ACTIONS)
  */
 action('loadRes', (id, el) => { if (el.checked) Load.res.add(id); else Load.res.delete(id); repaintDashboard('#ld-r-' + CSS.escape(id)); });
 /**
+ * Montre ou cache les tableaux de valeurs.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « loadValues » (table ACTIONS)
  */

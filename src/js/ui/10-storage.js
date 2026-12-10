@@ -13,6 +13,8 @@
 /** Thème par défaut : clair (le thème « système » reste un choix dans les réglages). */
 const DEFAULT_THEME = 'light';
 /**
+ * Préférences de l'utilisateur, gardées dans le stockage du navigateur. Liste blanche de clés et de valeurs.
+ *
  * Appelle : aucune
  * Appelée par : 41-money.js, 50-render.js, 55-tooltip.js, 85-library.js, 87-settings.js, 99-main.js, Journal,
  *   Recovery
@@ -22,6 +24,7 @@ const Settings = (() => {
   const ALLOWED = { theme: ['system', 'light', 'dark'], lang: ['fr', 'en'], autosave: ['on', 'off'], recprotect: ['on', 'off'], noticed: ['yes'], mask: ['on', 'off'], tips: ['on', 'off'], errlog: ['on', 'off'] };
 
   /**
+   * Préférence enregistrée, ou null si elle manque, n'est pas permise ou si le stockage est refusé.
    * Appelle : aucune
    * Appelée par : action « toggleTheme », applyShortcutTips(), applyTheme(), init(), Journal.keeping(),
    *   openSettings(), Recovery.enabled(), Recovery.protectedMode(), renderTopbar(), storageNotice()
@@ -33,6 +36,7 @@ const Settings = (() => {
     } catch { return null; }
   }
   /**
+   * Enregistre une préférence permise ; renvoie false si elle est refusée.
    * Appelle : aucune
    * Appelée par : action « toggleMask », action « toggleTheme », enableAutosave(), Journal.setKeep(), openSettings(),
    *   setLanguage(), storageNotice()
@@ -68,6 +72,7 @@ const Store = (() => {
   const SPACES = { lib: 'ganttpro.lib.', rec: 'ganttpro.rec.', log: 'ganttpro.log.' };
   const KEY_RE = /^[a-z0-9-]{1,40}$/;
   /**
+   * Nom complet d'une clé de stockage ; lève une erreur si l'espace ou la clé n'est pas permis.
    * Appelle : aucune
    * Appelée par : Store.read(), Store.remove(), Store.write()
    */
@@ -87,6 +92,7 @@ const Store = (() => {
     }
   }
   /**
+   * Texte enregistré sous une clé, ou null s'il manque ou si le stockage est refusé.
    * Appelle : Store.full()
    * Appelée par : Journal.init(), Library.index(), Library.load(), openLibrary(), Recovery.found()
    */
@@ -94,6 +100,7 @@ const Store = (() => {
     try { return window.localStorage.getItem(full(space, key)); } catch { return null; }
   }
   /**
+   * Efface une clé ; renvoie false si le stockage est refusé.
    * Appelle : Store.full()
    * Appelée par : Journal.clearAll(), Journal.setKeep(), Library.put(), Library.remove(), openLibrary(),
    *   openSettings(), Recovery.clearAllCopies(), Recovery.drop()
@@ -132,6 +139,7 @@ const Store = (() => {
     return n;
   }
   /**
+   * Le stockage du navigateur fonctionne-t-il ? Essai réel d'écriture.
    * Appelle : aucune
    * Appelée par : enableAutosave(), Journal.setKeep(), storageNotice()
    */
@@ -148,6 +156,7 @@ const Store = (() => {
 const HomeLink = (() => {
   const KEYS = { project: 'gantt_project', saved: 'gantt_saved_project', home: 'gantt_home_url' };
   /**
+   * Valeur transmise par une page d'accueil dans la mémoire de session, ou null.
    * Appelle : aucune
    * Appelée par : HomeLink.homeUrl(), HomeLink.takeProject()
    */
@@ -163,6 +172,8 @@ const HomeLink = (() => {
     return v;
   }
   /**
+   * Enregistre le projet dans la mémoire de session, pour la page d'accueil : « ok », « full » (plus de place) ou «
+   * off » (refusé).
    * Appelle : aucune
    * Appelée par : homeSave()
    */

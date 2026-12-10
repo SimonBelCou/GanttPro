@@ -7,6 +7,7 @@ App.clipboard = null;
 const CLIP_COLS = ['name', 'dur', 'deps', 'res', 'cat', 'pct', 'tags'];
 
 /**
+ * Tâches en tableau pour un tableur (colonnes séparées par des tabulations).
  * Appelle : Csv.write(), depsText(), resById(), t(), taskById()
  * Appelée par : initClipboard()
  */
@@ -23,6 +24,7 @@ function clipboardTsv(ids) {
 }
 
 /**
+ * Colle des tâches copiées dans GanttPro, avec de nouveaux identifiants.
  * Appelle : 16 fonctions
  * Appelée par : initClipboard()
  */
@@ -51,6 +53,7 @@ function pasteInternal(clip) {
 }
 
 /**
+ * Colle un tableau venu d'un tableur, en devinant ses colonnes.
  * Appelle : announce(), commit(), Csv.parse(), Dialog.message(), Dialog.open(), Exchange.guessMapping(),
  *   Exchange.mergeRows(), Exchange.rowsToTasks(), h(), Journal.failure(), render(), t()
  * Appelée par : initClipboard()
@@ -79,6 +82,7 @@ async function pasteText(text) {
 }
 
 /**
+ * Installe copier et coller des tâches, inactifs dans un champ ou une fenêtre.
  * Appelle : announce(), clipboardTsv(), clone(), descendants(), pasteInternal(), pasteText(), t(), taskById(),
  *   topSelected()
  * Appelée par : init()

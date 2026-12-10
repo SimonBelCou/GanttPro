@@ -16,17 +16,20 @@ const Recovery = (() => {
   let timer = 0, password = null, lastSaved = 0, failed = '';
 
   /**
+   * La sauvegarde automatique est-elle activée ?
    * Appelle : Settings.get()
    * Appelée par : openSettings(), Recovery.flushSync(), Recovery.paint(), Recovery.paused(), Recovery.saveAll(),
    *   Recovery.touch()
    */
   const enabled = () => Settings.get('autosave') === 'on';
   /**
+   * Les sauvegardes sont-elles protégées par mot de passe ?
    * Appelle : Settings.get()
    * Appelée par : openSettings(), Recovery.flushSync(), Recovery.offer(), Recovery.paused(), Recovery.wrap()
    */
   const protectedMode = () => Settings.get('recprotect') === 'on';
   /**
+   * Sauvegarde en attente : protégée, mais le mot de passe n'est pas encore connu.
    * Appelle : Recovery.enabled(), Recovery.protectedMode()
    * Appelée par : openSettings(), Recovery.paint(), Recovery.saveAll()
    */
@@ -47,6 +50,7 @@ const Recovery = (() => {
   }
 
   /**
+   * Sauvegarde chaque onglet modifié dans le stockage du navigateur.
    * Appelle : Dialog.message(), Journal.store(), Recovery.enabled(), Recovery.paint(), Recovery.paused(),
    *   Recovery.wrap(), Store.write(), t(), Tabs.all()
    * Appelée par : enableAutosave(), openSettings(), Recovery.touch()
@@ -76,16 +80,19 @@ const Recovery = (() => {
     timer = setTimeout(saveAll, DELAY);
   }
   /**
+   * Efface la sauvegarde d'un onglet.
    * Appelle : Store.remove()
    * Appelée par : Recovery.clearCurrent(), Recovery.offer(), Tabs.close(), Tabs.replace()
    */
   function drop(key) { if (key) Store.remove('rec', key); }
   /**
+   * Efface la sauvegarde de l'onglet actif.
    * Appelle : Recovery.drop()
    * Appelée par : doExport(), homeSave(), saveToLibrary()
    */
   function clearCurrent() { drop(App.recKey); }
   /**
+   * Efface toutes les sauvegardes.
    * Appelle : Store.keys(), Store.remove()
    * Appelée par : openSettings()
    */
@@ -110,6 +117,7 @@ const Recovery = (() => {
   }
 
   /**
+   * Projet contenu dans une sauvegarde, déchiffrée si besoin et contrôlée comme un fichier importé.
    * Appelle : Model.parseFile(), Secure.decrypt()
    * Appelée par : Recovery.offer()
    */
@@ -191,11 +199,13 @@ const Recovery = (() => {
   }
 
   /**
+   * Retient le mot de passe pour la session et relance la sauvegarde.
    * Appelle : Recovery.paint(), Recovery.touch()
    * Appelée par : openSettings()
    */
   function setPassword(p) { password = p; touch(); paint(); }
   /**
+   * Arrête la sauvegarde automatique et oublie le mot de passe.
    * Appelle : Recovery.paint()
    * Appelée par : openSettings()
    */

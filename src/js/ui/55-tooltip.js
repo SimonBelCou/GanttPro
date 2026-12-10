@@ -10,6 +10,7 @@ const Tooltip = (() => {
   let current = null;
 
   /**
+   * Lignes de l'infobulle d'une tâche ; liste vide sans planning calculé.
    * Appelle : baselineTexts(), Dates.parse(), Dates.todayDn(), depsText(), durText(), I18n.date(), Metrics.pctOf(),
    *   Metrics.status(), resText(), shiftText(), t()
    * Appelée par : Tooltip.show()
@@ -33,6 +34,7 @@ const Tooltip = (() => {
   }
 
   /**
+   * Affiche l'infobulle d'une barre du Gantt.
    * Appelle : $(), Budget.amounts(), Budget.hasAmounts(), clear(), h(), Money.node(), t(), taskById(),
    *   Tooltip.lines()
    * Appelée par : Tooltip.init()
@@ -59,6 +61,7 @@ const Tooltip = (() => {
     current = el;
   }
   /**
+   * Affiche une infobulle de texte simple près d'un élément.
    * Appelle : $(), clear(), h()
    * Appelée par : Tooltip.init()
    */
@@ -73,6 +76,7 @@ const Tooltip = (() => {
     current = el;
   }
   /**
+   * Cache l'infobulle.
    * Appelle : $()
    * Appelée par : renderAll(), Tooltip.init()
    */
@@ -82,12 +86,14 @@ const Tooltip = (() => {
     current = null;
   }
   /**
+   * Barre, jalon ou récapitulative du Gantt visé par un événement.
    * Appelle : aucune
    * Appelée par : Tooltip.init()
    */
   const target = ev => ev.target.closest && ev.target.closest('#gantt .bar, #gantt .ms[data-arg], #gantt .sbar');
 
   /**
+   * Installe l'infobulle du Gantt, au survol et au focus.
    * Appelle : Tooltip.hide(), Tooltip.show(), Tooltip.showText(), Tooltip.target()
    * Appelée par : init()
    */
@@ -110,6 +116,7 @@ const Tooltip = (() => {
  *  l'infobulle native du navigateur reprend le nom du bouton et son raccourci, d'après aria-keyshortcuts. */
 const KEY_NAMES = { Control: 'Ctrl', ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓' };
 /**
+ * Écrit le raccourci clavier des boutons dans leur infobulle, ou l'enlève selon le réglage.
  * Appelle : I18n.getLang(), Settings.get()
  * Appelée par : openSettings(), render()
  */

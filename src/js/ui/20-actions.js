@@ -5,12 +5,14 @@
 const ACTIONS = Object.create(null);
 
 /**
+ * Déclare l'action déclenchée par data-click, data-change, data-input ou data-submit.
  * Appelle : aucune
  * Appelée par : (initialisation de Editor), Editor
  */
 function action(name, fn) { ACTIONS[name] = fn; }
 
 /**
+ * Lance l'action de l'élément visé par un événement, sauf s'il est désactivé.
  * Appelle : aucune
  * Appelée par : initActions()
  */
@@ -24,6 +26,7 @@ function dispatch(kind, ev) {
 }
 
 /**
+ * Installe les écouteurs d'événements uniques de la page, dont Entrée et Espace sur les boutons non natifs.
  * Appelle : dispatch()
  * Appelée par : init()
  */

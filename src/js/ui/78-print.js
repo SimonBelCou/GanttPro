@@ -4,6 +4,7 @@
 const PrintOpt = { amounts: false, period: 'all', from: '', to: '', scale: 'fit', orient: 'landscape', legend: true, cols: { id: true, name: true, cat: true, start: true, end: true, dur: true, deps: true, res: true, status: true } };
 
 /**
+ * Construit le Gantt à imprimer, en tableaux, selon les choix de la fenêtre d'impression.
  * Appelle : 21 fonctions
  * Appelée par : printWindow()
  */
@@ -96,6 +97,7 @@ function buildPrintGantt() {
 }
 
 /**
+ * Fenêtre de choix de l'impression. Sans effet si le planning n'a pas pu être calculé.
  * Appelle : buildPrintGantt(), Dialog.open(), h(), printNode(), t()
  * Appelée par : action « openPrint »
  */
@@ -118,11 +120,13 @@ function printWindow() {
     onAction: v => { if (v === 'ok') setTimeout(() => printNode(buildPrintGantt(), 'print-gantt', `A4 ${PrintOpt.orient}`), 50); return true; } });
 }
 /**
+ * Ouvre la fenêtre d'impression.
  * Appelle : printWindow()
  * Appelée par : l'événement « openPrint » (table ACTIONS)
  */
 action('openPrint', () => printWindow());
 /**
+ * Retient un choix d'impression.
  * Appelle : Dates.parse()
  * Appelée par : l'événement « printOpt » (table ACTIONS)
  */

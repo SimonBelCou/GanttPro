@@ -4,6 +4,7 @@
  * il suit le masquage à l'écran (saisie désactivée) et la case « Inclure les montants » des fichiers. */
 
 /**
+ * Nombre de jours-personne affiché, à partir de centièmes.
  * Appelle : I18n.number(), t()
  * Appelée par : Editor.assignEditor(), paintRatesCost(), paintResourceSheet()
  */
@@ -91,6 +92,7 @@ function rateLinesEditor(kind, id, label) {
 }
 
 /**
+ * Affiche une erreur de saisie de taux, l'annonce et remet le focus sur le champ.
  * Appelle : $(), announce()
  * Appelée par : action « rlField », rlApply()
  */
@@ -118,6 +120,7 @@ function rlApply(kind, id, key, lines, focusEl) {
 }
 
 /**
+ * Modifie une ligne de taux, sauf si les montants sont masqués ; arg vaut « type:identifiant:rang:champ ».
  * Appelle : $(), Budget.format(), Budget.parse(), Dates.parse(), I18n.getLang(), Money.masked(), Money.symbol(),
  *   rateOwner(), refreshRateViews(), rlApply(), rlError(), t()
  * Appelée par : l'événement « rlField » (table ACTIONS)
@@ -146,6 +149,7 @@ action('rlField', (arg, el) => {
 });
 
 /**
+ * Ajoute une ligne de taux, datée d'un jour libre et au dernier taux connu.
  * Appelle : $(), Dates.todayDn(), Dates.toISO(), Money.masked(), rateOwner(), refreshRateViews(), rlApply()
  * Appelée par : l'événement « rlAdd » (table ACTIONS)
  */
@@ -166,6 +170,7 @@ action('rlAdd', arg => {
 });
 
 /**
+ * Supprime une ligne de taux.
  * Appelle : commit(), Money.masked(), rateOwner(), refreshRateViews()
  * Appelée par : l'événement « rlRemove » (table ACTIONS)
  */
@@ -181,6 +186,7 @@ action('rlRemove', arg => {
 /* ---------- Fenêtre « Profils de coût » (EF-147) ---------- */
 
 /**
+ * Fenêtre des profils de coût.
  * Appelle : $(), clear(), Dialog.open(), h(), rateLinesEditor(), resourcesWindow(), t()
  * Appelée par : action « openProfiles », refreshRateViews()
  */
@@ -216,12 +222,14 @@ function profilesWindow() {
 }
 
 /**
+ * Ouvre la fenêtre des profils de coût.
  * Appelle : profilesWindow()
  * Appelée par : l'événement « openProfiles » (table ACTIONS)
  */
 action('openProfiles', () => profilesWindow());
 
 /**
+ * Ajoute un profil de coût, avec un nom libre.
  * Appelle : $(), commit(), Dialog.message(), nameError(), refreshRateViews(), t()
  * Appelée par : l'événement « profAdd » (table ACTIONS)
  */
@@ -237,6 +245,7 @@ action('profAdd', () => {
 });
 
 /**
+ * Renomme un profil de coût, ou affiche pourquoi c'est refusé.
  * Appelle : $(), announce(), commit(), nameError(), refreshRateViews(), t()
  * Appelée par : l'événement « profName » (table ACTIONS)
  */
@@ -250,6 +259,7 @@ action('profName', (id, el) => {
 });
 
 /**
+ * Supprime un profil après confirmation ; les ressources qui l'utilisaient n'ont plus de profil.
  * Appelle : $(), commit(), Dialog.confirm(), focusSettled(), refreshRateViews(), t()
  * Appelée par : l'événement « profDelete » (table ACTIONS)
  */
@@ -279,6 +289,7 @@ function profileSelect(r, idAttr) {
 }
 
 /**
+ * Change le profil de coût d'une ressource.
  * Appelle : commit(), refreshRateViews(), resById()
  * Appelée par : l'événement « resProfile » (table ACTIONS)
  */
@@ -293,6 +304,7 @@ action('resProfile', (id, el) => {
 });
 
 /**
+ * Supprime les taux propres d'une ressource, sauf si les montants sont masqués.
  * Appelle : $(), commit(), Money.masked(), refreshRateViews(), resById()
  * Appelée par : l'événement « rsOwnClear » (table ACTIONS)
  */

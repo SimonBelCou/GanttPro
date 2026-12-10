@@ -10,12 +10,14 @@
 const Money = (() => {
   const DOTS = '••••';
   /**
+   * Symbole de la devise du projet.
    * Appelle : aucune
    * Appelée par : action « rlField », bulkWindow(), Editor.budgetEditor(), Editor.validate(), Money.opts(),
    *   rateLinesEditor(), sheetWizard()
    */
   const symbol = () => (App.project && App.project.currency) || '€';
   /**
+   * Les montants sont-ils masqués à l'écran ?
    * Appelle : aucune
    * Appelée par : action « rlAdd », action « rlField », action « rlRemove », action « rsOwnClear », bulkWindow(),
    *   Editor.budgetEditor(), Editor.validate(), editProjectWindow(), Money.node(), Money.text(), rateLinesEditor(),
@@ -23,6 +25,7 @@ const Money = (() => {
    */
   const masked = () => !!App.maskAmounts;
   /**
+   * Options d'écriture des montants : langue et devise.
    * Appelle : I18n.getLang(), Money.symbol()
    * Appelée par : Money.node(), Money.plain(), Money.text()
    */

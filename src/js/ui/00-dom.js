@@ -51,6 +51,8 @@ function h(tag, attrs = {}, ...children) {
 }
 
 /**
+ * Ajoute des enfants à un élément : nœuds, textes ou listes. null, undefined et false sont ignorés ; un texte
+ * entre toujours comme texte, jamais comme HTML.
  * Appelle : aucune
  * Appelée par : h()
  */
