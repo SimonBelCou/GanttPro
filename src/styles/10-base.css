@@ -311,7 +311,7 @@ button, select, input[type="checkbox"], input[type="radio"] { min-height: 24px; 
 .report-page { border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.2rem; background: var(--panel); }
 .rep-sec { margin-bottom: .8rem; } .rep-sec h4 { margin: 0 0 .3rem; font-size: .95rem; } .rep-sec ul { margin: 0; padding-left: 1.1rem; }
 .rep-head { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: baseline; }
-.rep-title { margin: 0; display: inline; } .voyant { font-size: 1.4rem; margin-right: .4rem; }
+.rep-title { margin: 0; flex: 1 1 0; min-width: min(16rem, 100%); } .rep-head > ul { flex: 1 1 100%; } .voyant { font-size: 1.4rem; margin-right: .4rem; }
 .voyant.red { color: var(--critical); } .voyant.orange { color: var(--warning); } .voyant.green { color: var(--ok); }
 .print-area { display: none; }
 
@@ -533,6 +533,9 @@ body.dragging { user-select: none; cursor: grabbing; }
 .g-absence { position: absolute; top: 4px; bottom: 4px; background: repeating-linear-gradient(45deg, var(--muted) 0 2px, transparent 2px 6px); opacity: .6; border-radius: 2px; }
 
 .rep-options fieldset .check { display: flex; align-items: center; gap: .3rem; }
+/* Dans une fenêtre large, « contain: inline-size » donne une largeur nulle à un paragraphe ou un titre placé dans une
+   ligne flexible : il lui faut une base explicite (note sous la case ici, titre du rapport : .rep-title). */
+.rep-options .field.check { display: flex; flex-wrap: wrap; } .rep-options .field.check .hint { flex: 1 1 100%; }
 
 /* Mise en page de la vue principale (EF-108 à EF-111) */
 /* Séparateurs réglables : liste / Gantt (EF-108, vertical) et planning / légende (EF-157, horizontal, affiché seulement
