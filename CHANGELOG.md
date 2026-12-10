@@ -10,6 +10,24 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+## [1.0.0] - 2026-12-10
+
+### En bref
+Première version publiée de GanttPro : un éditeur de diagramme de Gantt en **un seul fichier**, `GanttPro.html`. Il
+s'ouvre dans un navigateur, sans installation, sans compte et sans connexion ; les projets restent sur l'appareil.
+
+- **Planifier** : tâches, jalons et récapitulatives, liens, calendrier et jours fériés, chemin critique.
+- **Ressources** : charge, absences, lissage ou nivellement, propositions pour résoudre les conflits.
+- **Suivre** : avancement, baselines, tableau de bord, rapport d'état, budget, taux de ressource et valeur acquise.
+- **Échanger** : Excel, CSV, MS Project (XML), image, PDF par l'impression ; fichiers protégeables par mot de passe.
+- Français et anglais, thèmes clair et sombre, usage au clavier.
+
+**Limites connues** : pas encore essayé sur un vrai Safari ni sur iPad ; l'audit d'accessibilité RGAA n'est pas fait ;
+le téléphone est hors périmètre. Vos retours sont les bienvenus dans les
+[issues](https://github.com/SimonBelCou/GanttPro/issues), sans y joindre de projet réel ni de nom de personne.
+
+Le détail technique des changements suit.
+
 ### Version 1.0.0 et décisions du 9 décembre 2026
 - **Premier numéro publié : 1.0.0** (au lieu de 3.0.0) ; format de fichier toujours 4. Un fichier d'un format plus récent
   demande la version majeure suivante, calculée depuis la version courante (format 5 → GanttPro 2.0.0). Fiches de

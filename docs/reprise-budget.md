@@ -11,11 +11,10 @@ Aucune donnée réelle : tous les montants ci-dessous sont des exemples.
   légende fixée en bas, boutons en trois barres, hauteur réglable (PR #33 et #34), WebKit en CI (PR #23 et #24),
   CI en Node 26 (PR #35), ménage des documents (PR #36), ESLint, `package.json` et lockfile, plafond de 1 Mo (PR #37) ;
   `pip-audit`, CodeQL et Dependabot npm et pip (PR #38) ; veille du 9 décembre (PR #40), numéro 1.0.0 et
-  décisions du 9 décembre (PR #41). Version en préparation : 1.0.0 (non publiée).
+  décisions du 9 décembre (PR #41). Version 1.0.0 datée du 10 décembre 2026, à publier.
 - **Décision du 9 décembre 2026** : les suites de l'étape C sont reportées après la 1.0, dans des espaces Budget et Risques
   séparés du Gantt (Specs C.1). Ce document reste l'historique du chantier budget.
-- **Reste à faire** avant la 1.0 : trois fiches de recette à revérifier,
-  puis publication de la 1.0.0 (`docs/recettes/publication-version.md`). Restent en l'état dans la 1.0 :
+- **Reste à faire** : lancer la publication de la 1.0.0 (`docs/recettes/publication-version.md`). Restent en l'état dans la 1.0 :
   Safari et appareils Apple (G15), audit RGAA (chantier D, `docs/plan-audit-rgaa.md`).
 - Le détail daté ci-dessous est l'historique du chantier ; la source à jour reste `Specs_fonctionnelles.md`.
 
