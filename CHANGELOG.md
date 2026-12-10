@@ -18,6 +18,13 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   appareils Apple et audit RGAA restent en l'état), budget et risques dans des espaces séparés après la 1.0, quatre
   décisions de l'assistant confirmées.
 
+### Captures d'écran et rapport d'état (10 décembre 2026)
+- **Rapport d'état lisible** (EF-88) : le titre du projet chevauchait la ligne « Voyant » et la note sous « Inclure les
+  montants » était écrasée en colonne (largeur nulle dans une fenêtre large). Test sur 16 fenêtres
+  (`tests/test_v3_recette.py`), fiche `docs/recettes/rapport-entete.md`.
+- **Captures du guide refaites** avec les barres actuelles, sur un projet fictif : `python3 tools/captures.py` les
+  reproduit.
+
 ### Sécurité
 - **Test de restauration du PCA réussi** (9 décembre 2026) : procédure et contrôle corrigés dans `PCA.md`.
 - `tools/build.py` : extraction des balises insensible à la casse, comme le comptage (fin de l'alerte CodeQL

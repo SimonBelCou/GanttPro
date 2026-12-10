@@ -300,6 +300,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 | Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_clic_change.py`, `tests/test_v3_journal.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
 | Tester sous Firefox | `BROWSER=firefox python3 <suite>` pour `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
 | Tester sous WebKit | `BROWSER=webkit python3 <suite>` pour les mêmes suites (job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire ; sans Mac, `python3 tools/recette_webkit.py` ouvre GanttPro dans ce WebKit pour une fiche de recette) |
+| Refaire les captures du guide | `python3 tools/captures.py` (après le build ; projet fictif, réécrit `docs/img/`) quand l'interface change |
 | Audit des dépendances | `npm audit --audit-level=high` · `pip-audit -r requirements-dev.txt --strict` (tous deux en CI) |
 | Analyse de sécurité du code | CodeQL en CI (`.github/workflows/codeql.yml`), résultats dans l'onglet Security du dépôt ; une alerte se traite comme un défaut (test qui échoue d'abord) |
 | Veille sécurité | voir §0 ; résultat dans `docs/veille-securite.md` |
@@ -307,7 +308,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 ### 13.3 Structure du code
 - Sources : `src/js/core/` (moteur sans DOM : dates, calendrier, planning, indicateurs, résolution des conflits,
   validation des fichiers, traductions, échanges CSV/Excel/MS Project, chiffrement), `src/js/ui/` (interface),
-  `src/styles/`, gabarit `src/index.html`, outils dans `tools/` (`build.py`, `dependances.mjs`, `lint.mjs`, `version.py`, `recette_webkit.py`). Les fichiers sont concaténés dans l'ordre alphabétique : le préfixe
+  `src/styles/`, gabarit `src/index.html`, outils dans `tools/` (`build.py`, `dependances.mjs`, `lint.mjs`, `version.py`, `recette_webkit.py`, `captures.py`). Les fichiers sont concaténés dans l'ordre alphabétique : le préfixe
   numérique fait l'ordre de chargement. Architecture détaillée : `Architecture.md`.
 - **Ne jamais modifier `GanttPro.html` à la main** : `python3 tools/build.py` l'assemble à partir de `src/` et
   calcule la CSP (script ET style autorisés par empreinte SHA-256, **aucun `'unsafe-inline'`**).

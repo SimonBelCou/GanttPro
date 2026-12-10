@@ -201,6 +201,7 @@ def main():
                    ('button[data-click="openDashboard"]', 'Tableau de bord'), ('button[data-click="openReport"]', "Rapport d'état"), ('button[data-click="openPrint"]', 'Imprimer'),
                    ('button[data-click="openVersions"]', 'Versions'), ('#btn-resolve', 'Résoudre'), ('button[data-click="exportFile"]', 'Exporter'),
                    ('button[data-click="openLibrary"]', 'Bibliothèque'), ('#btn-settings', 'Réglages'), ('#btn-help', 'Aide'), ('button[data-click="tabPlus"]', 'Ouvrir un projet')]
+        flat = []
         for sel, label in windows:
             opener = sel
             if 'exportFile' in sel or 'openLibrary' in sel:
@@ -210,9 +211,15 @@ def main():
             pg.wait_for_selector('dialog[open]', timeout=3000)
             named = pg.evaluate("() => { const d = [...document.querySelectorAll('dialog[open]')].pop(); const h = document.getElementById(d.getAttribute('aria-labelledby')); return !!h && h.textContent.length > 0 && d.contains(document.activeElement); }")
             axe(f'fenêtre « {label} » ouverte au clavier')
+            # Un texte placé dans une ligne flexible d'une fenêtre large ne doit pas être réduit à une largeur nulle par
+            # « contain: inline-size » (titre du rapport d'état sur la ligne du voyant, 10 décembre 2026).
+            flat += pg.evaluate('''() => [...document.querySelectorAll('dialog[open] .dialog-body :is(p, h3, h4, dt, dd)')]
+                .filter(e => e.textContent.trim().length > 3 && e.getClientRects().length && e.getBoundingClientRect().width < 24)
+                .map(e => e.textContent.slice(0, 40))''')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
             back = pg.evaluate(f"document.activeElement === document.querySelector('{opener}')")
             check(f'R-34 : « {label} » : dialogue titré, focus dedans, Échap ferme et rend le focus', named and back and pg.locator('dialog[open]').count() == 0)
+        check('EF-88 : aucun texte de fenêtre écrasé à une largeur nulle (16 fenêtres)', not flat, flat)
         pg.focus('button[data-click="addTask"][data-arg="task"]'); pg.keyboard.press('Enter')
         pg.wait_for_selector('#editor:not([hidden])'); pg.keyboard.type('Ajout au clavier'); pg.keyboard.press('Enter')
         check('R-34 : ajout et enregistrement d\'une tâche au clavier seul', 'Ajout au clavier' in pg.inner_text('#task-rows'))

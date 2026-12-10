@@ -110,6 +110,7 @@ src/                      ← Sources : js/core (moteur), js/ui (interface), sty
 tools/build.py            ← Assemble GanttPro.html, calcule la CSP, refuse les constructions dangereuses
 tools/version.py          ← Concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette
 tools/dependances.mjs     ← Dépendances entre fonctions : commentaires « Appelle / Appelée par » et graphe (contrôlé en CI)
+tools/captures.py         ← Refait les captures d'écran de docs/img/ sur un projet fictif
 tools/recette_webkit.py   ← Ouvre GanttPro dans une fenêtre WebKit pour faire la recette « Safari » sans Mac ni iPad
 tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium, Firefox, WebKit)
 docs/                     ← Guide utilisateur, guide « IA » (prompts pour créer ou modifier un projet JSON), recette manuelle, plan d'audit RGAA, veille sécurité, captures d'écran
