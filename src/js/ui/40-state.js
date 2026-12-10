@@ -21,6 +21,7 @@ const App = {
 const UNDO_MAX = 50;
 
 /**
+ * Copie profonde de données JSON.
  * Appelle : aucune
  * Appelée par : 19 fonctions (usage général)
  */
@@ -46,6 +47,7 @@ function normalizeOrder(project) {
 }
 
 /**
+ * Recalcule le planning ; en cas d'échec, App.sched vaut null et l'erreur est affichée.
  * Appelle : Journal.calc(), Schedule.compute()
  * Appelée par : commit(), loadProject(), Tabs.restore(), undoStep()
  */
@@ -80,6 +82,7 @@ function commit(mutate) {
 }
 
 /**
+ * Remplace le projet ouvert et vide l'historique d'annulation.
  * Appelle : normalizeOrder(), recompute()
  * Appelée par : init(), Tabs.open(), Tabs.replace()
  */
@@ -93,6 +96,7 @@ function loadProject(project) {
 }
 
 /**
+ * Passe à l'état précédent (ou suivant) d'une pile à l'autre ; renvoie false si la pile est vide.
  * Appelle : clone(), Dialog.repaintLive(), Editor.close(), Editor.isOpen(), Editor.open(), recompute(),
  *   Recovery.touch(), render()
  * Appelée par : action « redo », action « undo »
@@ -129,16 +133,19 @@ const RenderIndex = (() => {
   };
 })();
 /**
+ * Tâche à partir de son identifiant, en temps constant pendant un affichage.
  * Appelle : RenderIndex.active(), RenderIndex.get()
  * Appelée par : 29 fonctions (usage général)
  */
 const taskById = id => (RenderIndex.active(App.project.tasks) ? RenderIndex.get(App.project.tasks, id) : App.project.tasks.find(t => t.id === id));
 /**
+ * Ressource à partir de son identifiant.
  * Appelle : aucune
  * Appelée par : 21 fonctions (usage général)
  */
 const resById = id => App.project.resources.find(r => r.id === id);
 /**
+ * Catégorie à partir de son identifiant.
  * Appelle : aucune
  * Appelée par : action « catAdd », action « catDelete », action « catField », buildPrintGantt(), ganttPng(),
  *   pasteInternal(), renderGantt()
@@ -159,6 +166,7 @@ function descendants(id, tasks = App.project.tasks) {
   return out;
 }
 /**
+ * Identifiants des récapitulatives au-dessus d'une tâche, de la plus proche à la plus haute.
  * Appelle : RenderIndex.active(), RenderIndex.get()
  * Appelée par : action « addTask », depthOk(), Editor.eligiblePreds(), Editor.validate(), ganttPng(),
  *   hierarchyChange(), linkError(), listRow(), topSelected(), visibleTasks()

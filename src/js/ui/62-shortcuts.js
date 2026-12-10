@@ -24,6 +24,7 @@ function duplicateBlock(p, id) {
 }
 
 /**
+ * Duplique la tâche choisie avec sa descendance, ou toute la sélection multiple.
  * Appelle : announce(), clone(), commit(), Dialog.message(), duplicateBlock(), Editor.close(), Journal.calc(),
  *   render(), Schedule.compute(), t(), taskById()
  * Appelée par : l'événement « duplicateTask » (table ACTIONS)
@@ -72,6 +73,7 @@ function nudge(dir, duration) {
 }
 
 /**
+ * Installe les raccourcis de la sélection, inactifs dans un champ ou une fenêtre.
  * Appelle : nudge()
  * Appelée par : init()
  */

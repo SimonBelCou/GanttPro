@@ -2,12 +2,14 @@
  * Le choix est enregistré dans le projet, annulable comme une modification ; l'identifiant et le nom sont obligatoires. */
 
 /**
+ * Nom affiché d'une colonne.
  * Appelle : t()
  * Appelée par : action « colMove », action « colShow », columnsWindow()
  */
 const columnName = k => t('col.' + k);
 
 /**
+ * Fenêtre de choix et d'ordre des colonnes de la liste.
  * Appelle : clear(), columnName(), Columns.layout(), Dialog.open(), h(), t()
  * Appelée par : action « colMove », action « colReset », action « colShow », action « openColumns »
  */
@@ -44,12 +46,14 @@ function columnsWindow() {
 }
 
 /**
+ * Ouvre la fenêtre des colonnes.
  * Appelle : columnsWindow()
  * Appelée par : l'événement « openColumns » (table ACTIONS)
  */
 action('openColumns', () => { columnsWindow(); });
 
 /**
+ * Montre ou cache une colonne.
  * Appelle : announce(), columnName(), Columns.effective(), Columns.toggle(), columnsWindow(), commit(), t()
  * Appelée par : l'événement « colShow » (table ACTIONS)
  */
@@ -62,6 +66,7 @@ action('colShow', (key, el) => {
 });
 
 /**
+ * Déplace une colonne d'un rang.
  * Appelle : announce(), columnName(), Columns.effective(), Columns.move(), columnsWindow(), commit(), t()
  * Appelée par : l'événement « colMove » (table ACTIONS)
  */
@@ -78,6 +83,7 @@ action('colMove', arg => {
 });
 
 /**
+ * Rétablit les colonnes par défaut.
  * Appelle : announce(), columnsWindow(), commit(), t()
  * Appelée par : l'événement « colReset » (table ACTIONS)
  */

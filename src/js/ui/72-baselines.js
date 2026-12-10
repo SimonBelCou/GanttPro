@@ -3,12 +3,14 @@
  * la suppression ; une baseline est la référence de la valeur acquise (RG-44). */
 
 /**
+ * Nombre de baselines affichées dans une vue (key vaut « shownOnGantt » ou « shownOnScurve »).
  * Appelle : aucune
  * Appelée par : captureBaseline(), shownText()
  */
 const shownCount = (p, key) => p.baselines.filter(b => b[key]).length;
 
 /**
+ * Baseline qui fige le planning actuel. Ne l'ajoute pas au projet.
  * Appelle : Dates.toISO(), shownCount()
  * Appelée par : action « blCapture »
  */
@@ -28,12 +30,14 @@ function captureBaseline(p, sched, name, color) {
 }
 
 /**
+ * Phrase indiquant combien de baselines sont affichées dans chaque vue.
  * Appelle : shownCount(), t()
  * Appelée par : action « blField », baselinesWindow()
  */
 const shownText = () => t('bl.shownHint', { gantt: shownCount(App.project, 'shownOnGantt'), scurve: shownCount(App.project, 'shownOnScurve') });
 
 /**
+ * Fenêtre des baselines.
  * Appelle : Budget.baselineBac(), Budget.totals(), clear(), Dates.todayDn(), Dialog.open(), Evm.reference(), h(),
  *   I18n.date(), Money.node(), safeColor(), shownText(), t()
  * Appelée par : action « blCapture », action « blDelete », action « blRef », action « openBaselines », action «
@@ -80,6 +84,7 @@ function baselinesWindow() {
 }
 
 /**
+ * Prend une nouvelle baseline du planning actuel.
  * Appelle : announce(), baselinesWindow(), captureBaseline(), commit(), Dialog.message(), t(), toast()
  * Appelée par : l'événement « blCapture » (table ACTIONS)
  */
@@ -104,6 +109,7 @@ action('blCapture', () => {
 });
 
 /**
+ * Modifie un champ d'une baseline, ou affiche pourquoi c'est refusé.
  * Appelle : $(), announce(), commit(), render(), shownText(), t(), toast()
  * Appelée par : l'événement « blField » (table ACTIONS)
  */
@@ -138,6 +144,7 @@ action('blField', (arg, el) => {
 
 // Référence de la valeur acquise (RG-44) : enregistrée dans le projet, annulable comme une modification.
 /**
+ * Choisit la baseline de référence de la valeur acquise.
  * Appelle : $(), baselinesWindow(), commit()
  * Appelée par : l'événement « blRef » (table ACTIONS)
  */
@@ -148,6 +155,7 @@ action('blRef', id => {
 });
 
 /**
+ * Supprime une baseline, après une confirmation renforcée pour l'initiale.
  * Appelle : baselinesWindow(), commit(), Dialog.confirm(), t()
  * Appelée par : l'événement « blDelete » (table ACTIONS)
  */

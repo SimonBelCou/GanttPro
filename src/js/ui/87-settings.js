@@ -2,6 +2,7 @@
 const APP_VERSION = Model.APP_VERSION; // source unique : fichier VERSION, injecté par tools/build.py
 
 /**
+ * Change la langue de l'interface et la retient.
  * Appelle : Editor.isOpen(), Editor.open(), I18n.getLang(), I18n.setLang(), Recovery.paint(), render(),
  *   Settings.set()
  * Appelée par : action « toggleLang », openSettings()
@@ -34,6 +35,7 @@ async function enableAutosave() {
 }
 
 /**
+ * Fenêtre des réglages.
  * Appelle : 38 fonctions
  * Appelée par : action « openSettings »
  */
@@ -194,6 +196,7 @@ async function initHome() {
 }
 
 /**
+ * Enregistre le projet pour la page d'accueil ; renvoie false si c'est refusé ou impossible.
  * Appelle : Dialog.message(), HomeLink.saveProject(), Journal.store(), Model.serialize(), Recovery.clearCurrent(),
  *   render(), t(), toast(), unknownGuard()
  * Appelée par : action « goHome », action « homeSave »
@@ -210,11 +213,13 @@ async function homeSave() {
 }
 
 /**
+ * Bouton « Enregistrer » d'un projet venu d'une page d'accueil.
  * Appelle : homeSave()
  * Appelée par : l'événement « homeSave » (table ACTIONS)
  */
 action('homeSave', () => homeSave());
 /**
+ * Enregistre, puis revient à la page d'accueil.
  * Appelle : homeSave()
  * Appelée par : l'événement « goHome » (table ACTIONS)
  */
@@ -223,11 +228,13 @@ action('goHome', async () => {
   window.location.assign(Home.url); // adresse déjà validée : même origine, http(s) ou file
 });
 /**
+ * Ouvre les réglages.
  * Appelle : openSettings()
  * Appelée par : l'événement « openSettings » (table ACTIONS)
  */
 action('openSettings', () => openSettings());
 /**
+ * Ouvre l'aide.
  * Appelle : openHelp()
  * Appelée par : l'événement « openHelp » (table ACTIONS)
  */

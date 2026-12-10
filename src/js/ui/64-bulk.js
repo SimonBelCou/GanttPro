@@ -2,6 +2,7 @@
  * si une tâche refuse une valeur, rien n'est appliqué et le message liste les tâches en cause. */
 
 /**
+ * Duplique toutes les tâches choisies, ou aucune si la limite est dépassée.
  * Appelle : announce(), clone(), commit(), Dialog.message(), duplicateBlock(), Journal.calc(), render(),
  *   Schedule.compute(), t(), taskById(), topSelected()
  * Appelée par : l'événement « duplicateSelection » (table ACTIONS)
@@ -20,6 +21,7 @@ action('duplicateSelection', () => {
 });
 
 /**
+ * Fenêtre de modification groupée des tâches et jalons choisis.
  * Appelle : 19 fonctions
  * Appelée par : action « bulkEdit »
  */
@@ -114,6 +116,7 @@ function bulkWindow() {
   });
 }
 /**
+ * Ouvre la modification groupée.
  * Appelle : bulkWindow()
  * Appelée par : l'événement « bulkEdit » (table ACTIONS)
  */

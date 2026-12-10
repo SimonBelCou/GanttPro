@@ -4,6 +4,7 @@
 const CalWin = { draft: null, month: null };
 
 /**
+ * Liste modifiable des jours chômés ou des jours travaillés exceptionnels.
  * Appelle : Dates.parse(), h(), I18n.date(), t()
  * Appelée par : paintCalendar()
  */
@@ -26,6 +27,7 @@ function calRangeList(kind) {
 }
 
 /**
+ * Aperçu d'un mois du calendrier en cours de réglage.
  * Appelle : Calendar.create(), Dates.mondayOf(), Dates.monthEnd(), Dates.ymd(), h(), I18n.dayName(),
  *   I18n.monthName(), t()
  * Appelée par : paintCalendar()
@@ -62,6 +64,7 @@ function calPreview() {
 }
 
 /**
+ * Remplit la fenêtre du calendrier, puis place le focus sur l'élément focusSel.
  * Appelle : calPreview(), calRangeList(), clear(), h(), I18n.dayName(), t()
  * Appelée par : calendarWindow(), repaintCal()
  */
@@ -82,12 +85,14 @@ function paintCalendar(body, focusSel) {
 }
 
 /**
+ * Affiche et annonce une erreur dans la fenêtre du calendrier.
  * Appelle : $(), announce()
  * Appelée par : action « calAdd », calendarWindow()
  */
 function calError(msg) { const e = $('cal-err'); e.textContent = msg; e.hidden = false; announce(msg); }
 
 /**
+ * Fenêtre du calendrier. Les réglages portent sur un brouillon, appliqué à l'enregistrement.
  * Appelle : 14 fonctions
  * Appelée par : action « openCalendar », repaintCal()
  */
@@ -115,27 +120,32 @@ function calendarWindow() {
 }
 
 /**
+ * Réaffiche la fenêtre du calendrier, si elle est ouverte.
  * Appelle : calendarWindow(), paintCalendar()
  * Appelée par : action « calAdd », action « calMonth », action « calRemove », action « calSet », action « calWeekday
  *   »
  */
 const repaintCal = sel => calendarWindow.body && paintCalendar(calendarWindow.body, sel);
 /**
+ * Ouvre la fenêtre du calendrier.
  * Appelle : calendarWindow()
  * Appelée par : l'événement « openCalendar » (table ACTIONS)
  */
 action('openCalendar', () => calendarWindow());
 /**
+ * Coche ou décoche un jour de la semaine de travail.
  * Appelle : repaintCal()
  * Appelée par : l'événement « calWeekday » (table ACTIONS)
  */
 action('calWeekday', (arg, el) => { CalWin.draft.workDays[Number(arg)] = el.checked ? 1 : 0; repaintCal('#cal-wd-' + arg); });
 /**
+ * Choisit le jeu de jours fériés.
  * Appelle : repaintCal()
  * Appelée par : l'événement « calSet » (table ACTIONS)
  */
 action('calSet', (arg, el) => { if (Calendar.HOLIDAY_SETS.includes(el.value)) CalWin.draft.holidays = el.value; repaintCal('#cal-set'); });
 /**
+ * Change le mois de l'aperçu.
  * Appelle : Dates.fromYMD(), Dates.ymd(), repaintCal()
  * Appelée par : l'événement « calMonth » (table ACTIONS)
  */
@@ -145,11 +155,13 @@ action('calMonth', dir => {
   repaintCal(`[data-click="calMonth"][data-arg="${dir}"]`);
 });
 /**
+ * Retire une période du calendrier.
  * Appelle : repaintCal()
  * Appelée par : l'événement « calRemove » (table ACTIONS)
  */
 action('calRemove', arg => { const [kind, i] = arg.split(':'); CalWin.draft[kind].splice(Number(i), 1); repaintCal(`[data-click="calAdd"][data-arg="${kind}"]`); });
 /**
+ * Ajoute une période au calendrier, après contrôle des dates.
  * Appelle : $(), calError(), Dates.monthStart(), Dates.parse(), repaintCal(), t()
  * Appelée par : l'événement « calAdd » (table ACTIONS)
  */

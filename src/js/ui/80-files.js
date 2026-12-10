@@ -38,6 +38,7 @@ async function unknownGuard(where) {
 }
 
 /**
+ * Fait enregistrer des données dans un fichier, par le navigateur.
  * Appelle : h()
  * Appelée par : doExport(), Journal.exportFile()
  */
@@ -56,6 +57,7 @@ const ExportOpt = { amounts: false, format: 'json', anonymize: false, protect: f
 const FORMATS = ['json', 'xlsx', 'csv', 'msp', 'png'];
 
 /**
+ * Contenu de la fenêtre d'export, selon le format choisi.
  * Appelle : h(), t()
  * Appelée par : action « expOpt », exportWindow()
  */
@@ -93,6 +95,7 @@ function exportBody() {
 }
 
 /**
+ * Fenêtre d'export ; « Inclure les montants » est décochée à chaque ouverture.
  * Appelle : Dialog.open(), doExport(), exportBody(), h(), t()
  * Appelée par : action « expOpt », action « exportFile »
  */
@@ -108,6 +111,7 @@ function exportWindow() {
 }
 
 /**
+ * Retient un choix d'export.
  * Appelle : $(), clear(), Dates.parse(), exportBody(), exportWindow()
  * Appelée par : l'événement « expOpt » (table ACTIONS)
  */
@@ -125,6 +129,7 @@ action('expOpt', (key, el) => {
 });
 
 /**
+ * Écrit le fichier au format choisi, ou affiche l'erreur dans la fenêtre.
  * Appelle : 20 fonctions
  * Appelée par : exportWindow()
  */
@@ -281,6 +286,7 @@ async function askPassword(title, hint) {
 }
 
 /**
+ * Importe un texte de projet GanttPro, en demandant le mot de passe s'il est chiffré.
  * Appelle : announce(), askPassword(), confirmOpen(), Dialog.message(), Journal.failure(), Model.parseFile(),
  *   Secure.decrypt(), t()
  * Appelée par : importFile()
@@ -338,6 +344,7 @@ async function confirmOpen(p, extraLines, origin, unknown = 0) {
 }
 
 /**
+ * Importe un fichier XML de MS Project, avec la liste de ce qui n'est pas repris.
  * Appelle : confirmOpen(), Exchange.fromMspXml(), Model.sanitize(), t()
  * Appelée par : importFile()
  */
@@ -448,6 +455,7 @@ function initialNames() {
 }
 
 /**
+ * Crée un projet dans un nouvel onglet.
  * Appelle : Dates.todayDn(), Dates.toISO(), initialNames(), Model.newProject(), Tabs.open()
  * Appelée par : action « newProject », action « tabPlus »
  */

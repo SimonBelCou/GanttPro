@@ -15,6 +15,7 @@ App.full = false;   // plein écran du Gantt
 App.legendOpen = true; // légende dépliée en plein écran (dans la vue normale, elle l'est toujours)
 
 /**
+ * Largeurs minimale et maximale de la liste, pour laisser de la place au Gantt.
  * Appelle : $()
  * Appelée par : setListWidth(), updateSplitterValue()
  */
@@ -24,6 +25,7 @@ function listBounds() {
 }
 
 /**
+ * Applique la largeur choisie de la liste.
  * Appelle : $()
  * Appelée par : refreshLayout(), setListWidth()
  */
@@ -49,6 +51,7 @@ function updateSplitterValue() {
 }
 
 /**
+ * Change la largeur de la liste, bornée ; null revient à l'automatique.
  * Appelle : applyListWidth(), listBounds(), updateSplitterValue()
  * Appelée par : initLayout()
  */
@@ -60,6 +63,7 @@ function setListWidth(w) {
 }
 
 /**
+ * Fige les premières colonnes de la liste pendant le défilement horizontal.
  * Appelle : $()
  * Appelée par : action « freezeCols », action « resetColumns », applyColWidths(), bindColumnHandles(),
  *   refreshLayout()
@@ -109,11 +113,13 @@ function refreshLayout() {
 }
 
 /**
+ * Choisit le nombre de colonnes figées.
  * Appelle : applyFreeze()
  * Appelée par : l'événement « freezeCols » (table ACTIONS)
  */
 action('freezeCols', (arg, el) => { App.freeze = Number(el.value) || 0; applyFreeze(); });
 /**
+ * Rétablit les largeurs de colonnes par défaut.
  * Appelle : announce(), applyColWidths(), applyFreeze(), t()
  * Appelée par : l'événement « resetColumns » (table ACTIONS)
  */
@@ -131,6 +137,7 @@ function applyLegendState() {
   scheduleScrollStops();
 }
 /**
+ * Replie ou déplie la légende ; en plein écran seulement.
  * Appelle : applyLegendState()
  * Appelée par : l'événement « toggleLegend » (table ACTIONS)
  */
@@ -140,6 +147,7 @@ action('toggleLegend', () => { if (!App.full) return; App.legendOpen = !App.lege
 const FULL_LOCKED = ['tabs', 'selbar', 'kpis', 'alerts', 'viewbar'];
 let fullScrollY = 0; // position de la page avant le plein écran, rendue à la sortie (petits écrans : la page défile)
 /**
+ * Passe le Gantt en plein écran ou en revient ; le reste de la page est alors inatteignable au clavier.
  * Appelle : $(), announce(), applyLegendState(), refreshLayout(), t(), updateSplitterValue()
  * Appelée par : action « toggleFull », initLayout()
  */
@@ -161,6 +169,7 @@ function setFull(on) {
   if (!on) window.scrollTo(0, fullScrollY);
 }
 /**
+ * Bascule le plein écran du Gantt.
  * Appelle : setFull()
  * Appelée par : l'événement « toggleFull » (table ACTIONS)
  */
@@ -275,6 +284,7 @@ function bindSeparator(sep, o) {
 }
 
 /**
+ * Installe les séparateurs réglables et le défilement commun de la liste et du Gantt.
  * Appelle : $(), bindSeparator(), Editor.isOpen(), legendHeight(), refreshLayout(), scheduleScrollStops(), setFull(),
  *   setLegendHeight(), setListWidth(), updateLegendSplitterValue(), updateSplitterValue()
  * Appelée par : init()
