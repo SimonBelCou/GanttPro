@@ -6,9 +6,9 @@
 
 - [ ] 1. Ouvrez `GanttPro.html` et regardez le titre de l'onglet du navigateur. → Attendu : « GanttPro 1.0.0 ».
 - [ ] 2. Cliquez sur « ? » (aide). → Attendu : la fenêtre indique « version 1.0.0 ».
-- [ ] 3. Fermez l'aide, importez `projet-exemple.json` et cliquez sur **Rapport**. → Attendu : sous le dernier bloc, la ligne « Rapport établi avec GanttPro 1.0.0. ».
+- [ ] 3. Fermez l'aide, importez `projet-exemple.json` et cliquez sur **Rapport d'état**. → Attendu : sous le dernier bloc, la ligne « Rapport établi avec GanttPro 1.0.0. ».
 - [ ] 4. Cliquez sur **Copier le texte**, puis collez dans un éditeur de texte. → Attendu : la dernière ligne est « Rapport établi avec GanttPro 1.0.0. ».
-- [ ] 5. Fermez le rapport, cliquez sur **Exporter**, gardez « Projet GanttPro », cliquez sur **Exporter** et ouvrez le fichier dans un éditeur de texte. → Attendu : en tête du fichier, `"format": 4` puis `"app": "1.0.0"`.
+- [ ] 5. Fermez le rapport, cliquez sur **Fichier ▾**, puis **Exporter**, gardez « Projet GanttPro », cliquez sur **Exporter** et ouvrez le fichier dans un éditeur de texte. → Attendu : en tête du fichier, `"format": 4` puis `"app": "1.0.0"`.
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.
 
