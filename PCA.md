@@ -53,9 +53,15 @@ contenu calculée par empreinte. Résumé et schémas : [Architecture.md](Archit
 
 **A. Le dépôt GitHub est perdu (suppression, compte bloqué)**
 1. Prendre le clone local le plus récent (`git status` : aucun changement non commité à perdre).
-2. Créer un nouveau dépôt, puis `git remote set-url origin <nouvelle adresse>` et `git push --all`.
-3. Recréer : la règle de protection de `main` (pull request, vérification `verifier`, interdiction de supprimer et de
-   forcer), Dependabot, la détection de secrets, le signalement privé de vulnérabilité.
+2. Créer un nouveau dépôt vide, puis `git remote set-url origin <nouvelle adresse>`, `git push --all` (branches
+   **locales** du clone seulement) et `git push --tags` (étiquettes de version, que `--all` n'envoie pas).
+3. Recréer les réglages de GitHub, qui ne sont pas dans Git :
+   - règle d'ensemble « Protection de main » : pull request obligatoire, 0 approbation exigée, vérification `verifier`
+     obligatoire et à jour, suppression et envoi forcé interdits ;
+   - Dependabot (mises à jour de sécurité), détection de secrets **et** protection à l'envoi, signalement privé de
+     vulnérabilité (réglages « Security » du dépôt) ;
+   - GitHub Actions : jeton en lecture seule par défaut. Les workflows et `dependabot.yml` sont dans Git.
+   **Ne revient pas** avec le clone : discussions des pull requests, alertes, releases (à republier depuis les étiquettes).
 4. Mettre à jour l'adresse dans `SECURITY.md` et `README.md`.
 5. Vérifier (voir « Contrôle après restauration »).
 
@@ -80,18 +86,22 @@ publiée n'est jamais déplacée ni supprimée.
 correctif, fusion après recette, mention dans `CHANGELOG.md`.
 
 ### Contrôle après restauration
+Une commande par ligne, chacune lancée **même si la précédente échoue** (un `&&` masquerait les échecs suivants). Sous
+Windows : `python` au lieu de `python3`, depuis Git Bash, après `export PYTHONIOENCODING=utf-8`. Durée : environ 12 minutes.
 ```bash
-python3 tools/build.py --check && python3 tests/test_build.py
+pip install -r requirements-dev.txt
+python3 -m playwright install chromium firefox webkit
+npm ci
+python3 tools/build.py --check
+python3 tests/test_build.py
+npm run lint
+node tools/dependances.mjs --check
+node --test tests/test_dependances.mjs tests/test_lint.mjs
 node --test tests/core/*.test.mjs
-pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
-npm ci && npm run lint
-node tools/dependances.mjs --check && node --test tests/test_dependances.mjs
-python3 tests/test_v3.py && python3 tests/test_v3_espace.py && python3 tests/test_v3_clic_change.py && python3 tests/test_v3_journal.py && python3 tests/test_v3_recette.py
-python3 tests/test_v3_budget.py && python3 tests/test_v3_recette_manuelle.py
-BROWSER=firefox python3 tests/test_v3.py && BROWSER=firefox python3 tests/test_v3_espace.py && BROWSER=firefox python3 tests/test_v3_journal.py && BROWSER=firefox python3 tests/test_v3_clic_change.py && BROWSER=firefox python3 tests/test_v3_budget.py
-BROWSER=webkit python3 tests/test_v3.py && BROWSER=webkit python3 tests/test_v3_espace.py && BROWSER=webkit python3 tests/test_v3_journal.py && BROWSER=webkit python3 tests/test_v3_clic_change.py && BROWSER=webkit python3 tests/test_v3_budget.py
+for z in Pacific/Kiritimati Pacific/Pago_Pago America/New_York; do TZ=$z node --test tests/core/*.test.mjs; done
+for s in tests/test_v3*.py; do python3 "$s"; done
+for b in firefox webkit; do for s in test_v3 test_v3_espace test_v3_journal test_v3_clic_change test_v3_budget; do BROWSER=$b python3 tests/$s.py; done; done
 ```
-Contrôle complémentaire des fuseaux (CLAUDE.md §13.2) : `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs`, puis `Pacific/Pago_Pago` et `America/New_York`.
 Ces commandes réussissent sur un clone neuf : c'est le test de restauration.
 
 ### Test périodique
@@ -100,8 +110,10 @@ Un test de restauration (procédure A sur un dépôt de test, puis contrôle ci-
 | Date du test | Procédure | Résultat | Écarts relevés |
 |---|---|---|---|
 | 3 novembre 2026 (poste Windows 11, Node 22, Python 3.14, Playwright 1.64.1 ; clone neuf de `main` au commit `a190a2b`) | **Contrôle seul** (clone neuf depuis GitHub, puis commandes du « Contrôle après restauration ») ; la **procédure A** (nouveau dépôt, `git push --all`, recréation de la protection de `main`) **n'a pas été exécutée** | **Partiel : le contrôle n'est pas vert tel qu'écrit.** Durée : 3 s de clone, environ 3,5 min cumulées pour les commandes (dont 2 min pour les essais de bout en bout), environ 15 min avec le diagnostic. Avec `core.autocrlf=false` (fins de ligne LF) et `PYTHONUTF8=1`, tout passe sauf `build.py --check` (écart 1) et, sans `PERF_FACTOR`, un seuil d'EX-25 (écart 6). | Liste ci-dessous. |
+| 9 décembre 2026 (poste Windows 11, Node 26.15.0, Python 3.14.10, Playwright 1.65.3 ; clone neuf de `main` au commit `63d51bd`) | **Procédure A, étapes 1, 2 et 5**, vers un dépôt Git vide **local** (pas sur GitHub), puis clone neuf, environnement Python neuf et contrôle complet | **Réussi** : même commit des deux côtés, 28 contrôles sur 28 verts (moteur 156, Chromium 7 suites, Firefox et WebKit 5 suites), en environ 12 minutes, sans `PERF_FACTOR`. **Non testé** : étapes 3 et 4 (réglages recréés sur GitHub), téléchargement des navigateurs (déjà présents sur le poste). | `git push --all` n'envoie pas les étiquettes ; liste des réglages à recréer incomplète ; commandes du contrôle à séparer (trois points corrigés ci-dessus) ; signalement privé de vulnérabilité **désactivé** sur le dépôt alors que `SECURITY.md` et la procédure E s'y appuient (activé le 10 décembre 2026). |
 
-**Écarts du test du 3 novembre 2026** (aucune procédure n'a été corrigée ; corrections proposées) :
+**Écarts du test du 3 novembre 2026**, **tous levés au 9 décembre 2026** : 1 (build corrigé, PR #14), 2, 4 et 5 (contrôle réécrit
+ci-dessus), 3 (`.gitattributes`), 6 (`test_v3_recette.py` vert sans `PERF_FACTOR`, un seul passage). Constat d'origine :
 
 1. **`python3 tools/build.py --check` échoue sur Windows** (« GanttPro.html n'est pas à jour »), même sur un clone neuf : le build réécrit le fichier avec des fins de ligne CRLF. Cause connue, corrigée dans la PR #14 (non fusionnée au moment du test). Proposition : refaire ce contrôle une fois la PR #14 fusionnée.
 2. **`python3` n'existe pas sur le PATH de Windows** : seul l'alias du Microsoft Store (`WindowsApps\python3.exe`) répond « Python est introuvable ». Les commandes écrites ne passent donc pas telles quelles. Proposition : ajouter au PCA « sous Windows, remplacer `python3` par `python` (ou `py`) », ou désactiver l'alias dans les paramètres Windows. Le test a utilisé un script d'enrobage `python3` vers `python`, hors du dépôt.
@@ -111,7 +123,7 @@ Un test de restauration (procédure A sur un dépôt de test, puis contrôle ci-
 6. **Sans `PERF_FACTOR`, `test_v3_recette.py` échoue 5 fois sur 7** sur « EX-25 : regroupement de 1 000 tâches en moins de 100 ms » (70 à 121 ms ; voir ci-dessous). Les 86 autres vérifications passent. La commande de la procédure n'a pas de `PERF_FACTOR` : sur ce poste, elle est donc rouge. Proposition, à trancher par le propriétaire du produit : optimiser le regroupement, relever son seuil, ou écrire `PERF_FACTOR=2` dans la procédure.
 7. **Sans écart** : `pip install playwright` et `playwright install chromium` (déjà installés, 4 s), `npm install --no-save axe-core@4.14.0 acorn@8.19.0` (2 s), `test_v3.py` (27 s), `test_v3_espace.py` (19 s), `test_v3_budget.py` (48 s) et `test_v3_recette_manuelle.py` (5 s), tous verts en LF avec `PYTHONUTF8=1`. Le test a été lancé sous Git Bash ; non vérifié sous Windows PowerShell 5.1, où `&&` n'existe pas.
 
-**Reste à faire** pour clore l'écart C.2 n° 5 : exécuter la procédure A sur un dépôt de test (jamais fait), corriger les écarts 1 à 6, puis refaire le contrôle.
+**Prochain test** : avant le 31 mars 2027.
 
 ### Mesures de performance (EX-15 et EX-25), sans `PERF_FACTOR`
 Mesure du 3 novembre 2026 : `python3 tests/test_v3_recette.py` sans facteur, 7 passages successifs sur un clone neuf (LF) de `main`, poste Windows 11 de développement ; temps mesurés dans Chromium par `performance.now()`. D'autres sessions de travail tournaient en parallèle sur le poste, ce qui peut majorer les temps. Les seuils n'ont pas été modifiés.

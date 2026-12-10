@@ -19,6 +19,9 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   décisions de l'assistant confirmées.
 
 ### Sécurité
+- **Test de restauration du PCA réussi** (9 décembre 2026) : procédure et contrôle corrigés dans `PCA.md`.
+- `tools/build.py` : extraction des balises insensible à la casse, comme le comptage (fin de l'alerte CodeQL
+  `py/bad-tag-filter`).
 - **Alertes CodeQL corrigées** (veille du 9 décembre 2026) : `tools/build.py` compte les balises `<script>` et `<style>`
   sans tenir compte de la casse (un `<SCRIPT src=…>` ajouté au gabarit passait le contrôle ; test dans
   `tests/test_build.py`) ; `tools/lint.mjs` lit aussi un `<SCRIPT>` (nouveau `tests/test_lint.mjs`, en CI) ;
