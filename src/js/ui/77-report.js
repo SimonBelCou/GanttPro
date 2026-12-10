@@ -4,6 +4,7 @@ const Report = { amounts: false, blocks: { kpis: true, curve: true, budget: true
 const REPORT_BLOCKS = ['kpis', 'curve', 'budget', 'late', 'soon', 'milestones', 'critical', 'alerts', 'baseline', 'note'];
 
 /**
+ * Données du rapport au jour courant, avec la baseline de comparaison choisie.
  * Appelle : Dates.todayDn(), Metrics.report()
  * Appelée par : reportArticle(), reportSections()
  */
@@ -13,6 +14,7 @@ function reportData() {
   return { today, bl, r: Metrics.report(App.project, App.sched, today, bl) };
 }
 /**
+ * Identifiant et nom d'une tâche, ou l'identifiant seul si elle n'existe plus.
  * Appelle : taskById()
  * Appelée par : reportSections()
  */
@@ -29,6 +31,7 @@ function lineText(l) {
   return l.label + (l.signed && l.cents > 0 ? '+' : '') + Money.plain(l.cents);
 }
 /**
+ * Ligne du rapport prête à afficher ; un montant y reste masquable à l'écran, mais pas dans une sortie (out).
  * Appelle : lineText(), Money.node()
  * Appelée par : reportArticle()
  */
@@ -38,6 +41,7 @@ function lineNode(l, out) {
 }
 
 /**
+ * Contenu du rapport, bloc par bloc, selon les cases cochées. Sert à l'aperçu, à l'impression et au texte copié.
  * Appelle : 13 fonctions
  * Appelée par : reportArticle(), reportText()
  */
@@ -98,6 +102,7 @@ function reportSections() {
 }
 
 /**
+ * Rapport mis en page ; out vaut true pour l'impression.
  * Appelle : Dates.todayDn(), h(), lineNode(), Metrics.sCurve(), reportData(), reportSections(), sCurveChart(), t()
  * Appelée par : action « repPrint », paintReport()
  */
@@ -123,6 +128,7 @@ function reportArticle(out = false) {
 }
 
 /**
+ * Rapport en texte simple, pour la copie.
  * Appelle : lineText(), reportSections(), t()
  * Appelée par : action « repCopy »
  */
@@ -132,6 +138,7 @@ function reportText() {
 }
 
 /**
+ * Remplit la fenêtre du rapport (options et aperçu), puis place le focus sur l'élément focusSel.
  * Appelle : clear(), h(), reportArticle(), t()
  * Appelée par : action « repAmounts », action « repBaseline », action « repBlock », action « repNote », action «
  *   toggleMask », reportWindow()
@@ -158,6 +165,7 @@ function paintReport(body, focusSel) {
 }
 
 /**
+ * Ouvre le rapport d'état. Sans effet si le planning n'a pas pu être calculé.
  * Appelle : Dialog.open(), h(), paintReport(), t()
  * Appelée par : action « openReport », action « repAmounts », action « repBaseline », action « repBlock », action «
  *   repNote », action « toggleMask »
@@ -204,6 +212,7 @@ function printNode(node, cls, pageRule) {
 }
 
 /**
+ * Copie un texte dans le presse-papiers, avec une solution de repli ; renvoie true si la copie a réussi.
  * Appelle : h()
  * Appelée par : action « repCopy »
  */
@@ -220,36 +229,43 @@ function copyText(text) {
 }
 
 /**
+ * Ouvre le rapport d'état.
  * Appelle : reportWindow()
  * Appelée par : l'événement « openReport » (table ACTIONS)
  */
 action('openReport', () => reportWindow());
 /**
+ * Inclut ou exclut un bloc du rapport.
  * Appelle : paintReport(), reportWindow()
  * Appelée par : l'événement « repBlock » (table ACTIONS)
  */
 action('repBlock', (k, el) => { Report.blocks[k] = el.checked; paintReport(reportWindow.body, '#rb-' + k); });
 /**
+ * Inclut ou exclut les montants du rapport.
  * Appelle : paintReport(), reportWindow()
  * Appelée par : l'événement « repAmounts » (table ACTIONS)
  */
 action('repAmounts', (a, el) => { Report.amounts = el.checked; paintReport(reportWindow.body, '#rep-amounts'); });
 /**
+ * Change la baseline de comparaison du rapport.
  * Appelle : paintReport(), reportWindow()
  * Appelée par : l'événement « repBaseline » (table ACTIONS)
  */
 action('repBaseline', (a, el) => { Report.baseline = el.value; paintReport(reportWindow.body, '#rep-bl'); });
 /**
+ * Enregistre la note du rapport dans le projet.
  * Appelle : commit(), paintReport(), reportWindow()
  * Appelée par : l'événement « repNote » (table ACTIONS)
  */
 action('repNote', (a, el) => { const v = el.value.slice(0, 2000); if (v !== App.project.reportNote) commit(p => { p.reportNote = v; }); paintReport(reportWindow.body, '#rep-note'); });
 /**
+ * Imprime le rapport, en A4 portrait.
  * Appelle : printNode(), reportArticle()
  * Appelée par : l'événement « repPrint » (table ACTIONS)
  */
 action('repPrint', () => printNode(reportArticle(true), 'print-report', 'A4 portrait'));
 /**
+ * Copie le texte du rapport et annonce le résultat.
  * Appelle : announce(), copyText(), reportText(), t(), toast()
  * Appelée par : l'événement « repCopy » (table ACTIONS)
  */

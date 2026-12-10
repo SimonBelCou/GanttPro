@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uuh17478RWTsflmA/sZ5WjCKRaJ2SXJciWA6CgK6zSE='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eLGuFtIqIEWJ2tMJoWeQ0soLhikypiGb0hIbKk3Dpbg='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -8333,6 +8333,8 @@ const Editor = (() => {
   let originalId = null;
 
   /**
+   * Champ de formulaire complet : étiquette, contrôle, aide éventuelle et place de son message d'erreur, reliés pour
+   * les lecteurs d'écran.
    * Appelle : h()
    * Appelée par : Editor.budgetEditor(), Editor.build()
    */
@@ -8345,17 +8347,21 @@ const Editor = (() => {
     return h('div', { class: 'field', data: { field: name } }, h('label', { for: id, text: label }), control, hint ? h('p', { class: 'hint', text: hint }) : null, err);
   };
   /**
+   * Champ de saisie du type demandé, avec sa valeur.
    * Appelle : h()
    * Appelée par : Editor.assignEditor(), Editor.budgetEditor(), Editor.build(), Editor.depsEditor()
    */
   const input = (type, value, attrs = {}) => h('input', { type, value: value ?? '', ...attrs });
   /**
+   * Liste déroulante à partir de couples [valeur, libellé].
    * Appelle : h()
    * Appelée par : Editor.assignEditor(), Editor.build(), Editor.depsEditor()
    */
   const select = (options, value) => h('select', {}, options.map(([v, label]) => h('option', { value: v, selected: v === value }, label)));
 
   /**
+   * Tâches qui peuvent devenir prédécesseurs : ni récapitulative, ni déjà liée, ni elle-même, ses parents ou ses
+   * descendants.
    * Appelle : ancestorsOf(), descendants()
    * Appelée par : Editor.depsEditor()
    */
@@ -8365,6 +8371,7 @@ const Editor = (() => {
   }
 
   /**
+   * Bloc « Prédécesseurs » de la fiche : type de lien, délai, ajout et retrait.
    * Appelle : Editor.eligiblePreds(), Editor.input(), Editor.select(), h(), t(), taskById()
    * Appelée par : Editor.build()
    */
@@ -8394,6 +8401,7 @@ const Editor = (() => {
   }
 
   /**
+   * Bloc « Affectations » de la fiche : pourcentage de chaque ressource, ajout et retrait.
    * Appelle : amountSentence(), Editor.input(), Editor.select(), h(), pdText(), Rates.inUse(), Rates.ofTask(),
    *   resById(), t()
    * Appelée par : Editor.build()
@@ -8448,12 +8456,14 @@ const Editor = (() => {
   }
 
   /**
+   * Phrase du budget et du coût réel totaux d'une récapitulative.
    * Appelle : Money.text(), t()
    * Appelée par : Editor.build()
    */
   function summaryText(a) { return t('f.summaryAmounts', { budget: Money.text(a.budget), actual: Money.text(a.actual) }); }
 
   /**
+   * Construit les champs de la fiche à partir du brouillon.
    * Appelle : 16 fonctions
    * Appelée par : (initialisation de Editor), Editor, Editor.open(), Editor.syncParent()
    */
@@ -8561,6 +8571,7 @@ const Editor = (() => {
   }
 
   /**
+   * Ouvre la fiche d'une tâche. Les saisies portent sur un brouillon : rien ne change avant l'enregistrement.
    * Appelle : $(), clone(), Editor.build(), render(), taskById()
    * Appelée par : action « addTask », action « editLink », action « groupUnder », action « selectTask »,
    *   setLanguage(), undoStep()
@@ -8578,6 +8589,7 @@ const Editor = (() => {
   }
 
   /**
+   * Ferme la fiche en abandonnant le brouillon, et rend le focus à la tâche dans la liste.
    * Appelle : $()
    * Appelée par : 13 fonctions (usage général)
    */
@@ -8589,6 +8601,7 @@ const Editor = (() => {
   }
 
   /**
+   * Affiche les messages d'erreur sous les champs concernés, après avoir effacé les précédents.
    * Appelle : $(), announce()
    * Appelée par : Editor.save()
    */
@@ -8607,12 +8620,14 @@ const Editor = (() => {
   }
 
   /**
+   * Entier saisi s'il est compris entre min et max, sinon null.
    * Appelle : aucune
    * Appelée par : Editor.validate()
    */
   function intIn(raw, min, max) { const n = Number(raw); return raw !== '' && Number.isInteger(n) && n >= min && n <= max ? n : null; }
 
   /**
+   * Contrôle le brouillon et renvoie les erreurs par champ ; objet vide si tout est valable.
    * Appelle : 14 fonctions
    * Appelée par : Editor.save()
    */
@@ -8657,6 +8672,7 @@ const Editor = (() => {
   }
 
   /**
+   * Enregistre le brouillon dans le projet, ou affiche les erreurs.
    * Appelle : $(), announce(), clone(), commit(), Editor.applyTask(), Editor.showErrors(), Editor.validate(),
    *   Journal.calc(), Schedule.compute(), t(), taskById(), toast()
    * Appelée par : (initialisation de Editor), Editor
@@ -10081,6 +10097,7 @@ function initLayout() {
 /* Fenêtres de gestion : projet (EF-48), ressources (EF-24, EF-25), catégories (EF-27, EF-28). */
 
 /**
+ * Fenêtre du projet : nom, description, emoji et réglages.
  * Appelle : $(), Budget.format(), Budget.parse(), Budget.toInput(), commit(), Dialog.open(), h(), I18n.getLang(),
  *   Money.field(), Money.masked(), t()
  * Appelée par : action « editProject »
@@ -10192,6 +10209,7 @@ function nameError(list, id, value, label) {
 }
 
 /**
+ * Fenêtre des ressources, en tableau modifiable.
  * Appelle : clear(), Dialog.open(), h(), profileSelect(), Rates.inUse(), rateTodayNode(), safeColor(), t()
  * Appelée par : action « openResources », action « resAdd », action « resDelete », action « resField »,
  *   profilesWindow(), refreshRateViews(), resourceSheet()
@@ -10232,6 +10250,7 @@ function resourcesWindow() {
 }
 
 /**
+ * Modifie un champ d'une ressource, ou affiche pourquoi la saisie est refusée ; arg vaut « identifiant:champ ».
  * Appelle : $(), announce(), commit(), nameError(), resById(), resourcesWindow(), t()
  * Appelée par : l'événement « resField » (table ACTIONS)
  */
@@ -10260,6 +10279,7 @@ action('resField', (arg, el) => {
 });
 
 /**
+ * Ajoute une ressource, avec un nom libre et une couleur non utilisée si possible.
  * Appelle : commit(), Dialog.message(), nameError(), resById(), resourcesWindow(), t()
  * Appelée par : l'événement « resAdd » (table ACTIONS)
  */
@@ -10277,6 +10297,7 @@ action('resAdd', () => {
 });
 
 /**
+ * Supprime une ressource après confirmation, qui dit combien de tâches l'utilisent.
  * Appelle : commit(), Dialog.confirm(), resById(), resourcesWindow(), t()
  * Appelée par : l'événement « resDelete » (table ACTIONS)
  */
@@ -10294,6 +10315,7 @@ action('resDelete', async id => {
 });
 
 /**
+ * Fenêtre des catégories, en tableau modifiable.
  * Appelle : clear(), Dialog.open(), h(), safeColor(), t()
  * Appelée par : action « catAdd », action « catDelete », action « catField », action « openCategories »
  */
@@ -10326,6 +10348,7 @@ function categoriesWindow() {
 }
 
 /**
+ * Modifie un champ d'une catégorie, ou affiche pourquoi la saisie est refusée ; arg vaut « identifiant:champ ».
  * Appelle : $(), announce(), catById(), categoriesWindow(), commit(), nameError(), t()
  * Appelée par : l'événement « catField » (table ACTIONS)
  */
@@ -10344,6 +10367,7 @@ action('catField', (arg, el) => {
 });
 
 /**
+ * Ajoute une catégorie, avec un nom libre et une couleur de la palette.
  * Appelle : catById(), categoriesWindow(), commit(), Dialog.message(), nameError(), t()
  * Appelée par : l'événement « catAdd » (table ACTIONS)
  */
@@ -10359,6 +10383,7 @@ action('catAdd', () => {
 });
 
 /**
+ * Supprime une catégorie après confirmation ; la dernière ne peut pas l'être.
  * Appelle : catById(), categoriesWindow(), commit(), Dialog.confirm(), Dialog.message(), t()
  * Appelée par : l'événement « catDelete » (table ACTIONS)
  */
@@ -10380,6 +10405,7 @@ action('catDelete', async id => {
 let resolveState = null;
 
 /**
+ * Phrase décrivant une proposition de résolution de conflit.
  * Appelle : Dates.parse(), I18n.date(), resById(), t()
  * Appelée par : paintResolve()
  */
@@ -10394,6 +10420,7 @@ function optionLabel(o) {
   }
 }
 /**
+ * Phrase décrivant l'effet simulé d'une proposition : conflits restants et décalage de la fin.
  * Appelle : t()
  * Appelée par : paintResolve()
  */
@@ -10404,6 +10431,7 @@ function impactLabel(a) {
 }
 
 /**
+ * Remplit la fenêtre « Résoudre les conflits » avec des propositions recalculées.
  * Appelle : alertMessages(), clear(), h(), impactLabel(), optionLabel(), Resolve.suggest(), t()
  * Appelée par : action « applyResolve », resolveWindow()
  */
@@ -10428,6 +10456,7 @@ function paintResolve(body) {
 }
 
 /**
+ * Ouvre la fenêtre « Résoudre les conflits ».
  * Appelle : Dialog.open(), h(), paintResolve(), t()
  * Appelée par : action « applyResolve », action « openResolve »
  */
@@ -10440,6 +10469,7 @@ function resolveWindow() {
 }
 
 /**
+ * Applique la proposition choisie ; arg vaut « conflit:option », ou « g:option » pour une proposition globale.
  * Appelle : announce(), commit(), paintResolve(), resolveWindow(), t()
  * Appelée par : l'événement « applyResolve » (table ACTIONS)
  */
@@ -10486,11 +10516,13 @@ function tagsWindow() {
   return Dialog.open({ title: t('tags.title'), body: [body], live: () => paint(), actions: [{ label: t('dlg.close'), value: 'close', kind: 'primary' }] }).then(() => { tagsWindow.paint = null; });
 }
 /**
+ * Ouvre la fenêtre des étiquettes.
  * Appelle : tagsWindow()
  * Appelée par : l'événement « openTags » (table ACTIONS)
  */
 action('openTags', () => tagsWindow());
 /**
+ * Renomme une étiquette dans toutes les tâches, sans tenir compte de la casse.
  * Appelle : $(), announce(), commit(), t(), tagsWindow()
  * Appelée par : l'événement « tagRename » (table ACTIONS)
  */
@@ -10509,6 +10541,7 @@ action('tagRename', (old, el) => {
   tagsWindow.paint && tagsWindow.paint();
 });
 /**
+ * Retire une étiquette de toutes les tâches, après confirmation.
  * Appelle : commit(), Dialog.confirm(), t(), tagsWindow()
  * Appelée par : l'événement « tagDelete » (table ACTIONS)
  */
@@ -11417,6 +11450,7 @@ action('colReset', () => {
 const Dash = { unit: 'week', showValues: false, showCostValues: false, showEvcValues: false, ongoing: false, sort: { key: 'order', dir: 1 }, baseline: '', tab: 'summary' };
 
 /**
+ * Nombre entier suivi de « % », selon la langue.
  * Appelle : I18n.number()
  * Appelée par : (initialisation de 75-dashboard.js), curveTable(), paintDashboard(), PCT_CHART.desc()
  */
@@ -11569,6 +11603,7 @@ function curveTable(curve, o = {}) {
 }
 
 /**
+ * Lignes du tableau de suivi : une par tâche ou jalon, avec ses écarts.
  * Appelle : Dates.parse(), Dates.todayDn(), Metrics.deviation(), Metrics.status()
  * Appelée par : trackingTable()
  */
@@ -11584,12 +11619,14 @@ function trackingRows() {
   });
 }
 /**
+ * Écart en jours, précédé de son signe.
  * Appelle : aucune
  * Appelée par : reportSections(), trackingTable()
  */
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' j';
 
 /**
+ * Tableau de suivi, trié selon la colonne choisie.
  * Appelle : Dates.parse(), h(), I18n.shortDate(), signed(), t(), trackingRows()
  * Appelée par : paintDashboard()
  */
@@ -11632,6 +11669,7 @@ function dashTabs() {
 }
 
 /**
+ * Remplit le tableau de bord avec l'onglet choisi.
  * Appelle : 15 fonctions
  * Appelée par : dashboardWindow(), repaintDashboard()
  */
@@ -11675,6 +11713,7 @@ function paintDashboard(body) {
 }
 
 /**
+ * Ouvre le tableau de bord ; une baseline supprimée entre-temps n'est plus comparée.
  * Appelle : Dialog.open(), h(), paintDashboard(), t()
  * Appelée par : action « openDashboard », repaintDashboard()
  */
@@ -11688,6 +11727,7 @@ function dashboardWindow() {
 }
 
 /**
+ * Réaffiche le tableau de bord s'il est ouvert, puis place le focus sur l'élément focusSel.
  * Appelle : dashboardWindow(), paintDashboard()
  * Appelée par : 15 fonctions (usage général)
  */
@@ -11698,6 +11738,7 @@ function repaintDashboard(focusSel) {
   if (el) el.focus();
 }
 /**
+ * Change d'onglet ; un nom inconnu donne la synthèse.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashTab » (table ACTIONS)
  */
@@ -11710,31 +11751,37 @@ document.addEventListener('keydown', ev => {
   ACTIONS.dashTab(tabs[(at + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]);
 });
 /**
+ * Change l'échelle des courbes : semaine ou mois.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashUnit » (table ACTIONS)
  */
 action('dashUnit', (arg, el) => { Dash.unit = el.value === 'month' ? 'month' : 'week'; repaintDashboard('#' + (el.name === 'evc-unit' ? 'evc-' : 'sc-') + Dash.unit); });
 /**
+ * Compte ou non les tâches en cours dans la courbe des coûts.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashOngoing » (table ACTIONS)
  */
 action('dashOngoing', (arg, el) => { Dash.ongoing = el.checked; repaintDashboard('#bud-ongoing'); });
 /**
+ * Montre ou cache le tableau de valeurs de la courbe des coûts.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashCostValues » (table ACTIONS)
  */
 action('dashCostValues', () => { Dash.showCostValues = !Dash.showCostValues; repaintDashboard('[data-click="dashCostValues"]'); });
 /**
+ * Montre ou cache le tableau de valeurs de la courbe.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashValues » (table ACTIONS)
  */
 action('dashValues', () => { Dash.showValues = !Dash.showValues; repaintDashboard('[data-click="dashValues"]'); });
 /**
+ * Change la baseline de comparaison.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashBaseline » (table ACTIONS)
  */
 action('dashBaseline', (arg, el) => { Dash.baseline = el.value; repaintDashboard('#dash-bl'); });
 /**
+ * Trie le tableau de suivi ; une seconde demande sur la même colonne inverse l'ordre.
  * Appelle : repaintDashboard()
  * Appelée par : l'événement « dashSort » (table ACTIONS)
  */
@@ -12178,6 +12225,7 @@ const Report = { amounts: false, blocks: { kpis: true, curve: true, budget: true
 const REPORT_BLOCKS = ['kpis', 'curve', 'budget', 'late', 'soon', 'milestones', 'critical', 'alerts', 'baseline', 'note'];
 
 /**
+ * Données du rapport au jour courant, avec la baseline de comparaison choisie.
  * Appelle : Dates.todayDn(), Metrics.report()
  * Appelée par : reportArticle(), reportSections()
  */
@@ -12187,6 +12235,7 @@ function reportData() {
   return { today, bl, r: Metrics.report(App.project, App.sched, today, bl) };
 }
 /**
+ * Identifiant et nom d'une tâche, ou l'identifiant seul si elle n'existe plus.
  * Appelle : taskById()
  * Appelée par : reportSections()
  */
@@ -12203,6 +12252,7 @@ function lineText(l) {
   return l.label + (l.signed && l.cents > 0 ? '+' : '') + Money.plain(l.cents);
 }
 /**
+ * Ligne du rapport prête à afficher ; un montant y reste masquable à l'écran, mais pas dans une sortie (out).
  * Appelle : lineText(), Money.node()
  * Appelée par : reportArticle()
  */
@@ -12212,6 +12262,7 @@ function lineNode(l, out) {
 }
 
 /**
+ * Contenu du rapport, bloc par bloc, selon les cases cochées. Sert à l'aperçu, à l'impression et au texte copié.
  * Appelle : 13 fonctions
  * Appelée par : reportArticle(), reportText()
  */
@@ -12272,6 +12323,7 @@ function reportSections() {
 }
 
 /**
+ * Rapport mis en page ; out vaut true pour l'impression.
  * Appelle : Dates.todayDn(), h(), lineNode(), Metrics.sCurve(), reportData(), reportSections(), sCurveChart(), t()
  * Appelée par : action « repPrint », paintReport()
  */
@@ -12297,6 +12349,7 @@ function reportArticle(out = false) {
 }
 
 /**
+ * Rapport en texte simple, pour la copie.
  * Appelle : lineText(), reportSections(), t()
  * Appelée par : action « repCopy »
  */
@@ -12306,6 +12359,7 @@ function reportText() {
 }
 
 /**
+ * Remplit la fenêtre du rapport (options et aperçu), puis place le focus sur l'élément focusSel.
  * Appelle : clear(), h(), reportArticle(), t()
  * Appelée par : action « repAmounts », action « repBaseline », action « repBlock », action « repNote », action «
  *   toggleMask », reportWindow()
@@ -12332,6 +12386,7 @@ function paintReport(body, focusSel) {
 }
 
 /**
+ * Ouvre le rapport d'état. Sans effet si le planning n'a pas pu être calculé.
  * Appelle : Dialog.open(), h(), paintReport(), t()
  * Appelée par : action « openReport », action « repAmounts », action « repBaseline », action « repBlock », action «
  *   repNote », action « toggleMask »
@@ -12378,6 +12433,7 @@ function printNode(node, cls, pageRule) {
 }
 
 /**
+ * Copie un texte dans le presse-papiers, avec une solution de repli ; renvoie true si la copie a réussi.
  * Appelle : h()
  * Appelée par : action « repCopy »
  */
@@ -12394,36 +12450,43 @@ function copyText(text) {
 }
 
 /**
+ * Ouvre le rapport d'état.
  * Appelle : reportWindow()
  * Appelée par : l'événement « openReport » (table ACTIONS)
  */
 action('openReport', () => reportWindow());
 /**
+ * Inclut ou exclut un bloc du rapport.
  * Appelle : paintReport(), reportWindow()
  * Appelée par : l'événement « repBlock » (table ACTIONS)
  */
 action('repBlock', (k, el) => { Report.blocks[k] = el.checked; paintReport(reportWindow.body, '#rb-' + k); });
 /**
+ * Inclut ou exclut les montants du rapport.
  * Appelle : paintReport(), reportWindow()
  * Appelée par : l'événement « repAmounts » (table ACTIONS)
  */
 action('repAmounts', (a, el) => { Report.amounts = el.checked; paintReport(reportWindow.body, '#rep-amounts'); });
 /**
+ * Change la baseline de comparaison du rapport.
  * Appelle : paintReport(), reportWindow()
  * Appelée par : l'événement « repBaseline » (table ACTIONS)
  */
 action('repBaseline', (a, el) => { Report.baseline = el.value; paintReport(reportWindow.body, '#rep-bl'); });
 /**
+ * Enregistre la note du rapport dans le projet.
  * Appelle : commit(), paintReport(), reportWindow()
  * Appelée par : l'événement « repNote » (table ACTIONS)
  */
 action('repNote', (a, el) => { const v = el.value.slice(0, 2000); if (v !== App.project.reportNote) commit(p => { p.reportNote = v; }); paintReport(reportWindow.body, '#rep-note'); });
 /**
+ * Imprime le rapport, en A4 portrait.
  * Appelle : printNode(), reportArticle()
  * Appelée par : l'événement « repPrint » (table ACTIONS)
  */
 action('repPrint', () => printNode(reportArticle(true), 'print-report', 'A4 portrait'));
 /**
+ * Copie le texte du rapport et annonce le résultat.
  * Appelle : announce(), copyText(), reportText(), t(), toast()
  * Appelée par : l'événement « repCopy » (table ACTIONS)
  */
@@ -13231,38 +13294,45 @@ const Tabs = (() => {
   let list = [], active = 0, seq = 0;
 
   /**
+   * Clé aléatoire d'un onglet, pour sa sauvegarde automatique.
    * Appelle : aucune
    * Appelée par : openLibrary(), saveAsTemplate(), saveToLibrary(), Tabs.close(), Tabs.init(), Tabs.open(),
    *   Tabs.replace()
    */
   const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
   /**
+   * Affichage par défaut d'un nouvel onglet : sans recherche, filtre ni regroupement.
    * Appelle : aucune
    * Appelée par : Tabs.open(), Tabs.replace()
    */
   const freshView = () => ({ query: '', highlight: false, filters: null, groupBy: '', collapsedGroups: new Set(), panel: false, showTags: App.view.showTags });
   /**
+   * Copie de l'état de l'onglet actif, à garder quand on le quitte.
    * Appelle : aucune
    * Appelée par : Tabs.open(), Tabs.stateOf(), Tabs.switchTo()
    */
   const snapshot = () => { const s = {}; for (const f of FIELDS) s[f] = App[f]; return s; };
   /**
+   * Remet en place l'état gardé d'un onglet et recalcule son planning.
    * Appelle : recompute()
    * Appelée par : Tabs.close(), Tabs.switchTo()
    */
   const restore = s => { for (const f of FIELDS) App[f] = s[f]; recompute(); };
   /**
+   * Onglet à partir de son numéro.
    * Appelle : aucune
    * Appelée par : Tabs.close(), Tabs.open(), Tabs.switchTo()
    */
   const tabOf = uid => list.find(x => x.uid === uid);
   /**
+   * État d'un onglet, actif ou en attente.
    * Appelle : Tabs.snapshot()
    * Appelée par : Tabs.all(), Tabs.anyDirty(), Tabs.close(), Tabs.paint()
    */
   const stateOf = tab => (tab.uid === active ? snapshot() : tab.state);
 
   /**
+   * Crée le premier onglet, au lancement.
    * Appelle : Tabs.newKey()
    * Appelée par : init()
    */
@@ -13272,16 +13342,19 @@ const Tabs = (() => {
     list = [{ uid: 1, state: null }];
   }
   /**
+   * Nombre d'onglets ouverts.
    * Appelle : aucune
    * Appelée par : aucune dans le code (point d'entrée ou appel dynamique)
    */
   const count = () => list.length;
   /**
+   * Peut-on ouvrir un onglet de plus ?
    * Appelle : aucune
    * Appelée par : confirmOpen(), Tabs.open()
    */
   const canOpen = () => list.length < MAX;
   /**
+   * Un onglet au moins a-t-il des changements non enregistrés ?
    * Appelle : Tabs.stateOf()
    * Appelée par : init()
    */
@@ -13335,6 +13408,7 @@ const Tabs = (() => {
   }
 
   /**
+   * Passe à un autre onglet ; la fiche ouverte est fermée sans enregistrer.
    * Appelle : announce(), Editor.close(), render(), t(), Tabs.restore(), Tabs.snapshot(), Tabs.tabOf()
    * Appelée par : action « tabSwitch »
    */
@@ -13351,6 +13425,7 @@ const Tabs = (() => {
   }
 
   /**
+   * Ferme un onglet, après confirmation s'il a des changements non enregistrés.
    * Appelle : 15 fonctions
    * Appelée par : action « tabClose »
    */
@@ -13404,11 +13479,13 @@ const Tabs = (() => {
 })();
 
 /**
+ * Passe à l'onglet choisi.
  * Appelle : Tabs.switchTo()
  * Appelée par : l'événement « tabSwitch » (table ACTIONS)
  */
 action('tabSwitch', arg => Tabs.switchTo(Number(arg)));
 /**
+ * Ferme l'onglet choisi.
  * Appelle : Tabs.close()
  * Appelée par : l'événement « tabClose » (table ACTIONS)
  */

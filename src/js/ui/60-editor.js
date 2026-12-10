@@ -12,6 +12,8 @@ const Editor = (() => {
   let originalId = null;
 
   /**
+   * Champ de formulaire complet : étiquette, contrôle, aide éventuelle et place de son message d'erreur, reliés pour
+   * les lecteurs d'écran.
    * Appelle : h()
    * Appelée par : Editor.budgetEditor(), Editor.build()
    */
@@ -24,17 +26,21 @@ const Editor = (() => {
     return h('div', { class: 'field', data: { field: name } }, h('label', { for: id, text: label }), control, hint ? h('p', { class: 'hint', text: hint }) : null, err);
   };
   /**
+   * Champ de saisie du type demandé, avec sa valeur.
    * Appelle : h()
    * Appelée par : Editor.assignEditor(), Editor.budgetEditor(), Editor.build(), Editor.depsEditor()
    */
   const input = (type, value, attrs = {}) => h('input', { type, value: value ?? '', ...attrs });
   /**
+   * Liste déroulante à partir de couples [valeur, libellé].
    * Appelle : h()
    * Appelée par : Editor.assignEditor(), Editor.build(), Editor.depsEditor()
    */
   const select = (options, value) => h('select', {}, options.map(([v, label]) => h('option', { value: v, selected: v === value }, label)));
 
   /**
+   * Tâches qui peuvent devenir prédécesseurs : ni récapitulative, ni déjà liée, ni elle-même, ses parents ou ses
+   * descendants.
    * Appelle : ancestorsOf(), descendants()
    * Appelée par : Editor.depsEditor()
    */
@@ -44,6 +50,7 @@ const Editor = (() => {
   }
 
   /**
+   * Bloc « Prédécesseurs » de la fiche : type de lien, délai, ajout et retrait.
    * Appelle : Editor.eligiblePreds(), Editor.input(), Editor.select(), h(), t(), taskById()
    * Appelée par : Editor.build()
    */
@@ -73,6 +80,7 @@ const Editor = (() => {
   }
 
   /**
+   * Bloc « Affectations » de la fiche : pourcentage de chaque ressource, ajout et retrait.
    * Appelle : amountSentence(), Editor.input(), Editor.select(), h(), pdText(), Rates.inUse(), Rates.ofTask(),
    *   resById(), t()
    * Appelée par : Editor.build()
@@ -127,12 +135,14 @@ const Editor = (() => {
   }
 
   /**
+   * Phrase du budget et du coût réel totaux d'une récapitulative.
    * Appelle : Money.text(), t()
    * Appelée par : Editor.build()
    */
   function summaryText(a) { return t('f.summaryAmounts', { budget: Money.text(a.budget), actual: Money.text(a.actual) }); }
 
   /**
+   * Construit les champs de la fiche à partir du brouillon.
    * Appelle : 16 fonctions
    * Appelée par : (initialisation de Editor), Editor, Editor.open(), Editor.syncParent()
    */
@@ -240,6 +250,7 @@ const Editor = (() => {
   }
 
   /**
+   * Ouvre la fiche d'une tâche. Les saisies portent sur un brouillon : rien ne change avant l'enregistrement.
    * Appelle : $(), clone(), Editor.build(), render(), taskById()
    * Appelée par : action « addTask », action « editLink », action « groupUnder », action « selectTask »,
    *   setLanguage(), undoStep()
@@ -257,6 +268,7 @@ const Editor = (() => {
   }
 
   /**
+   * Ferme la fiche en abandonnant le brouillon, et rend le focus à la tâche dans la liste.
    * Appelle : $()
    * Appelée par : 13 fonctions (usage général)
    */
@@ -268,6 +280,7 @@ const Editor = (() => {
   }
 
   /**
+   * Affiche les messages d'erreur sous les champs concernés, après avoir effacé les précédents.
    * Appelle : $(), announce()
    * Appelée par : Editor.save()
    */
@@ -286,12 +299,14 @@ const Editor = (() => {
   }
 
   /**
+   * Entier saisi s'il est compris entre min et max, sinon null.
    * Appelle : aucune
    * Appelée par : Editor.validate()
    */
   function intIn(raw, min, max) { const n = Number(raw); return raw !== '' && Number.isInteger(n) && n >= min && n <= max ? n : null; }
 
   /**
+   * Contrôle le brouillon et renvoie les erreurs par champ ; objet vide si tout est valable.
    * Appelle : 14 fonctions
    * Appelée par : Editor.save()
    */
@@ -336,6 +351,7 @@ const Editor = (() => {
   }
 
   /**
+   * Enregistre le brouillon dans le projet, ou affiche les erreurs.
    * Appelle : $(), announce(), clone(), commit(), Editor.applyTask(), Editor.showErrors(), Editor.validate(),
    *   Journal.calc(), Schedule.compute(), t(), taskById(), toast()
    * Appelée par : (initialisation de Editor), Editor
