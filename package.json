@@ -1,7 +1,7 @@
 {
-  "name": "ganttpro-outils",
+  "name": "openpilojet-outils",
   "private": true,
-  "description": "Outils de développement de GanttPro (lint, contrôle d'accessibilité, graphe des dépendances). L'application elle-même n'a aucune dépendance.",
+  "description": "Outils de développement d’OpenPilojet (lint, contrôle d'accessibilité, graphe des dépendances). L'application elle-même n'a aucune dépendance.",
   "license": "MIT",
   "engines": {
     "node": ">=26"

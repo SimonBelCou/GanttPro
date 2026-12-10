@@ -1,40 +1,40 @@
-# Faire créer ou modifier un projet GanttPro par une IA
+# Faire créer ou modifier un projet OpenPilojet par une IA
 
 Ce guide donne deux **prompts prêts à l'emploi** : l'un pour créer le fichier d'un projet à partir de vos notes, l'autre pour
-mettre à jour un projet existant après une réunion. L'IA produit un fichier JSON ; GanttPro le **contrôle champ par champ** à
+mettre à jour un projet existant après une réunion. L'IA produit un fichier JSON ; OpenPilojet le **contrôle champ par champ** à
 l'import et le refuse en entier, avec un message précis, s'il est incorrect. Rien n'est appliqué avant que vous ayez validé l'aperçu.
 
-> Ce guide complète le [guide utilisateur](guide-utilisateur.md). Le format décrit ici est celui de la version 1.0 de GanttPro
+> Ce guide complète le [guide utilisateur](guide-utilisateur.md). Le format décrit ici est celui de la version 1.0 d'OpenPilojet
 > (les limites sont celles de l'application).
 
 ## Avant de commencer : vos données
 
 - **Les montants sont des données sensibles.** Un budget, un coût réel ou un taux de ressource collé dans une IA en ligne sort de votre poste. Exportez le
-  projet « sans montants » (case « Inclure les montants » décochée) pour le prompt B, puis ressaisissez les montants dans GanttPro.
+  projet « sans montants » (case « Inclure les montants » décochée) pour le prompt B, puis ressaisissez les montants dans OpenPilojet.
 
 - **Une IA en ligne est un service tiers.** Ce que vous collez dans le prompt (notes de réunion, noms de personnes, noms de projets)
   est transmis à ce service. Les noms de ressources sont des **données personnelles** : utilisez des prénoms, des initiales ou des
   fonctions (« Dev 1 », « Chef de projet »), et vérifiez la politique de votre organisation avant d'envoyer des informations
   confidentielles.
-- GanttPro, lui, ne transmet rien : l'import se fait en local, dans votre navigateur.
+- OpenPilojet, lui, ne transmet rien : l'import se fait en local, dans votre navigateur.
 - Relisez toujours le résultat. L'IA peut se tromper sur une durée, un lien ou une date ; l'aperçu d'import et le chemin critique
-  de GanttPro sont là pour le vérifier.
+  d'OpenPilojet sont là pour le vérifier.
 
 ## Le déroulé
 
 1. Copiez le prompt qui correspond à votre cas (A ou B), complétez les parties entre crochets `[…]`.
-2. Collez-le dans l'IA de votre choix. Pour le prompt B, collez aussi le JSON exporté de GanttPro (**Exporter**, format « Projet GanttPro (.json) »).
+2. Collez-le dans l'IA de votre choix. Pour le prompt B, collez aussi le JSON exporté d'OpenPilojet (**Exporter**, format « Projet OpenPilojet (.json) »).
 3. Enregistrez la réponse dans un fichier `projet.json` (texte brut, encodage UTF-8, sans le texte autour).
-4. Dans GanttPro : **Importer** (ou déposez le fichier sur la fenêtre), lisez l'aperçu, puis choisissez d'ouvrir le projet dans un
+4. Dans OpenPilojet : **Importer** (ou déposez le fichier sur la fenêtre), lisez l'aperçu, puis choisissez d'ouvrir le projet dans un
    nouvel onglet ou de remplacer le projet ouvert.
-5. Si GanttPro refuse le fichier, copiez le message d'erreur à l'IA : « GanttPro refuse ce fichier : [message]. Corrige-le et renvoie
+5. Si OpenPilojet refuse le fichier, copiez le message d'erreur à l'IA : « OpenPilojet refuse ce fichier : [message]. Corrige-le et renvoie
    le JSON complet. »
 
 ## Prompt A — Créer un projet à partir de notes
 
 ```text
 Tu es un assistant de planification de projet. À partir des informations ci-dessous, produis le fichier d'un projet au format
-GanttPro (JSON). Réponds UNIQUEMENT par le JSON, dans un seul bloc de code, sans commentaire autour.
+OpenPilojet (JSON). Réponds UNIQUEMENT par le JSON, dans un seul bloc de code, sans commentaire autour.
 
 INFORMATIONS DU PROJET
 - Nom : [nom du projet, 60 caractères maximum]
@@ -77,7 +77,7 @@ RÈGLES DU FORMAT (à respecter strictement)
    - "budget" (budget de la tâche) et "actual" (coût réel cumulé) : montants en CENTIMES, entiers de 0 à 5 000 000 000 000
      (1 234,56 € s'écrit 123456). Seulement sur une tâche ("task") : jamais sur un jalon ni sur une récapitulative. N'invente aucun
      montant : omets ces champs s'ils ne figurent pas dans mes informations.
-9. Ne mets aucune date de début ou de fin calculable : GanttPro calcule le planning à partir des durées, des liens, du calendrier
+9. Ne mets aucune date de début ou de fin calculable : OpenPilojet calcule le planning à partir des durées, des liens, du calendrier
    et des ressources. N'utilise "forcedStart" que pour une contrainte réelle.
 10. Budget du projet (facultatif) : "currency" : symbole de 1 à 5 caractères (défaut « € ») ; "provision" : réserve globale en centimes ;
     "etc" : reste à faire estimé en centimes ; "evmGreen" et "evmRed" : seuils des voyants CPI et SPI en %, entiers de 1 à 300
@@ -102,7 +102,7 @@ inexistante ; durées entières ; dates "AAAA-MM-JJ".
 ## Prompt B — Mettre à jour un projet après une réunion
 
 ```text
-Tu es un assistant de planification de projet. Je te donne le fichier JSON d'un projet GanttPro et les décisions d'une réunion.
+Tu es un assistant de planification de projet. Je te donne le fichier JSON d'un projet OpenPilojet et les décisions d'une réunion.
 Applique les décisions au projet et renvoie le fichier COMPLET mis à jour, UNIQUEMENT sous forme d'un bloc de code JSON, sans commentaire
 autour. Termine ensuite, hors du bloc, par la liste de ce que tu as modifié, ligne par ligne (id, avant, après).
 
@@ -110,7 +110,7 @@ DÉCISIONS DE LA RÉUNION
 [notes : tâches terminées ou avancées, retards, tâches ajoutées ou supprimées, changements de durée, de ressource, de date, nouveaux risques…]
 
 FICHIER ACTUEL
-[colle ici le JSON exporté de GanttPro]
+[colle ici le JSON exporté d'OpenPilojet]
 
 RÈGLES
 - Ne change que ce que les décisions imposent. Recopie tel quel tout le reste, y compris "id", "createdAt", "baselines", "baselineRef", "statusPoints" et "versions"
@@ -121,19 +121,19 @@ RÈGLES
 - Avancement : "pct" de 0 à 100 ; "realStart" quand une tâche démarre ; "realEnd" et "pct": 100 quand elle se termine (jamais "realEnd" si "pct" < 100).
 - Ne saisis pas de dates de début ou de fin calculées : modifie plutôt les durées, les liens ou les ressources. N'utilise "forcedStart"
   que si la réunion a fixé une date ferme, et dis-le dans ta liste.
-- Respecte le format et les limites de GanttPro : JSON valide, ids uniques, "parent" vers une tâche "summary", aucune boucle de
+- Respecte le format et les limites d'OpenPilojet : JSON valide, ids uniques, "parent" vers une tâche "summary", aucune boucle de
   dépendances, aucun lien vers une récapitulative, ressources existantes dans "resources", taux "units" au plus égal à la
   capacité, 1 000 tâches maximum, 5 niveaux maximum.
 - Si une décision est ambiguë ou contradictoire (par exemple une tâche à la fois supprimée et avancée), ne devine pas : liste-la
   en fin de réponse sous « Points à confirmer » et laisse la tâche inchangée.
 ```
 
-> Astuce : avant d'envoyer le fichier à l'IA, créez une **version** dans GanttPro (**Versions**, bouton « Enregistrer l'état actuel »). Si le résultat ne
+> Astuce : avant d'envoyer le fichier à l'IA, créez une **version** dans OpenPilojet (**Versions**, bouton « Enregistrer l'état actuel »). Si le résultat ne
 > vous convient pas, vous revenez à l'état précédent en un clic.
 
 ## Exemple de fichier valide
 
-Cet exemple est volontairement fictif. Il est contrôlé à chaque modification de GanttPro par un test automatique : s'il cessait d'être
+Cet exemple est volontairement fictif. Il est contrôlé à chaque modification d'OpenPilojet par un test automatique : s'il cessait d'être
 accepté, la construction échouerait.
 
 <!-- exemple-valide -->

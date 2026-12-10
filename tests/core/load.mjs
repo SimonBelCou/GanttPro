@@ -1,4 +1,4 @@
-// Charge le moteur de GanttPro (src/js/core/*.js) dans un contexte isolé, sans navigateur,
+// Charge le moteur d’OpenPilojet (src/js/core/*.js) dans un contexte isolé, sans navigateur,
 // exactement comme le fait l'assemblage (mêmes fichiers, même ordre, mode strict).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

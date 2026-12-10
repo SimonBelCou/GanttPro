@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recette complète de GanttPro v3 : scénarios de la section 9 qui se vérifient dans l'interface et
+"""Recette complète d’OpenPilojet v3 : scénarios de la section 9 qui se vérifient dans l'interface et
 qui ne sont pas déjà couverts par test_v3.py / test_v3_espace.py, temps de réponse (EX-15, EX-25),
 petits écrans (EX-04) et corrections issues du contrôle de conformité.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = Path(os.environ.get('GANTT_HTML', ROOT / 'GanttPro.html'))
+HTML = Path(os.environ.get('GANTT_HTML', ROOT / 'OpenPilojet.html'))
 AXE = Path(os.environ.get('AXE_JS', ROOT / 'node_modules' / 'axe-core' / 'axe.min.js'))
 results = []
 # Les objectifs EX-15 / EX-25 valent « sur un ordinateur de bureau courant » ; un serveur d'intégration

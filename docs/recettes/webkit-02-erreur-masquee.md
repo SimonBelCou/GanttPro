@@ -1,6 +1,6 @@
 # WebKit 2 : une erreur masquée par Safari est tout de même signalée
 
-**Ce qui change :** sous Safari, GanttPro ouvert depuis un fichier signale aussi les erreurs inattendues que le navigateur cache.
+**Ce qui change :** sous Safari, OpenPilojet ouvert depuis un fichier signale aussi les erreurs inattendues que le navigateur cache.
 **Fichier à ouvrir :** aucun (le projet d'exemple suffit).
 **Durée :** 5 minutes.
 

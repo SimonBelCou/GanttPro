@@ -1,6 +1,6 @@
-# CLAUDE.md — GanttPro
+# CLAUDE.md — OpenPilojet
 
-Texte générique de développement (§0 à §12), puis spécificités de GanttPro au §13.
+Texte générique de développement (§0 à §12), puis spécificités d'OpenPilojet au §13.
 
 Ces règles s'appliquent à tout code produit, révisé ou modifié, même si ce n'est pas demandé.
 Elles sont écrites pour tout type de projet : adapter ce qui ne s'applique pas (voir §0), ne pas
@@ -265,14 +265,14 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
 - Ne rien inventer : si une information (version, API, comportement, nom de paquet) n'est pas vérifiée, le
   dire.
 
-## 13. Spécificités du projet GanttPro
+## 13. Spécificités du projet OpenPilojet
 
 ### 13.1 Identité du projet
-- **Description et type** : éditeur de diagramme de Gantt autonome, livré en un seul fichier `GanttPro.html`
+- **Description et type** : éditeur de diagramme de Gantt autonome, livré en un seul fichier `OpenPilojet.html`
   (HTML + CSS + JavaScript sans bibliothèque), ouvert dans le navigateur. **Application locale à interface web,
   sans serveur, sans compte, sans base de données, sans appel réseau.** Les règles marquées **[serveur]** (A01, A07,
   A10, RBAC) sont sans objet ; les règles **[web]** s'appliquent.
-- **Modèle de menace** : les entrées non fiables sont les fichiers importés (projet GanttPro JSON, classeur Excel,
+- **Modèle de menace** : les entrées non fiables sont les fichiers importés (projet OpenPilojet JSON, classeur Excel,
   CSV, XML MS Project), le presse-papiers, les contenus relus du stockage du navigateur (bibliothèque, modèles,
   sauvegarde automatique) et la mémoire de session d'une page d'accueil. Données sensibles : noms et rôles des
   ressources (données personnelles potentielles) et montants du budget. Détail et mesures : `SECURITY.md`.
@@ -283,23 +283,23 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   Le **journal local d'erreurs** existe depuis le 3 novembre 2026 (EF-152, RG-60 à RG-64, décisions J1 à J6 en annexe
   C.1) : moteur `src/js/core/55-errlog.js`, interface `src/js/ui/15-errlog.js` ; tout `catch` qui affiche un message de
   repli passe par `Journal.failure()` / `Journal.calc()` pour distinguer un refus attendu d'une erreur imprévue.
-- **Emplacements (noms, pas de valeurs)** : dépôt GitHub `SimonBelCou/GanttPro` ; copie de secours : clone local du
+- **Emplacements (noms, pas de valeurs)** : dépôt GitHub `SimonBelCou/OpenPilojet` ; copie de secours : clone local du
   propriétaire du produit ; **aucun secret** (pas de clé, pas de `.env` : un `.env.example` n'aurait pas de contenu) ;
   la CI n'utilise que le jeton `GITHUB_TOKEN` fourni par GitHub Actions. Détail : `PCA.md`.
 
 ### 13.2 Commandes
 | Action | Commande |
 |---|---|
-| Utiliser | ouvrir `GanttPro.html` dans un navigateur (aucune installation) |
+| Utiliser | ouvrir `OpenPilojet.html` dans un navigateur (aucune installation) |
 | Outils de test (une fois) | `pip install -r requirements-dev.txt` (Playwright, versions exactes) · `python3 -m playwright install chromium firefox webkit` · `npm ci` (ESLint, axe-core et acorn aux versions de `package-lock.json`) |
-| Lint | `npm run lint` : ESLint sur les outils et tests (`eslint.config.mjs`), puis sur le script assemblé de `GanttPro.html` (`tools/lint.mjs`, remarques rapportées au fichier de `src/`) · test de l'outil : `node --test tests/test_lint.mjs` |
+| Lint | `npm run lint` : ESLint sur les outils et tests (`eslint.config.mjs`), puis sur le script assemblé d'`OpenPilojet.html` (`tools/lint.mjs`, remarques rapportées au fichier de `src/`) · test de l'outil : `node --test tests/test_lint.mjs` |
 | Construire | `python3 tools/build.py` (`--check` en CI : échoue si le fichier n'est pas à jour ; build refusé au-delà de 1 Mo) · test de l'outil : `python3 tests/test_build.py` |
 | Tester le moteur | `node --test tests/core/*.test.mjs` |
 | Tester les fuseaux horaires | `TZ=Pacific/Kiritimati node --test tests/core/*.test.mjs` (la CI boucle sur UTC, Europe/Paris, America/New_York, Pacific/Kiritimati, Pacific/Pago_Pago). Sous Windows, `TZ` n'est pas toujours pris en compte par Node : `tests/core/fuseaux.test.mjs` change lui-même `process.env.TZ` et se **saute avec un message** si le changement est sans effet |
 | Dépendances entre fonctions | `node tools/dependances.mjs` (écrit les commentaires et le graphe) · `--check` (CI) · test : `node --test tests/test_dependances.mjs` |
 | Tester l'interface | `python3 tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_clic_change.py`, `tests/test_v3_journal.py`, `tests/test_v3_recette.py`, `tests/test_v3_budget.py`, `tests/test_v3_recette_manuelle.py` (`PERF_FACTOR=2` ou `3` sur une machine lente) |
 | Tester sous Firefox | `BROWSER=firefox python3 <suite>` pour `tests/test_v3.py`, `tests/test_v3_espace.py`, `tests/test_v3_journal.py`, `tests/test_v3_budget.py` et `tests/test_v3_clic_change.py` (contrôles axe compris, sans mesure de temps ; job `firefox` de la CI, bloquant) |
-| Tester sous WebKit | `BROWSER=webkit python3 <suite>` pour les mêmes suites (job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire ; sans Mac, `python3 tools/recette_webkit.py` ouvre GanttPro dans ce WebKit pour une fiche de recette) |
+| Tester sous WebKit | `BROWSER=webkit python3 <suite>` pour les mêmes suites (job `webkit` de la CI, bloquant ; **WebKit de Playwright n'est pas Safari** : la recette sur un vrai Safari / iPad, G15, reste nécessaire ; sans Mac, `python3 tools/recette_webkit.py` ouvre OpenPilojet dans ce WebKit pour une fiche de recette) |
 | Refaire les captures du guide | `python3 tools/captures.py` (après le build ; projet fictif, réécrit `docs/img/`) quand l'interface change |
 | Audit des dépendances | `npm audit --audit-level=high` · `pip-audit -r requirements-dev.txt --strict` (tous deux en CI) |
 | Analyse de sécurité du code | CodeQL en CI (`.github/workflows/codeql.yml`), résultats dans l'onglet Security du dépôt ; une alerte se traite comme un défaut (test qui échoue d'abord) |
@@ -310,7 +310,7 @@ Document qui permet de présenter le projet et de le reprendre en cas d'incident
   validation des fichiers, traductions, échanges CSV/Excel/MS Project, chiffrement), `src/js/ui/` (interface),
   `src/styles/`, gabarit `src/index.html`, outils dans `tools/` (`build.py`, `dependances.mjs`, `lint.mjs`, `version.py`, `recette_webkit.py`, `captures.py`). Les fichiers sont concaténés dans l'ordre alphabétique : le préfixe
   numérique fait l'ordre de chargement. Architecture détaillée : `Architecture.md`.
-- **Ne jamais modifier `GanttPro.html` à la main** : `python3 tools/build.py` l'assemble à partir de `src/` et
+- **Ne jamais modifier `OpenPilojet.html` à la main** : `python3 tools/build.py` l'assemble à partir de `src/` et
   calcule la CSP (script ET style autorisés par empreinte SHA-256, **aucun `'unsafe-inline'`**).
   `python3 tools/build.py --check` (CI) échoue si le fichier n'est pas à jour.
 - Le build refuse `eval`, `new Function`, `document.write`, `onclick=`, `style=`, `setAttribute('style'|'on…')`,
@@ -385,7 +385,7 @@ La publication est décidée par le propriétaire du produit ; l'assistant ne po
 2. Après la fusion dans `main` (CI verte) : GitHub, onglet Actions, workflow « Étiquette de version », « Run workflow » sur
    `main` avec le numéro X.Y.Z. Il contrôle le numéro, `VERSION`, le CHANGELOG et le fichier assemblé, pose l'étiquette
    `vX.Y.Z`, puis lance « Publication » (`release.yml`) : reconstruction, égalité avec le fichier commité, release avec
-   `GanttPro.html`, `GanttPro.html.sha256` et les notes de la section du CHANGELOG.
+   `OpenPilojet.html`, `OpenPilojet.html.sha256` et les notes de la section du CHANGELOG.
 3. Vérifier la release (empreinte, notes) ; revenir à une version précédente : PCA.md, procédure F.
 
 ### 13.7 Règles de code (A03 – Injection)
@@ -421,7 +421,7 @@ La publication est décidée par le propriétaire du produit ; l'assistant ne po
 
 - La ligne ci-dessus charge les règles d'écoconception et d'accessibilité de l'Institut du Numérique Responsable
   (RGESN, GR491, Opquast, RGAA). Seules les sections HTML, CSS, JavaScript et les principes transverses concernent
-  GanttPro. **En cas de conflit, le présent §13 prévaut** (par exemple : aucun appel réseau, donc aucun service worker
+  OpenPilojet. **En cas de conflit, le présent §13 prévaut** (par exemple : aucun appel réseau, donc aucun service worker
   ni cache HTTP ; aucune bibliothèque d'exécution).
 - Avant chaque pull request qui touche `src/`, lancer les sous-agents `eco-check` et `accessibilite-check`
   (`.claude/agents/`) sur le diff et relire leurs corrections avant de les accepter.

@@ -1,8 +1,8 @@
-"""Ouvre GanttPro dans le WebKit de Playwright, pour faire une recette « Safari » sans Mac ni iPad.
+"""Ouvre OpenPilojet dans le WebKit de Playwright, pour faire une recette « Safari » sans Mac ni iPad.
 
 Rôle : la fiche docs/recettes/webkit-01-clic-apres-saisie.md demande Safari. Safari repose sur le moteur
 WebKit, que Playwright fournit aussi sous Windows et Linux (navigateur de test, pas Safari lui-même).
-Ce script ouvre GanttPro.html dans une fenêtre WebKit visible et rend la main à la personne qui recette.
+Ce script ouvre OpenPilojet.html dans une fenêtre WebKit visible et rend la main à la personne qui recette.
 
 Limite : le WebKit de Playwright n'affiche pas de sélecteur de fichiers. Quand on clique « Importer »,
 le script répond à la demande avec le fichier d'essai (par défaut tests/fixtures/projet-atlas-budget.json)
@@ -25,7 +25,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 RACINE = Path(__file__).resolve().parent.parent
-PAGE = RACINE / "GanttPro.html"
+PAGE = RACINE / "OpenPilojet.html"
 ESSAI_PAR_DEFAUT = RACINE / "tests" / "fixtures" / "projet-atlas-budget.json"
 
 

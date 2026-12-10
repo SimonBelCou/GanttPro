@@ -1,10 +1,10 @@
-# GanttPro – Guide utilisateur
+# OpenPilojet – Guide utilisateur
 
 Version 3 — 9 octobre 2026
 
 ## 1. Prise en main
 
-GanttPro planifie un projet en jours ouvrés, calcule les dates, le chemin critique et la charge des ressources, puis suit l'avancement. Tout tient dans un seul fichier, GanttPro.html, qui s'ouvre d'un double-clic dans Chrome, Edge, Firefox ou Safari, sans installation, sans compte et sans connexion.
+OpenPilojet planifie un projet en jours ouvrés, calcule les dates, le chemin critique et la charge des ressources, puis suit l'avancement. Tout tient dans un seul fichier, OpenPilojet.html, qui s'ouvre d'un double-clic dans Chrome, Edge, Firefox ou Safari, sans installation, sans compte et sans connexion.
 
 **Premier lancement.** L'application ouvre un projet minimal : « Nouveau projet », début à la date du jour, une tâche A de 10 jours « Renommer cette tâche… », une ressource « Ressource » et une catégorie « Général ». Rien n'est enregistré sur l'appareil tant que vous ne le demandez pas : pensez à exporter (section 12) ou à enregistrer dans la bibliothèque (section 13).
 
@@ -94,7 +94,7 @@ Les lignes « Jalon Début » et « Jalon Fin », en tête et en pied de liste, 
 
 ## 4. Liens et contraintes de dates
 
-Les dates ne se saisissent pas : GanttPro les calcule à partir des liens, des contraintes et des ressources. Une tâche sans lien commence au début du projet.
+Les dates ne se saisissent pas : OpenPilojet les calcule à partir des liens, des contraintes et des ressources. Une tâche sans lien commence au début du projet.
 
 ### Les liens
 
@@ -123,7 +123,7 @@ Au clavier, Alt + → et Alt + ← déplacent la date imposée de la tâche sél
 
 ## 5. Ressources et charge
 
-Une ressource (personne ou équipe) travaille dans la limite de sa capacité ; GanttPro repère chaque jour où elle est surchargée ou absente, et vous laisse arbitrer.
+Une ressource (personne ou équipe) travaille dans la limite de sa capacité ; OpenPilojet repère chaque jour où elle est surchargée ou absente, et vous laisse arbitrer.
 
 ### Gérer les ressources
 
@@ -141,7 +141,7 @@ Dans l'édition d'une tâche, rubrique **Affectations** : choisissez une ressour
 
 La liste **Charge des ressources** de la barre du haut propose trois modes. Le choix est enregistré avec le projet et s'annule comme une modification.
 
-| Mode | Ce que fait GanttPro | Quand le choisir |
+| Mode | Ce que fait OpenPilojet | Quand le choisir |
 | --- | --- | --- |
 | Lissage dans la marge (défaut) | Décale une tâche surchargée seulement dans sa marge : la fin du projet ne bouge pas d'elle-même. Une surcharge qui ne tient pas dans la marge reste un conflit, signalé « B ne tient pas dans sa marge ». | Vous voulez garder la date de fin et arbitrer vous-même. |
 | Nivellement automatique | Décale les tâches jusqu'à ce qu'aucune ressource ne soit surchargée, dans l'ordre de la liste, quitte à repousser la fin. | Vous voulez un planning réaliste sans conflit. |
@@ -166,7 +166,7 @@ Rien ne change avant votre clic sur **Appliquer** ; chaque correction s'annule p
 
 ### Profils de coût et taux des ressources
 
-Pour valoriser le travail des ressources, GanttPro calcule un **coût** à côté du budget que vous saisissez : jours ouvrés de chaque tâche × taux d'occupation × taux du jour. Rien ne change dans un projet qui n'a ni profil ni taux.
+Pour valoriser le travail des ressources, OpenPilojet calcule un **coût** à côté du budget que vous saisissez : jours ouvrés de chaque tâche × taux d'occupation × taux du jour. Rien ne change dans un projet qui n'a ni profil ni taux.
 
 - **Profils de coût** (bouton **Profils de coût…** de la fenêtre **Ressources**). Un profil regroupe les ressources qui ont le même **taux moyen par jour ouvré**, tel que le fixe la comptabilité (par exemple « Analyste 400,00 € », « Développeur 450,00 € »). Chaque ressource choisit son profil dans la colonne **Profil de coût**. Un nom de profil est unique (majuscules ignorées) ; 50 profils au plus. Donnez-lui un **intitulé de fonction** (par exemple « Chef de projet »), jamais le nom d'une personne.
 - **Lignes de taux datées.** Un taux peut changer en cours de projet. Un profil a une ligne « Depuis le début » et, au besoin, d'autres lignes « À partir du… » (10 au plus, une seule par date). Le coût se calcule **jour ouvré par jour ouvré** au taux en vigueur ce jour-là : une tâche de 5 jours d'un lundi à un vendredi, avec 400,00 € puis 420,00 € à partir du jeudi, coûte 3 × 400,00 + 2 × 420,00 = 2 040,00 €. Un taux va de 0 à 1 000 000,00 par jour.
@@ -242,13 +242,13 @@ Plusieurs tâches se modifient en une seule opération, annulable d'un seul « A
 
 **Modifier en masse.** Seuls les champs remplis s'appliquent : catégorie ; ressource à ajouter, à retirer ou qui remplace toutes les autres (avec son taux) ; avancement ; étiquette à ajouter ou à retirer ; décalage des dates imposées de n jours ouvrés ; « ne pas commencer avant » ; échéance. Si une seule tâche refuse une valeur (par exemple un taux au-dessus de la capacité), rien n'est appliqué et le message liste les tâches en cause.
 
-**Copier-coller.** Ctrl + C copie la sélection, avec ses liens internes, et aussi en texte tabulé lisible par un tableur. Ctrl + V colle après la sélection avec de nouveaux identifiants. Le texte tabulé ne contient **pas** les montants (comme un export, il faut les demander explicitement) ; coller ou dupliquer dans GanttPro conserve en revanche le budget et le coût réel des tâches copiées. Vous pouvez aussi coller des lignes copiées depuis Excel ou LibreOffice : avec une ligne d'en-tête, les colonnes sont reconnues (Nom, Durée, Prédécesseurs, Ressources…) ; sans en-tête, l'ordre attendu est nom, durée, prédécesseurs, ressources, catégorie, avancement, étiquettes. Les lignes invalides sont listées avant le collage.
+**Copier-coller.** Ctrl + C copie la sélection, avec ses liens internes, et aussi en texte tabulé lisible par un tableur. Ctrl + V colle après la sélection avec de nouveaux identifiants. Le texte tabulé ne contient **pas** les montants (comme un export, il faut les demander explicitement) ; coller ou dupliquer dans OpenPilojet conserve en revanche le budget et le coût réel des tâches copiées. Vous pouvez aussi coller des lignes copiées depuis Excel ou LibreOffice : avec une ligne d'en-tête, les colonnes sont reconnues (Nom, Durée, Prédécesseurs, Ressources…) ; sans en-tête, l'ordre attendu est nom, durée, prédécesseurs, ressources, catégorie, avancement, étiquettes. Les lignes invalides sont listées avant le collage.
 
 ## 8. Rechercher, filtrer, regrouper
 
 Recherche, filtres et regroupements changent seulement ce qui est affiché : aucune date, aucun calcul, aucun chiffre du projet ne bouge, et rien n'est enregistré dans le fichier.
 
-- **Rechercher** : la touche « / » place le curseur dans le champ. GanttPro garde les tâches qui contiennent tous les mots saisis, sans tenir compte des majuscules ni des accents, dans l'identifiant, le nom, les ressources, la catégorie, les étiquettes et les notes. Les autres lignes sont masquées, ou seulement atténuées si vous cochez « Surligner ». Entrée et Maj + Entrée passent au résultat suivant ou précédent ; Échap vide le champ.
+- **Rechercher** : la touche « / » place le curseur dans le champ. OpenPilojet garde les tâches qui contiennent tous les mots saisis, sans tenir compte des majuscules ni des accents, dans l'identifiant, le nom, les ressources, la catégorie, les étiquettes et les notes. Les autres lignes sont masquées, ou seulement atténuées si vous cochez « Surligner ». Entrée et Maj + Entrée passent au résultat suivant ou précédent ; Échap vide le champ.
 - **Filtres** : statut, ressource (y compris « sans ressource »), catégorie, étiquette, type, « critiques seulement », « en conflit ou avec avertissement », période. Plusieurs valeurs d'un même critère s'additionnent ; plusieurs critères se cumulent. Les filtres actifs deviennent des pastilles qu'un clic retire, et le compteur indique par exemple « 7 sur 41 ». La barre de chiffres précise alors qu'elle porte sur le projet entier.
 - **Grouper par** ressource, catégorie ou statut : chaque groupe a un en-tête repliable avec son nombre de tâches, sa durée totale et son avancement. Une tâche à deux ressources figure dans les deux groupes. Par ressource, les absences sont hachurées sur l'en-tête. La hiérarchie est suspendue tant qu'on regroupe : monter, descendre et changer de niveau sont alors indisponibles.
 - **Étiquettes** (case de la barre « Affichage ») affiche les étiquettes en pastilles dans la liste ; le bouton « Étiquettes » de la barre du haut les liste avec leur nombre d'usages, pour les renommer ou les supprimer partout.
@@ -257,7 +257,7 @@ Recherche, filtres et regroupements changent seulement ce qui est affiché : auc
 
 ## 9. Suivre l'avancement
 
-Le suivi repose sur deux saisies, l'avancement et les dates réelles ; GanttPro en déduit statuts, écarts et indicateurs.
+Le suivi repose sur deux saisies, l'avancement et les dates réelles ; OpenPilojet en déduit statuts, écarts et indicateurs.
 
 - **Avancement** : curseur ou champ de 0 à 100 % dans l'édition, ou petit triangle sous la barre. Pour un jalon, la case « Atteint ».
 - **Dates réelles** : début et fin réels. Saisir une fin réelle porte l'avancement à 100 % ; ramener ensuite l'avancement sous 100 % efface la fin réelle, avec un message. Une fin réelle avant le début réel est refusée.
@@ -282,14 +282,14 @@ Le suivi repose sur deux saisies, l'avancement et les dates réelles ; GanttPro 
 
 ### Budget et coûts
 
-Chaque tâche peut recevoir un **budget** (ce qu'elle doit coûter) et un **coût réel cumulé** (les factures engagées ou payées à ce jour, à saisir vous-même : GanttPro ne le calcule pas). Ils se saisissent dans le groupe « Budget » de la fiche, ou pour plusieurs tâches à la fois par « Modifier en masse ».
+Chaque tâche peut recevoir un **budget** (ce qu'elle doit coûter) et un **coût réel cumulé** (les factures engagées ou payées à ce jour, à saisir vous-même : OpenPilojet ne le calcule pas). Ils se saisissent dans le groupe « Budget » de la fiche, ou pour plusieurs tâches à la fois par « Modifier en masse ».
 
 - **Format** : un montant en unités, deux décimales au plus (`1 234,56` ou `1234.56`), jamais négatif, `50 000 000 000,00` au plus. Un montant refusé est expliqué sous le champ.
 - **Devise et provision** : dans les réglages du projet (clic sur son nom), le symbole de la devise (1 à 5 caractères, `€` par défaut) et une **provision globale**, réserve de budget qui n'appartient à aucune tâche. Le budget total est le BAC (somme des budgets des tâches) plus la provision.
 - **Liste** : les colonnes « Budget » et « Coût réel » apparaissent dès qu'un montant existe (ou si vous les avez choisies avec **Choisir les colonnes…**) et affichent chacune leur montant (elles se redimensionnent séparément). À partir de 1 000 000,00, la liste et l'axe de la courbe passent en forme abrégée (français : `1,23 M €`, `2,5 Md €` ; anglais : `€1.23M`, `€2.5B`) ; la fiche, les tableaux et les fichiers gardent toujours le montant complet. Une récapitulative affiche la somme de ses tâches.
 - **Courbe des coûts** (onglet Budget du tableau de bord) : le réel cumule le coût réel des tâches terminées, à leur date de fin réelle (une tâche terminée sans date de fin réelle compte dans la période en cours, ou dans la dernière période si la date du jour dépasse la fin du projet). Cochez **Inclure le coût réel des tâches en cours** pour y ajouter, dans la période en cours, le coût déjà engagé des tâches non terminées ; la case est décochée par défaut.
 - **Masquer les montants** : le bouton de la barre du haut, ou celui de l'en-tête des fenêtres Tableau de bord, Baselines et Rapport d'état, remplace tous les montants par `••••` à l'écran (utile en réunion ou en partage d'écran) ; un champ de montant (budget, coût réel, provision, ETC, taux) devient alors un simple texte `••••`, lu « montant masqué », qu'on ne peut pas modifier. Il ne change aucune donnée et se mémorise sur votre poste. Il ne s'applique pas aux fichiers, impressions et copies : voir la section 12.
-- GanttPro **ne remplace pas une comptabilité de projet** : ce sont des montants de suivi saisis à la main.
+- OpenPilojet **ne remplace pas une comptabilité de projet** : ce sont des montants de suivi saisis à la main.
 
 ## 10. Baselines et versions
 
@@ -338,7 +338,7 @@ Cet onglet n'apparaît que si au moins un montant ou un taux de ressource est sa
 **Courbes PV / EV / AC** (même onglet, sous la valeur acquise) : l'évolution dans le temps des trois valeurs, par semaine ou par mois.
 
 - La **PV** (trait continu) se calcule pour chaque période sur la **baseline de référence**, par palier comme plus haut. Sans baseline de référence, ou si elle n'a aucun budget, la section le dit et ne trace rien : capturez une baseline après avoir saisi les budgets.
-- L'**EV** (ronds) et l'**AC** (carrés) ne sont connues qu'aux **points de situation** et **aujourd'hui** : GanttPro ne reconstitue pas le passé et n'enregistre rien tout seul. Pour suivre la courbe, enregistrez un point à chaque revue. Les marques sont reliées par un trait ; entre deux mesures, aucune valeur n'est inventée.
+- L'**EV** (ronds) et l'**AC** (carrés) ne sont connues qu'aux **points de situation** et **aujourd'hui** : OpenPilojet ne reconstitue pas le passé et n'enregistre rien tout seul. Pour suivre la courbe, enregistrez un point à chaque revue. Les marques sont reliées par un trait ; entre deux mesures, aucune valeur n'est inventée.
 - L'**AC** de ces courbes est le **coût réel total** (tâches en cours comprises), comme dans les indicateurs ; la courbe des coûts, plus haut, ne compte que les tâches terminées : leurs deux « réels » diffèrent normalement.
 - Un point relu d'un export « sans montants » n'a plus d'EV ni d'AC : il n'est pas tracé, et la section dit combien de points sont dans ce cas.
 - « Afficher les valeurs » donne, pour chaque période, PV, EV, AC et la mesure (date et libellé du point, ou « Aujourd'hui ») ; « — » quand la période n'a pas de mesure. Les montants se masquent avec les autres.
@@ -377,23 +377,23 @@ Le choix **Exporter** de la liste **Fichier ▾** propose cinq formats ; le fich
 
 | Format | Contenu | Pour |
 | --- | --- | --- |
-| Projet GanttPro (.json) | Tout le projet, versions et baselines comprises | Sauvegarder, transmettre, rouvrir |
+| Projet OpenPilojet (.json) | Tout le projet, versions et baselines comprises | Sauvegarder, transmettre, rouvrir |
 | Classeur Excel (.xlsx) | Feuilles Tâches, Ressources, Absences, Calendrier, Baselines (et Taux, avec les montants) ; en-tête figée, filtres | Analyser, partager de façon accessible |
 | Tableau CSV (.csv) | Une ligne par tâche, séparateur « ; », UTF-8 | Autres outils |
 | MS Project (.xml) | Tâches, jalons, hiérarchie, durées, dates, avancement, liens, contraintes, ressources, affectations, calendrier, première baseline | Échanger avec MS Project |
 | Image du Gantt (.png) | La grille, période au choix, résolution normale ou double, légende, fond blanc ou du thème | Illustrer un document |
 
-Options : **Inclure les montants** (JSON, Excel, CSV) est **décochée à chaque ouverture** : sans elle, le fichier ne contient ni budget, ni coût réel, ni provision (baselines et versions comprises), seulement la devise. Le masquage à l'écran n'y change rien : une case cochée exporte les montants. **Exporter sans noms de personnes** remplace les ressources par « Ressource 1 », « Ressource 2 »… et vide les rôles. **Protéger par mot de passe** (JSON) chiffre le fichier : 12 caractères au moins, une phrase convient très bien. Un mot de passe perdu rend le fichier irrécupérable : GanttPro ne le garde jamais. Dans un tableur, un texte qui commence par =, +, − ou @ est précédé d'une apostrophe pour ne jamais s'exécuter comme une formule. Avec les montants, les taux et le coût des ressources voyagent aussi : le JSON porte les profils et les lignes de taux (en centimes) ; l'Excel ajoute une colonne « Coût des ressources » aux tâches, les colonnes Profil de coût, Taux par jour, Coût prévu et Coût réel estimé à la feuille Ressources et une feuille **Taux** ; le CSV ajoute la colonne « Coût des ressources ». Sans les montants, aucune valeur de taux n'est écrite (les profils gardent leur nom). Dans un fichier **sans noms de personnes**, le taux nominatif est retiré (il désignerait une personne) et les colonnes de coût par ressource sont omises ; les profils restent, renommés « Profil 1 », « Profil 2 »… dans leur ordre (JSON et Excel), avec le lien de chaque ressource et, si les montants sont inclus, leurs lignes de taux. MS Project ne reçoit aucun montant, ni catégories, ni étiquettes, ni commentaires, ni versions, ni absences.
+Options : **Inclure les montants** (JSON, Excel, CSV) est **décochée à chaque ouverture** : sans elle, le fichier ne contient ni budget, ni coût réel, ni provision (baselines et versions comprises), seulement la devise. Le masquage à l'écran n'y change rien : une case cochée exporte les montants. **Exporter sans noms de personnes** remplace les ressources par « Ressource 1 », « Ressource 2 »… et vide les rôles. **Protéger par mot de passe** (JSON) chiffre le fichier : 12 caractères au moins, une phrase convient très bien. Un mot de passe perdu rend le fichier irrécupérable : OpenPilojet ne le garde jamais. Dans un tableur, un texte qui commence par =, +, − ou @ est précédé d'une apostrophe pour ne jamais s'exécuter comme une formule. Avec les montants, les taux et le coût des ressources voyagent aussi : le JSON porte les profils et les lignes de taux (en centimes) ; l'Excel ajoute une colonne « Coût des ressources » aux tâches, les colonnes Profil de coût, Taux par jour, Coût prévu et Coût réel estimé à la feuille Ressources et une feuille **Taux** ; le CSV ajoute la colonne « Coût des ressources ». Sans les montants, aucune valeur de taux n'est écrite (les profils gardent leur nom). Dans un fichier **sans noms de personnes**, le taux nominatif est retiré (il désignerait une personne) et les colonnes de coût par ressource sont omises ; les profils restent, renommés « Profil 1 », « Profil 2 »… dans leur ordre (JSON et Excel), avec le lien de chaque ressource et, si les montants sont inclus, leurs lignes de taux. MS Project ne reçoit aucun montant, ni catégories, ni étiquettes, ni commentaires, ni versions, ni absences.
 
 ![Fenêtre Exporter : choix du format et options](img/16-export.png)
 
 ### Importer
 
-**Fichier ▾** puis **Importer**, ou déposez un fichier sur la fenêtre. GanttPro reconnaît le contenu : projet GanttPro (.json, protégé ou non, y compris les fichiers de la version 2.3), MS Project (.xml), tableur (.xlsx, .csv, .tsv, .txt).
+**Fichier ▾** puis **Importer**, ou déposez un fichier sur la fenêtre. OpenPilojet reconnaît le contenu : projet OpenPilojet (.json, protégé ou non, y compris les fichiers de la version 2.3), MS Project (.xml), tableur (.xlsx, .csv, .tsv, .txt).
 
 - Pour un projet, un aperçu montre nom, nombre de tâches, ressources, catégories, baselines, début et avancement moyen. Vous l'ouvrez dans un nouvel onglet, ou il remplace le projet courant (avec une confirmation de plus si celui-ci a des modifications non enregistrées).
 - Un fichier invalide est refusé en entier, avec la raison (par exemple « Tâche n° 12 : identifiant invalide ») : le projet ouvert reste intact. Taille maximale : 5 Mo.
-- **Fichier d'une version plus récente.** Le numéro de version de GanttPro figure dans le titre de l'onglet et dans l'aide. Un fichier enregistré dans un format plus récent est refusé avec la version nécessaire (« Ce fichier est au format 5 : GanttPro 2.0.0 ou ultérieur est requis pour l'ouvrir. ») : téléchargez cette version. Si le fichier s'ouvre mais contient des champs que cette version ne connaît pas, l'aperçu vous prévient en évidence : ces données seront **perdues** si vous réenregistrez le projet. Au premier export (ou enregistrement dans la bibliothèque, ou sauvegarde vers la page d'accueil), GanttPro le rappelle et vous laisse renoncer ; l'export prend alors un nom distinct (« nom\_du\_projet\_gantt\_v3\_0\_0.json ») et la bibliothèque une nouvelle entrée, pour que l'original reste intact.
+- **Fichier d'une version plus récente.** Le numéro de version d'OpenPilojet figure dans le titre de l'onglet et dans l'aide. Un fichier enregistré dans un format plus récent est refusé avec la version nécessaire (« Ce fichier est au format 5 : OpenPilojet 2.0.0 ou ultérieur est requis pour l'ouvrir. ») : téléchargez cette version. Si le fichier s'ouvre mais contient des champs que cette version ne connaît pas, l'aperçu vous prévient en évidence : ces données seront **perdues** si vous réenregistrez le projet. Au premier export (ou enregistrement dans la bibliothèque, ou sauvegarde vers la page d'accueil), OpenPilojet le rappelle et vous laisse renoncer ; l'export prend alors un nom distinct (« nom\_du\_projet\_gantt\_v3\_0\_0.json ») et la bibliothèque une nouvelle entrée, pour que l'original reste intact.
 - Un **tableur** passe par un assistant en trois étapes : la feuille et la ligne d'en-tête ; l'association des colonnes, proposée automatiquement ; l'aperçu des lignes valides et des erreurs ligne par ligne. Vous choisissez d'ajouter les tâches au projet ou de les remplacer. Les colonnes « Budget » et « Coût réel » sont reconnues ; un montant illisible ou hors limite est ignoré et listé à l'étape d'aperçu. Une durée s'écrit « 5 », « 5j » ou « 5 j » ; des prédécesseurs « A; B DD+2; C FF-1 » ; des ressources « Alice 50 %; Bob ». Une colonne « N° » sert de référence aux liens s'il n'y a pas d'identifiant.
 - Pour **faire créer ou modifier un projet par une IA** (à partir de notes ou après une réunion), le [guide « IA »](guide-ia-json.md) fournit deux prompts prêts à l'emploi, le format attendu et les erreurs fréquentes. Le fichier produit passe par le même contrôle qu'un import : s'il est incorrect, il est refusé en entier avec la raison.
 - Depuis **MS Project**, les durées en heures sont converties à 8 heures par jour, arrondies au jour supérieur ; ce qui n'a pas d'équivalent (coûts, heures de travail, calendriers de ressources) est listé puis ignoré.
@@ -408,17 +408,17 @@ Jusqu'à dix projets s'ouvrent côte à côte, et ceux que vous choisissez se ga
 
 **Modèles.** « Enregistrer comme modèle » garde tâches, liens, durées, catégories, calendrier, étiquettes et notes, et au choix les ressources ; jamais l'avancement, les dates réelles, les commentaires, les baselines ni les versions. « Nouveau projet à partir d'un modèle » demande le modèle, un nom et une date de début ; dates imposées, contraintes et absences suivent ce nouveau début. Deux modèles sont fournis : « Projet en 5 phases » (Cadrage, Conception, Réalisation, Recette, Mise en service, jalon Livraison) et « Événement ».
 
-**Sauvegarde automatique** (Réglages, désactivée par défaut) : une fois activée, chaque projet modifié est copié sur l'appareil 5 secondes après la dernière modification ; l'indicateur « Sauvegardé sur cet appareil à 14:32 » le confirme. La copie peut être protégée par mot de passe. Elle est effacée par un export ou un enregistrement dans la bibliothèque. Après une fermeture accidentelle, GanttPro propose au lancement, pour chaque projet retrouvé : le restaurer dans un onglet, l'ignorer pour cette fois, ou supprimer la copie.
+**Sauvegarde automatique** (Réglages, désactivée par défaut) : une fois activée, chaque projet modifié est copié sur l'appareil 5 secondes après la dernière modification ; l'indicateur « Sauvegardé sur cet appareil à 14:32 » le confirme. La copie peut être protégée par mot de passe. Elle est effacée par un export ou un enregistrement dans la bibliothèque. Après une fermeture accidentelle, OpenPilojet propose au lancement, pour chaque projet retrouvé : le restaurer dans un onglet, l'ignorer pour cette fois, ou supprimer la copie.
 
 ## 14. Réglages, langue, thème, aide
 
 - **Thème** : le thème est **clair** par défaut. Le bouton « Thème » passe de clair à sombre puis à système ; « Système » suit la préférence de l'ordinateur.
 - **Raccourcis au survol** : en survolant un bouton, une infobulle donne son nom et son raccourci clavier (« Annuler (Ctrl + Z) »). Réglages ⚙ → « Afficher les raccourcis clavier au survol des boutons » permet de la désactiver.
-- **Langue** : le bouton « English » / « Français » change aussitôt tous les libellés, messages et formats de date (« lun. 05 janv. 2026 », « Mon 05 Jan 2026 »), sans recharger ni toucher aux données. Au premier lancement, GanttPro suit la langue du navigateur. Changer de langue ne déplace pas les boutons des barres : chacun garde la place de son libellé le plus long.
-- **Réglages** (⚙) : langue, thème, raccourcis au survol, sauvegarde automatique et sa protection par mot de passe, journal d'erreurs, espace occupé par GanttPro, et « Effacer toutes les données de l'application sur cet appareil » (bibliothèque, modèles, sauvegardes, journal d'erreurs, réglages ; les projets ouverts et les fichiers exportés ne sont pas touchés).
-- **Journal d'erreurs** : GanttPro note les fichiers refusés, les mots de passe refusés, les échecs d'enregistrement sur l'appareil et les erreurs inattendues, **par leur code seulement** (jamais le contenu de vos projets ni les noms des ressources). Le journal est oublié à la fermeture de la page, sauf si vous cochez Réglages ⚙ → « Conserver le journal sur cet appareil » (30 jours et 200 lignes au plus). « Voir le journal » l'affiche dans un tableau, « Exporter le journal » télécharge un fichier `.jsonl` à joindre à un signalement, « Effacer le journal » le vide. En cas d'**erreur inattendue**, un bandeau « Erreur inattendue (réf. …). Exportez votre projet. » apparaît en haut de l'écran : exportez votre projet, puis le journal, et signalez le défaut en citant la référence. Rien n'est jamais envoyé par GanttPro.
+- **Langue** : le bouton « English » / « Français » change aussitôt tous les libellés, messages et formats de date (« lun. 05 janv. 2026 », « Mon 05 Jan 2026 »), sans recharger ni toucher aux données. Au premier lancement, OpenPilojet suit la langue du navigateur. Changer de langue ne déplace pas les boutons des barres : chacun garde la place de son libellé le plus long.
+- **Réglages** (⚙) : langue, thème, raccourcis au survol, sauvegarde automatique et sa protection par mot de passe, journal d'erreurs, espace occupé par OpenPilojet, et « Effacer toutes les données de l'application sur cet appareil » (bibliothèque, modèles, sauvegardes, journal d'erreurs, réglages ; les projets ouverts et les fichiers exportés ne sont pas touchés).
+- **Journal d'erreurs** : OpenPilojet note les fichiers refusés, les mots de passe refusés, les échecs d'enregistrement sur l'appareil et les erreurs inattendues, **par leur code seulement** (jamais le contenu de vos projets ni les noms des ressources). Le journal est oublié à la fermeture de la page, sauf si vous cochez Réglages ⚙ → « Conserver le journal sur cet appareil » (30 jours et 200 lignes au plus). « Voir le journal » l'affiche dans un tableau, « Exporter le journal » télécharge un fichier `.jsonl` à joindre à un signalement, « Effacer le journal » le vide. En cas d'**erreur inattendue**, un bandeau « Erreur inattendue (réf. …). Exportez votre projet. » apparaît en haut de l'écran : exportez votre projet, puis le journal, et signalez le défaut en citant la référence. Rien n'est jamais envoyé par OpenPilojet.
 - **Aide** (? ou la touche ?) : version, licence MIT, mode d'emploi en bref, raccourcis, vie privée, déclaration d'accessibilité et licence des polices intégrées.
-- **Page d'accueil** : si GanttPro est ouvert par une page d'accueil de votre organisation, les boutons « ← Accueil » et « Sauvegarder » apparaissent pour lui remettre une copie du projet. Sans page d'accueil, ils n'existent pas.
+- **Page d'accueil** : si OpenPilojet est ouvert par une page d'accueil de votre organisation, les boutons « ← Accueil » et « Sauvegarder » apparaissent pour lui remettre une copie du projet. Sans page d'accueil, ils n'existent pas.
 
 ## 15. Raccourcis clavier
 
@@ -447,9 +447,9 @@ Ils sont inactifs pendant la saisie dans un champ, sauf Ctrl + S. Sur Mac, Cmd r
 
 ## 16. Accessibilité, vie privée et sécurité
 
-**Accessibilité.** GanttPro vise le niveau AA des WCAG 2.1 et le RGAA 4.1. Tout ce qui se fait à la souris se fait au clavier ; le focus est toujours visible ; statuts, criticité, conflits et voyants sont écrits en texte et jamais signalés par la seule couleur ; chaque barre porte un nom complet pour les lecteurs d'écran ; la courbe en S et la charge ont un tableau de valeurs ; les animations s'arrêtent si le système demande moins de mouvement ; la page s'utilise sur 360 pixels de large et avec un zoom de 200 %. Les contrôles automatiques (axe-core) ne relèvent aucun défaut sur l'écran principal et chaque fenêtre, mais aucun audit RGAA complet ni essai avec des utilisateurs de technologies d'assistance n'a encore eu lieu : l'application est déclarée partiellement conforme. L'image PNG n'est pas accessible : pour un partage accessible, préférez le classeur ou le rapport d'état.
+**Accessibilité.** OpenPilojet vise le niveau AA des WCAG 2.1 et le RGAA 4.1. Tout ce qui se fait à la souris se fait au clavier ; le focus est toujours visible ; statuts, criticité, conflits et voyants sont écrits en texte et jamais signalés par la seule couleur ; chaque barre porte un nom complet pour les lecteurs d'écran ; la courbe en S et la charge ont un tableau de valeurs ; les animations s'arrêtent si le système demande moins de mouvement ; la page s'utilise sur 360 pixels de large et avec un zoom de 200 %. Les contrôles automatiques (axe-core) ne relèvent aucun défaut sur l'écran principal et chaque fenêtre, mais aucun audit RGAA complet ni essai avec des utilisateurs de technologies d'assistance n'a encore eu lieu : l'application est déclarée partiellement conforme. L'image PNG n'est pas accessible : pour un partage accessible, préférez le classeur ou le rapport d'état.
 
-**Vie privée.** GanttPro n'envoie rien : aucune connexion, aucun cookie, aucun traceur, aucune police ni image externe. Vos projets restent dans l'onglet tant que vous ne les exportez pas ; sur l'appareil ne sont gardés que les réglages, et la bibliothèque ou la sauvegarde automatique si vous les utilisez. Un fichier exporté contient tout le projet, noms des ressources, commentaires et versions compris : protégez-le par un mot de passe, rangez-le dans un espace sûr, ou exportez-le sans noms de personnes. Pour tout effacer : Réglages, « Effacer toutes les données », puis supprimez vos fichiers exportés. Les montants et les taux ne quittent l'application que si vous cochez « Inclure les montants » ; un export « sans noms de personnes » ne contient aucun taux nominatif.
+**Vie privée.** OpenPilojet n'envoie rien : aucune connexion, aucun cookie, aucun traceur, aucune police ni image externe. Vos projets restent dans l'onglet tant que vous ne les exportez pas ; sur l'appareil ne sont gardés que les réglages, et la bibliothèque ou la sauvegarde automatique si vous les utilisez. Un fichier exporté contient tout le projet, noms des ressources, commentaires et versions compris : protégez-le par un mot de passe, rangez-le dans un espace sûr, ou exportez-le sans noms de personnes. Pour tout effacer : Réglages, « Effacer toutes les données », puis supprimez vos fichiers exportés. Les montants et les taux ne quittent l'application que si vous cochez « Inclure les montants » ; un export « sans noms de personnes » ne contient aucun taux nominatif.
 
 **Sécurité.** Un fichier reçu d'un tiers ne peut pas exécuter de code : tout ce qu'il contient s'affiche comme du texte, chaque champ est contrôlé avant l'ouverture, et le fichier est refusé en entier au moindre défaut. Le chiffrement par mot de passe utilise AES-256-GCM avec une clé dérivée par PBKDF2 (600 000 itérations) ; un mauvais mot de passe et un fichier altéré donnent le même message, « Mot de passe incorrect ou fichier altéré. ». Une faille se signale en privé, par l'onglet Security du dépôt GitHub du projet.
 
@@ -482,6 +482,6 @@ Quand une limite est atteinte, l'action est refusée avec un message qui la nomm
 
 **Mon fichier est refusé à l'import.** Le message nomme la tâche et le champ en cause ; corrigez-le dans le fichier ou dans l'outil d'origine. Le projet ouvert n'a pas été modifié.
 
-**J'ai oublié le mot de passe d'un fichier.** Il n'existe aucun moyen de le retrouver : GanttPro ne le conserve pas. Rouvrez une copie non protégée si vous en avez une.
+**J'ai oublié le mot de passe d'un fichier.** Il n'existe aucun moyen de le retrouver : OpenPilojet ne le conserve pas. Rouvrez une copie non protégée si vous en avez une.
 
 **Les gestes ne fonctionnent pas sur la grille.** Ils sont désactivés en vue mois : zoomez au-delà de 60 %.

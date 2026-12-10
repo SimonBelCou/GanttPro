@@ -22,6 +22,6 @@ test('une page sans script est refusée', () => {
 
 test('hors de tout fichier source, la remarque est rattachée à l\'enveloppe', () => {
   const marks = fileMarkers('ligne 1\n// ── js/core/00-a.js ──\n');
-  assert.equal(sourceOf(marks, 1).file, 'GanttPro.html (enveloppe)');
+  assert.equal(sourceOf(marks, 1).file, 'OpenPilojet.html (enveloppe)');
   assert.deepEqual(sourceOf(marks, 4), { file: 'src/js/core/00-a.js', line: 2 });
 });

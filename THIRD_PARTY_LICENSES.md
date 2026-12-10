@@ -1,6 +1,6 @@
 # Licences tierces
 
-GanttPro intègre (en base64, sous-ensemble latin, dans `GanttPro.html`) deux polices distribuées sous licence
+OpenPilojet intègre (en base64, sous-ensemble latin, dans `OpenPilojet.html`) deux polices distribuées sous licence
 **SIL Open Font License 1.1**. Fichiers sources : paquets npm `@fontsource-variable/sora` et
 `@fontsource-variable/fira-code` (version 5.3.0).
 
@@ -202,7 +202,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Outils de développement (non livrés)
 
-Ces outils servent aux tests et au contrôle des sources ; ils ne sont **pas** dans `GanttPro.html`. Les outils Node sont
+Ces outils servent aux tests et au contrôle des sources ; ils ne sont **pas** dans `OpenPilojet.html`. Les outils Node sont
 déclarés dans `package.json` (versions exactes) et verrouillés par `package-lock.json` (empreintes d'intégrité de chaque
 paquet, dépendances indirectes comprises) : `npm ci` les installe à l'identique. Les outils Python sont déclarés en versions exactes, dépendances indirectes comprises, dans
 `requirements-dev.txt` (`pip install -r requirements-dev.txt`) et audités en CI par `pip-audit`.

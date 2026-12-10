@@ -4,7 +4,7 @@
 # Langages : JavaScript (sources de src/, outils et tests .mjs ; le suivi des données repère par exemple un contenu
 # importé qui atteindrait innerHTML), Python (outils et tests) et les workflows GitHub Actions eux-mêmes.
 # Aucune compilation : build-mode « none ». Actions épinglées sur un SHA, comme dans ci.yml.
-# GanttPro.html est exclu : il est généré à partir de src/, déjà analysé (doublons sinon).
+# OpenPilojet.html est exclu : il est généré à partir de src/, déjà analysé (doublons sinon).
 name: CodeQL
 
 on:
@@ -39,7 +39,7 @@ jobs:
           queries: security-extended
           config: |
             paths-ignore:
-              - GanttPro.html
+              - OpenPilojet.html
               - node_modules
 
       - name: Analyse

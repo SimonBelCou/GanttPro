@@ -286,7 +286,7 @@ async function askPassword(title, hint) {
 }
 
 /**
- * Importe un texte de projet GanttPro, en demandant le mot de passe s'il est chiffré.
+ * Importe un texte de projet OpenPilojet, en demandant le mot de passe s'il est chiffré.
  * Appelle : announce(), askPassword(), confirmOpen(), Dialog.message(), Journal.failure(), Model.parseFile(),
  *   Secure.decrypt(), t()
  * Appelée par : importFile()

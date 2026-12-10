@@ -41,9 +41,9 @@ def version_failures(build) -> list[str]:
     failures = []
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     html = build.assemble()
-    if f'<title>GanttPro {version}</title>' not in html:
+    if f'<title>OpenPilojet {version}</title>' not in html:
         failures.append("le titre de la page ne porte pas la version")
-    if f'<meta name="generator" content="GanttPro {version}">' not in html:
+    if f'<meta name="generator" content="OpenPilojet {version}">' not in html:
         failures.append("la balise generator ne porte pas la version")
     if f"const APP_VERSION = '{version}';" not in html or '@VERSION@' in html:
         failures.append("Model.APP_VERSION n'est pas injecté (ou un marqueur @VERSION@ reste)")
@@ -103,7 +103,7 @@ def main() -> int:
 
     # 2. Le fichier écrit est en fins de ligne LF, octet pour octet.
     with tempfile.TemporaryDirectory() as tmp:
-        build.OUT = Path(tmp) / 'GanttPro.html'
+        build.OUT = Path(tmp) / 'OpenPilojet.html'
         argv, sys.argv = sys.argv, ['build.py']
         try:
             build.main()
@@ -121,7 +121,7 @@ def main() -> int:
     if cap != 1_048_576:
         failures.append(f"plafond de poids absent ou différent de 1 048 576 octets (trouvé : {cap!r})")
     elif size > cap:
-        failures.append(f"GanttPro.html pèse {size} octets, au-dessus du plafond")
+        failures.append(f"OpenPilojet.html pèse {size} octets, au-dessus du plafond")
     else:
         build.MAX_BYTES = size - 1
         try:

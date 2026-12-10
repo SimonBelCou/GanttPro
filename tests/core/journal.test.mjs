@@ -56,10 +56,10 @@ test('type d\'exception hors liste : « Other »', () => {
 });
 
 test('pile réduite à « fonction:ligne », jamais de chemin de fichier', () => {
-  const chrome = 'TypeError: x is undefined\n    at importText (file:///C:/Users/camille/Documents/GanttPro.html:4567:12)\n    at async importFile (file:///C:/Users/camille/GanttPro.html:4500:3)';
+  const chrome = 'TypeError: x is undefined\n    at importText (file:///C:/Users/camille/Documents/OpenPilojet.html:4567:12)\n    at async importFile (file:///C:/Users/camille/OpenPilojet.html:4500:3)';
   assert.equal(ErrLog.frame(chrome, 'TypeError: x is undefined'), 'importText:4567');
-  assert.equal(ErrLog.frame('importText@file:///C:/Users/camille/GanttPro.html:4567:12\n'), 'importText:4567');
-  assert.equal(ErrLog.frame('    at file:///C:/Users/camille/GanttPro.html:12:5'), 'anonymous:12');
+  assert.equal(ErrLog.frame('importText@file:///C:/Users/camille/OpenPilojet.html:4567:12\n'), 'importText:4567');
+  assert.equal(ErrLog.frame('    at file:///C:/Users/camille/OpenPilojet.html:12:5'), 'anonymous:12');
   assert.equal(ErrLog.frame('    at Object.write (file:///C:/Users/x/a.html:7:1)'), 'write:7');
   assert.equal(ErrLog.frame('aucun cadre'), undefined);
   assert.equal(ErrLog.frame(undefined), undefined);
@@ -116,7 +116,7 @@ test('export JSON Lines : en-tête (version, langue) puis une ligne par entrée,
   const text = ErrLog.toJsonl(lines, { ver: '3.0.0', lang: 'en', now: NOW });
   const rows = text.trimEnd().split('\n').map(r => JSON.parse(r));
   assert.equal(rows.length, 3);
-  assert.deepEqual(rows[0], { app: 'GanttPro', ver: '3.0.0', lang: 'en', exported: '2026-11-03T10:00:00.000Z', lines: 2 });
+  assert.deepEqual(rows[0], { app: 'OpenPilojet', ver: '3.0.0', lang: 'en', exported: '2026-11-03T10:00:00.000Z', lines: 2 });
   assert.equal(rows[2].code, 'pwd.bad');
   assert.deepEqual(Object.keys(rows[0]).sort(), ['app', 'exported', 'lang', 'lines', 'ver'], 'rien sur le navigateur ni le système');
 });

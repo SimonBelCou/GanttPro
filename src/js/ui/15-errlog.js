@@ -232,7 +232,7 @@ const Journal = (() => {
   function exportFile() {
     const now = Date.now();
     const day = new Date(now).toISOString().slice(0, 10).replace(/-/g, '');
-    download(ErrLog.toJsonl(lines, { ver: APP_VERSION, lang: I18n.getLang(), now }), `ganttpro_journal_${day}.jsonl`, 'application/x-ndjson');
+    download(ErrLog.toJsonl(lines, { ver: APP_VERSION, lang: I18n.getLang(), now }), `openpilojet_journal_${day}.jsonl`, 'application/x-ndjson');
     toast(t('log.exported'));
   }
 

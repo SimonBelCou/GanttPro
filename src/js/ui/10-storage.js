@@ -46,7 +46,7 @@ const Settings = (() => {
     try { window.localStorage.setItem(PREFIX + key, value); return true; } catch { return false; }
   }
   /**
-   * Efface tout ce que GanttPro a écrit sur l'appareil (EF-104) : réglages, bibliothèque, récupération.
+   * Efface tout ce qu’OpenPilojet a écrit sur l'appareil (EF-104) : réglages, bibliothèque, récupération.
    * Appelle : aucune
    * Appelée par : openSettings()
    */
@@ -124,7 +124,7 @@ const Store = (() => {
     return out;
   }
   /**
-   * Octets occupés par GanttPro (approximation : 2 octets par caractère).
+   * Octets occupés par OpenPilojet (approximation : 2 octets par caractère).
    * Appelle : aucune
    * Appelée par : openLibrary(), openSettings()
    */

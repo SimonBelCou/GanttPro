@@ -2,7 +2,7 @@
   "format": 5,
   "app": "2.0.0",
   "name": "Projet fictif d'une version future",
-  "desc": "Projet d'essai : format 5, que GanttPro 1.x doit refuser.",
+  "desc": "Projet d'essai : format 5, qu’OpenPilojet 1.x doit refuser.",
   "projectStart": "2026-01-05",
   "tasks": [{ "id": "A", "name": "Tâche fictive", "dur": 5 }]
 }

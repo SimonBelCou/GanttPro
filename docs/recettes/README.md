@@ -35,7 +35,8 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [fichier-trop-recent.md](fichier-trop-recent.md) | Refus d'un fichier d'une version plus récente, lecture des anciens fichiers (RG-65) | #32 | 5 minutes | faite le 8 décembre 2026, revérifiée le 10 décembre 2026 (numéro 1.0.0) |
 | [champs-inconnus-garde-fou.md](champs-inconnus-garde-fou.md) | Avertissement et confirmation avant de perdre des données inconnues (EF-154) | #32 | 15 minutes | faite le 8 décembre 2026, revérifiée le 10 décembre 2026 (numéro 1.0.0) |
 | [rapport-entete.md](rapport-entete.md) | Le titre et la note du rapport d'état se lisent sans chevauchement (EF-88) | #43 | 3 minutes | faite le 10 décembre 2026 |
-| [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | à faire le jour de la publication 1.0.0 |
+| [nouveau-nom.md](nouveau-nom.md) | Le logiciel s'appelle OpenPilojet et garde vos données | #50 | 5 minutes | à faire |
+| [publication-version.md](publication-version.md) | Publication d'une version sur GitHub, au moment de publier (EX-42) | #32 | 15 minutes | 1.0.0 publiée le 10 décembre 2026 ; à refaire pour la 1.0.1 |
 | [fenetres-02-corps-long-clavier.md](fenetres-02-corps-long-clavier.md) | Un long message qui déborde se rejoint avec Tab et défile au clavier (EF-160) | #34 | 6 minutes | à faire |
 | [webkit-01-clic-apres-saisie.md](webkit-01-clic-apres-saisie.md) | Sous Safari, le premier clic sur un bouton compte juste après la saisie de la date « Début projet » | #23 | 5 minutes | faite le 8 décembre 2026 (WebKit Playwright sous Windows) |
 | [webkit-02-erreur-masquee.md](webkit-02-erreur-masquee.md) | Sous Safari, une erreur masquée par le navigateur est tout de même signalée et notée | #24 | 5 minutes | à faire |
@@ -54,7 +55,7 @@ Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neu
 
 ## Mode d'emploi
 
-1. Ouvrez GanttPro dans votre navigateur, puis importez le fichier indiqué en tête de fiche (« Fichier ▾ », puis « Importer »).
+1. Ouvrez OpenPilojet dans votre navigateur, puis importez le fichier indiqué en tête de fiche (« Fichier ▾ », puis « Importer »).
 2. Suivez les étapes dans l'ordre et cochez chaque case quand l'attendu est bien ce que vous voyez.
 3. Une seule action par étape ; la valeur après « Attendu » est exacte.
 4. En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.

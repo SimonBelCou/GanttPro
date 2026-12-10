@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble GanttPro v3 en un seul fichier HTML autonome (EX-18).
+"""Assemble OpenPilojet v3 en un seul fichier HTML autonome (EX-18).
 
 Sources :
     src/index.html      gabarit, avec les marqueurs <!--CSP-->, /*@STYLES@*/ et //@SCRIPT@
@@ -16,8 +16,8 @@ attribut style="" ou onclick="" injecté est bloqué par le navigateur. Les styl
 (positions des barres, couleurs) sont appliqués par le CSSOM (element.style.setProperty),
 que la CSP n'interdit pas.
 
-    python3 tools/build.py            # écrit GanttPro.html
-    python3 tools/build.py --check    # échoue si GanttPro.html n'est pas à jour (CI)
+    python3 tools/build.py            # écrit OpenPilojet.html
+    python3 tools/build.py --check    # échoue si OpenPilojet.html n'est pas à jour (CI)
 
 Poids : le fichier assemblé ne dépasse pas 1 Mo (MAX_BYTES), sinon le build est refusé.
 
@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-OUT = ROOT / 'GanttPro.html'
+OUT = ROOT / 'OpenPilojet.html'
 VERSION_FILE = ROOT / 'VERSION'
 SEMVER = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 JS_MARKER = "'@VERSION@'"
@@ -166,7 +166,7 @@ def assemble() -> str:
     html = html.replace('<!--CSP-->', f'<meta http-equiv="Content-Security-Policy" content="{csp}">')
     size = len(html.encode('utf-8'))
     if size > MAX_BYTES:
-        raise SystemExit(f"Build refusé : GanttPro.html pèserait {size} octets, au-delà du plafond de 1 Mo ({MAX_BYTES} octets).")
+        raise SystemExit(f"Build refusé : OpenPilojet.html pèserait {size} octets, au-delà du plafond de 1 Mo ({MAX_BYTES} octets).")
     return html
 
 
@@ -184,18 +184,18 @@ def main() -> int:
     html = assemble()
     if '--check' in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text(encoding='utf-8') != html:
-            print("GanttPro.html n'est pas à jour : lancez « python3 tools/build.py » puis recommitez.")
+            print("OpenPilojet.html n'est pas à jour : lancez « python3 tools/build.py » puis recommitez.")
             return 1
         errors = changelog_errors()
         if errors:
             print("Version incohérente :\n  " + "\n  ".join(errors))
             return 1
-        print("GanttPro.html à jour, version concordante avec CHANGELOG.md.")
+        print("OpenPilojet.html à jour, version concordante avec CHANGELOG.md.")
         return 0
     # newline='\n' : fins de ligne LF sur tout poste (Windows écrirait des CRLF), même fichier qu'en CI.
     OUT.write_text(html, encoding='utf-8', newline='\n')
     size = len(html.encode('utf-8'))
-    print(f"GanttPro.html écrit ({size // 1024} Ko).")
+    print(f"OpenPilojet.html écrit ({size // 1024} Ko).")
     if size > MAX_BYTES * 9 // 10:
         # Avertissement seulement : voir venir le plafond avant que le build ne soit refusé.
         print(f"Attention : {size * 100 // MAX_BYTES} % du plafond de 1 Mo ; alléger avant d'ajouter du code.")

@@ -5,16 +5,16 @@
 Merci de **ne pas ouvrir d'issue publique** pour une faille de sécurité.
 
 Utilisez le signalement privé de GitHub : onglet **Security → Report a vulnerability**
-(<https://github.com/SimonBelCou/GanttPro/security/advisories/new>). Indiquez la version
+(<https://github.com/SimonBelCou/OpenPilojet/security/advisories/new>). Indiquez la version
 (commit), les étapes de reproduction et l'impact estimé. Vous recevrez un accusé de réception,
 puis une correction ou une réponse motivée dans un délai raisonnable.
 
 ## Périmètre et modèle de menace
 
-GanttPro est une application **locale** : un seul fichier HTML, sans serveur, sans compte,
+OpenPilojet est une application **locale** : un seul fichier HTML, sans serveur, sans compte,
 sans transmission de données. Le principal vecteur d'attaque est donc un **fichier de projet
 malveillant** (reçu par courriel, partagé, etc.) que l'utilisateur importe (projet
-GanttPro, classeur Excel, CSV ou XML MS Project), puis les données relues du stockage du navigateur.
+OpenPilojet, classeur Excel, CSV ou XML MS Project), puis les données relues du stockage du navigateur.
 
 Mesures en place :
 
@@ -59,7 +59,7 @@ Détail des mesures :
 
 ## Bonnes pratiques de développement
 
-- Ne jamais modifier `GanttPro.html` à la main : `python3 tools/build.py` l'assemble depuis `src/` et recalcule la
+- Ne jamais modifier `OpenPilojet.html` à la main : `python3 tools/build.py` l'assemble depuis `src/` et recalcule la
   CSP ; `python3 tools/build.py --check` (CI) refuse un fichier périmé et les constructions dangereuses.
 - Construire le DOM avec `h()` / `svg()` (jamais `innerHTML`) ; passer les couleurs par `safeColor()`.
 - Ne jamais réintroduire d'attribut `onclick=`/`onchange=`… : utiliser `data-click` / `data-change` / `data-input`
@@ -88,8 +88,8 @@ Détail des mesures :
 | Dernière release publiée (1.x à partir de 1.0.0) | ✅ correctifs de sécurité |
 | Releases antérieures | ❌ mettre à jour vers la dernière release |
 
-Seule la dernière release de `GanttPro.html` reçoit des correctifs (une version corrective X.Y.Z+1). Chaque release joint
-l'empreinte SHA-256 du fichier (`GanttPro.html.sha256`), calculée par la CI après reconstruction et contrôle que le
+Seule la dernière release d'`OpenPilojet.html` reçoit des correctifs (une version corrective X.Y.Z+1). Chaque release joint
+l'empreinte SHA-256 du fichier (`OpenPilojet.html.sha256`), calculée par la CI après reconstruction et contrôle que le
 fichier est identique à celui du dépôt (`.github/workflows/release.yml`) ; l'étiquette n'est posée que par un workflow
 déclenché à la main (`.github/workflows/etiquette.yml`). Un fichier d'une version plus récente (format supérieur) est
 refusé ; un champ inconnu est ignoré, sans jamais être interprété, et l'utilisateur est prévenu avant de le perdre.

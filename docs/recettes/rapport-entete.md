@@ -4,7 +4,7 @@
 - **Fichier à ouvrir** : `tests/fixtures/projet-atlas-budget.json`
 - **Durée** : 3 minutes
 
-- [ ] 1. Ouvrez `GanttPro.html`, importez `projet-atlas-budget.json`, puis cliquez sur **Rapport d'état**. → Attendu : le titre « Atlas – application de réservation (budget) » tient sur une ligne, à côté du voyant ; les lignes « Rapport du… » et « Voyant : … » sont en dessous.
+- [ ] 1. Ouvrez `OpenPilojet.html`, importez `projet-atlas-budget.json`, puis cliquez sur **Rapport d'état**. → Attendu : le titre « Atlas – application de réservation (budget) » tient sur une ligne, à côté du voyant ; les lignes « Rapport du… » et « Voyant : … » sont en dessous.
 - [ ] 2. Regardez à gauche, sous la case « Inclure les montants ». → Attendu : la note « Décochée à chaque ouverture… » s'écrit sur toute la largeur de la colonne, en quelques lignes.
 - [ ] 3. Réduisez la fenêtre du navigateur de moitié en largeur. → Attendu : le titre passe à la ligne si besoin, sans chevaucher un autre texte.
 

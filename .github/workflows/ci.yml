@@ -50,7 +50,7 @@ jobs:
           npm run lint
           node --test tests/test_lint.mjs
 
-      - name: Fichier assemblé à jour et sans construction interdite (GanttPro.html, CSP par empreinte)
+      - name: Fichier assemblé à jour et sans construction interdite (OpenPilojet.html, CSP par empreinte)
         run: python3 tools/build.py --check
 
       - name: Outil d'assemblage portable (en-têtes en « / », fichier en LF)
@@ -60,7 +60,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import re
-          html = open('GanttPro.html', encoding='utf-8').read()
+          html = open('OpenPilojet.html', encoding='utf-8').read()
           open('/tmp/app.js', 'w', encoding='utf-8').write(re.search(r'<script>(.*?)</script>', html, re.S).group(1))
           PY
           node --check /tmp/app.js
@@ -101,7 +101,7 @@ jobs:
   # Firefox (décisions O4 et O5 du 3 novembre 2026, Specs_fonctionnelles.md annexe C) : parcours et accessibilité
   # de test_v3.py, test_v3_espace.py et test_v3_budget.py (qui n'a aucune mesure de temps, donc pas de PERF_FACTOR),
   # sans les mesures de temps (test_v3_recette.py reste propre à Chromium).
-  # Étape bloquante, en parallèle du job « verifier » ; GanttPro.html est testé tel qu'il est committé (sa fraîcheur
+  # Étape bloquante, en parallèle du job « verifier » ; OpenPilojet.html est testé tel qu'il est committé (sa fraîcheur
   # est contrôlée par « verifier »).
   firefox:
     runs-on: ubuntu-latest

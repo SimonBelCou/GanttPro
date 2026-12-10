@@ -4,7 +4,7 @@ Rôle : des captures reproductibles, à relancer quand l'interface change, au li
 Données : le projet fictif tests/fixtures/projet-atlas-budget.json, chargé SANS ses montants (le guide illustre ici
 le planning). L'heure est figée au 5 octobre 2026 pour que « Aujourd'hui », les retards et les conflits ne bougent pas.
 
-Entrée : aucune (GanttPro.html doit être construit). Sortie : les huit fichiers PNG de docs/img/, réécrits.
+Entrée : aucune (OpenPilojet.html doit être construit). Sortie : les huit fichiers PNG de docs/img/, réécrits.
 Limite : le rendu des polices dépend du poste ; ces images ne sont donc pas contrôlées en CI.
 Usage : python3 tools/build.py && python3 tools/captures.py
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 RACINE = Path(__file__).resolve().parent.parent
-PAGE = RACINE / 'GanttPro.html'
+PAGE = RACINE / 'OpenPilojet.html'
 PROJET = RACINE / 'tests' / 'fixtures' / 'projet-atlas-budget.json'
 SORTIE = RACINE / 'docs' / 'img'
 DATE_FIGEE = '2026-10-05T10:00:00'
