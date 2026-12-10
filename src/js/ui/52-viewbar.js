@@ -7,6 +7,7 @@
  */
 const viewFilters = () => App.view.filters || (App.view.filters = clone(View.EMPTY));
 /**
+ * Une recherche ou un filtre est-il en cours ?
  * Appelle : View.isActive(), viewFilters()
  * Appelée par : renderKpis(), viewItems()
  */
@@ -60,6 +61,7 @@ function filterOptions() {
 }
 
 /**
+ * Met à jour la barre « Affichage » : recherche, filtres, regroupement, compteur.
  * Appelle : $(), clear(), Dates.parse(), filterOptions(), h(), I18n.shortDate(), t(), taskById(), View.isActive(),
  *   viewFilters()
  * Appelée par : renderAll()
@@ -119,6 +121,7 @@ function renderViewbar() {
 
 let searchTimer = 0;
 /**
+ * Filtre pendant la frappe, 120 ms après la dernière touche pour ne pas tout réafficher à chaque lettre.
  * Appelle : render()
  * Appelée par : l'événement « search » (table ACTIONS)
  */
@@ -127,21 +130,25 @@ action('search', (arg, el) => {
   searchTimer = setTimeout(() => { App.view.query = el.value.slice(0, 200); render(); }, 120);
 });
 /**
+ * Choisit de surligner les résultats de la recherche.
  * Appelle : render()
  * Appelée par : l'événement « searchHighlight » (table ACTIONS)
  */
 action('searchHighlight', (arg, el) => { App.view.highlight = el.checked; render(); });
 /**
+ * Ouvre ou ferme le panneau des filtres.
  * Appelle : render()
  * Appelée par : l'événement « toggleFilters » (table ACTIONS)
  */
 action('toggleFilters', () => { App.view.panel = !App.view.panel; render(); });
 /**
+ * Regroupe la liste par ressource, catégorie ou statut ; toute autre valeur supprime le regroupement.
  * Appelle : render()
  * Appelée par : l'événement « groupBy » (table ACTIONS)
  */
 action('groupBy', (arg, el) => { App.view.groupBy = ['res', 'cat', 'status'].includes(el.value) ? el.value : ''; App.view.collapsedGroups = new Set(); render(); });
 /**
+ * Replie ou déplie un groupe, puis rend le focus à son bouton.
  * Appelle : render()
  * Appelée par : l'événement « toggleGroup » (table ACTIONS)
  */
@@ -153,6 +160,7 @@ action('toggleGroup', key => {
   if (b) b.focus();
 });
 /**
+ * Coche ou décoche une valeur d'un critère ; arg vaut « critère:valeur ».
  * Appelle : render(), viewFilters()
  * Appelée par : l'événement « filterToggle » (table ACTIONS)
  */
@@ -163,16 +171,19 @@ action('filterToggle', (arg, el) => {
   render();
 });
 /**
+ * Active ou non un filtre à case unique (tâches critiques, alertes).
  * Appelle : render(), viewFilters()
  * Appelée par : l'événement « filterFlag » (table ACTIONS)
  */
 action('filterFlag', (k, el) => { viewFilters()[k] = el.checked; render(); });
 /**
+ * Change une borne de période ; une date illisible l'efface.
  * Appelle : Dates.parse(), render(), viewFilters()
  * Appelée par : l'événement « filterDate » (table ACTIONS)
  */
 action('filterDate', (k, el) => { viewFilters()[k] = Dates.parse(el.value) != null ? el.value : ''; render(); });
 /**
+ * Retire un filtre par sa pastille, puis place le focus sur la pastille suivante.
  * Appelle : $(), render(), viewFilters()
  * Appelée par : l'événement « filterRemove » (table ACTIONS)
  */
@@ -187,6 +198,7 @@ action('filterRemove', arg => {
   next.focus();
 });
 /**
+ * Efface tous les filtres.
  * Appelle : $(), clone(), render()
  * Appelée par : l'événement « filtersClear » (table ACTIONS)
  */
@@ -209,6 +221,7 @@ function searchStep(dir) {
   announce(`${App.selected} ${task ? task.name : ''}`);
 }
 /**
+ * Installe les touches de la recherche : « / » y va, Entrée passe au résultat suivant, Échap l'efface.
  * Appelle : $(), render(), searchStep()
  * Appelée par : init()
  */

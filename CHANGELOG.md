@@ -24,7 +24,7 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   (`tests/test_v3_recette.py`), fiche `docs/recettes/rapport-entete.md`.
 - **Captures du guide refaites** avec les barres actuelles, sur un projet fictif : `python3 tools/captures.py` les
   reproduit.
-- **Commentaires de rôle, lot 1** : les 59 fonctions du moteur qui n'en avaient pas. Aucun changement de code.
+- **Commentaires de rôle, lots 1 et 2** : 59 fonctions du moteur et 73 de l'affichage qui n'en avaient pas. Aucun changement de code.
 
 ### Sécurité
 - **Test de restauration du PCA réussi** (9 décembre 2026) : procédure et contrôle corrigés dans `PCA.md`.

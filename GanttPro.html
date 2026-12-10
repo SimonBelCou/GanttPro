@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qhRoWGBTMOVTcUG79314jg1dl+cVhSHH0yDmYfJOcFg='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uuh17478RWTsflmA/sZ5WjCKRaJ2SXJciWA6CgK6zSE='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -7065,6 +7065,7 @@ action('toggleMask', (arg, el) => {
  */
 const t = (k, p) => I18n.t(k, p);
 /**
+ * Numéro du jour courant.
  * Appelle : Dates.todayDn()
  * Appelée par : listContext(), renderGantt(), statusOf()
  */
@@ -7072,6 +7073,7 @@ const today = () => Dates.todayDn();
 
 let staticLang = '';
 /**
+ * Traduit les textes fixes du gabarit, seulement quand la langue a changé.
  * Appelle : I18n.getLang(), t()
  * Appelée par : renderAll()
  */
@@ -7085,6 +7087,7 @@ function applyStaticTexts() {
 }
 
 /**
+ * Durée affichée d'un élément : « jalon », ou un nombre de jours ouvrés (calculé pour une récapitulative).
  * Appelle : t()
  * Appelée par : buildPrintGantt(), renderGantt(), Tooltip.lines()
  */
@@ -7094,6 +7097,7 @@ function durText(task, r) {
   return t('dur.days', { count: d });
 }
 /**
+ * Prédécesseurs affichés dans la liste, avec type de lien et délai.
  * Appelle : t()
  * Appelée par : buildPrintGantt(), clipboardTsv(), listRow(), Tooltip.lines()
  */
@@ -7101,6 +7105,7 @@ function depsText(task) {
   return task.deps.map(d => d.id + (d.type !== 'FS' || d.lag ? ' ' + t('link.short.' + d.type) + (d.lag ? (d.lag > 0 ? '+' : '') + d.lag : '') : '')).join(', ');
 }
 /**
+ * Ressources affichées dans la liste, avec leur pourcentage s'il n'est pas de 100 %.
  * Appelle : resById()
  * Appelée par : buildPrintGantt(), listRow(), Tooltip.lines()
  */
@@ -7123,6 +7128,7 @@ function flags() {
 }
 
 /**
+ * Met à jour la barre du haut : nom du projet, date de début, zoom, boutons.
  * Appelle : $(), I18n.getLang(), setText(), Settings.get(), t()
  * Appelée par : renderAll()
  */
@@ -7173,6 +7179,7 @@ function shiftText(r) {
 }
 
 /**
+ * Affiche les chiffres du planning, ou l'erreur de calcul s'il n'y a pas de planning.
  * Appelle : $(), clear(), h(), I18n.date(), I18n.number(), Metrics.globalProgress(), t(), viewActive()
  * Appelée par : renderAll()
  */
@@ -7202,6 +7209,7 @@ function renderKpis() {
 }
 
 /**
+ * Messages d'alerte à afficher : conflits de ressources et avertissements du planning.
  * Appelle : Dates.parse(), I18n.shortDate(), resById(), t(), taskById()
  * Appelée par : paintResolve(), renderAlerts(), reportSections()
  */
@@ -7233,6 +7241,7 @@ function alertMessages() {
 }
 
 /**
+ * Affiche la liste des alertes, si elle est ouverte et non vide.
  * Appelle : $(), alertMessages(), clear(), h()
  * Appelée par : renderAll()
  */
@@ -7245,6 +7254,7 @@ function renderAlerts() {
 }
 
 /**
+ * Statut d'une tâche au jour courant, null sans planning calculé.
  * Appelle : Metrics.status(), today()
  * Appelée par : buildPrintGantt()
  */
@@ -7291,6 +7301,7 @@ function moneyCell(task, amts, key) {
  *  @returns {string[]} les colonnes affichées, dans l'ordre. */
 let headSignature = '';
 /**
+ * Reconstruit l'en-tête de la liste si ses colonnes ou la langue ont changé ; renvoie les colonnes affichées.
  * Appelle : $(), applyColWidths(), bindColumnHandles(), clear(), Columns.effective(), h(), I18n.getLang(), t()
  * Appelée par : renderList()
  */
@@ -7426,6 +7437,7 @@ function listRow(it, cols, ctx) {
 }
 
 /**
+ * Reconstruit les lignes de la liste des tâches.
  * Appelle : $(), Budget.amounts(), clear(), groupLabel(), h(), I18n.date(), listContext(), listRow(),
  *   renderListHead(), t()
  * Appelée par : renderAll()
@@ -7472,6 +7484,7 @@ function gridRange() {
 }
 
 /**
+ * Baselines à tracer sur le Gantt.
  * Appelle : aucune
  * Appelée par : baselineTexts(), gridRange(), renderGantt()
  */
@@ -7490,6 +7503,7 @@ function baselineTexts(taskId) {
 }
 
 /**
+ * Reconstruit la grille de Gantt : échelle, barres, jalons, liens, baselines.
  * Appelle : 27 fonctions
  * Appelée par : renderAll()
  */
@@ -7731,6 +7745,7 @@ function linkArrows(rows, rowOf, x, dayW, count) {
 }
 
 /**
+ * Reconstruit la légende : catégories, symboles, ressources, statuts.
  * Appelle : $(), clear(), h(), safeColor(), t()
  * Appelée par : renderAll()
  */
@@ -7754,6 +7769,7 @@ function renderLegend() {
 }
 
 /**
+ * Réaffiche toute la page. À appeler après tout changement de données ou d'affichage.
  * Appelle : applyShortcutTips(), renderAll(), RenderIndex.close(), RenderIndex.open()
  * Appelée par : 42 fonctions (usage général)
  */
@@ -7764,6 +7780,7 @@ function render() {
   applyShortcutTips();
 }
 /**
+ * Corps de render() : reconstruit chaque zone, puis rend le focus à l'élément qui l'avait.
  * Appelle : 17 fonctions
  * Appelée par : render()
  */
@@ -7864,6 +7881,7 @@ function initDisclosures() {
  */
 const viewFilters = () => App.view.filters || (App.view.filters = clone(View.EMPTY));
 /**
+ * Une recherche ou un filtre est-il en cours ?
  * Appelle : View.isActive(), viewFilters()
  * Appelée par : renderKpis(), viewItems()
  */
@@ -7917,6 +7935,7 @@ function filterOptions() {
 }
 
 /**
+ * Met à jour la barre « Affichage » : recherche, filtres, regroupement, compteur.
  * Appelle : $(), clear(), Dates.parse(), filterOptions(), h(), I18n.shortDate(), t(), taskById(), View.isActive(),
  *   viewFilters()
  * Appelée par : renderAll()
@@ -7976,6 +7995,7 @@ function renderViewbar() {
 
 let searchTimer = 0;
 /**
+ * Filtre pendant la frappe, 120 ms après la dernière touche pour ne pas tout réafficher à chaque lettre.
  * Appelle : render()
  * Appelée par : l'événement « search » (table ACTIONS)
  */
@@ -7984,21 +8004,25 @@ action('search', (arg, el) => {
   searchTimer = setTimeout(() => { App.view.query = el.value.slice(0, 200); render(); }, 120);
 });
 /**
+ * Choisit de surligner les résultats de la recherche.
  * Appelle : render()
  * Appelée par : l'événement « searchHighlight » (table ACTIONS)
  */
 action('searchHighlight', (arg, el) => { App.view.highlight = el.checked; render(); });
 /**
+ * Ouvre ou ferme le panneau des filtres.
  * Appelle : render()
  * Appelée par : l'événement « toggleFilters » (table ACTIONS)
  */
 action('toggleFilters', () => { App.view.panel = !App.view.panel; render(); });
 /**
+ * Regroupe la liste par ressource, catégorie ou statut ; toute autre valeur supprime le regroupement.
  * Appelle : render()
  * Appelée par : l'événement « groupBy » (table ACTIONS)
  */
 action('groupBy', (arg, el) => { App.view.groupBy = ['res', 'cat', 'status'].includes(el.value) ? el.value : ''; App.view.collapsedGroups = new Set(); render(); });
 /**
+ * Replie ou déplie un groupe, puis rend le focus à son bouton.
  * Appelle : render()
  * Appelée par : l'événement « toggleGroup » (table ACTIONS)
  */
@@ -8010,6 +8034,7 @@ action('toggleGroup', key => {
   if (b) b.focus();
 });
 /**
+ * Coche ou décoche une valeur d'un critère ; arg vaut « critère:valeur ».
  * Appelle : render(), viewFilters()
  * Appelée par : l'événement « filterToggle » (table ACTIONS)
  */
@@ -8020,16 +8045,19 @@ action('filterToggle', (arg, el) => {
   render();
 });
 /**
+ * Active ou non un filtre à case unique (tâches critiques, alertes).
  * Appelle : render(), viewFilters()
  * Appelée par : l'événement « filterFlag » (table ACTIONS)
  */
 action('filterFlag', (k, el) => { viewFilters()[k] = el.checked; render(); });
 /**
+ * Change une borne de période ; une date illisible l'efface.
  * Appelle : Dates.parse(), render(), viewFilters()
  * Appelée par : l'événement « filterDate » (table ACTIONS)
  */
 action('filterDate', (k, el) => { viewFilters()[k] = Dates.parse(el.value) != null ? el.value : ''; render(); });
 /**
+ * Retire un filtre par sa pastille, puis place le focus sur la pastille suivante.
  * Appelle : $(), render(), viewFilters()
  * Appelée par : l'événement « filterRemove » (table ACTIONS)
  */
@@ -8044,6 +8072,7 @@ action('filterRemove', arg => {
   next.focus();
 });
 /**
+ * Efface tous les filtres.
  * Appelle : $(), clone(), render()
  * Appelée par : l'événement « filtersClear » (table ACTIONS)
  */
@@ -8066,6 +8095,7 @@ function searchStep(dir) {
   announce(`${App.selected} ${task ? task.name : ''}`);
 }
 /**
+ * Installe les touches de la recherche : « / » y va, Entrée passe au résultat suivant, Échap l'efface.
  * Appelle : $(), render(), searchStep()
  * Appelée par : init()
  */
@@ -8888,17 +8918,20 @@ function topSelected() {
   return [...ids].filter(id => !ancestorsOf(id).some(a => ids.has(a)));
 }
 /**
+ * Identifiants des tâches dans l'ordre affiché, sans doublon (une vue groupée peut répéter une tâche).
  * Appelle : aucune
  * Appelée par : action « selectTask », initListKeys()
  */
 const visibleOrder = () => [...document.querySelectorAll('#task-rows tr[data-id]')].map(tr => tr.dataset.id).filter((v, i, a) => a.indexOf(v) === i);
 /**
+ * La tâche est-elle sélectionnée, seule ou dans une sélection multiple ?
  * Appelle : aucune
  * Appelée par : listRow(), renderGantt()
  */
 const isSelected = id => App.multi.has(id) || App.selected === id;
 
 /**
+ * Vide la sélection multiple ; keepPrimary garde la tâche principale.
  * Appelle : aucune
  * Appelée par : action « clearSelection », action « deleteTask », action « groupUnder », action « verRestore »,
  *   confirmOpen(), initListKeys()
@@ -8909,6 +8942,7 @@ function clearSelection(keepPrimary = false) {
 }
 
 /**
+ * Sélectionne une tâche ; Ctrl ajoute ou retire, Maj étend depuis la dernière choisie.
  * Appelle : announce(), Editor.close(), Editor.isOpen(), Editor.open(), render(), t(), taskById(), visibleOrder()
  * Appelée par : l'événement « selectTask » (table ACTIONS)
  */
@@ -8938,6 +8972,7 @@ action('selectTask', (id, el, ev) => {
 });
 
 /**
+ * Affiche la barre d'actions groupées, à partir de deux tâches sélectionnées.
  * Appelle : $(), clear(), h(), t()
  * Appelée par : renderAll()
  */
@@ -8958,6 +8993,7 @@ function renderSelbar() {
     h('button', { type: 'button', class: 'link-btn', data: { click: 'clearSelection' } }, t('sel.clear')));
 }
 /**
+ * Bouton qui vide la sélection.
  * Appelle : $(), clearSelection(), render()
  * Appelée par : l'événement « clearSelection » (table ACTIONS)
  */
@@ -8966,6 +9002,7 @@ action('clearSelection', () => { clearSelection(); render(); $('main').focus(); 
 /* ── Suppression (EF-06, EF-63) ─────────────────────────────────────────────────────────── */
 const DELETE_NAMES_SHOWN = 5;
 /**
+ * Supprime les tâches choisies et leur descendance, après confirmation de ce qui sera perdu.
  * Appelle : 13 fonctions
  * Appelée par : l'événement « deleteTask » (table ACTIONS)
  */
@@ -9010,12 +9047,15 @@ action('deleteTask', async () => {
 
 /* ── Hiérarchie (EF-59, EF-60) ──────────────────────────────────────────────────────────── */
 /**
+ * Aucune tâche ne dépasse-t-elle la profondeur permise ?
  * Appelle : ancestorsOf()
  * Appelée par : hierarchyChange()
  */
 function depthOk(p) { return p.tasks.every(x => ancestorsOf(x.id, p.tasks).length <= Model.LIMITS.depth); }
 
 /**
+ * Essaie un changement de hiérarchie sur une copie du projet et ne l'applique que s'il est valable (profondeur,
+ * boucle, lien avec sa propre récapitulative). mutate renvoie un message pour refuser.
  * Appelle : ancestorsOf(), announce(), clone(), commit(), depthOk(), Dialog.message(), Editor.syncParent(),
  *   Model.findCycle(), normalizeOrder(), t()
  * Appelée par : action « groupUnder », action « indent », action « outdent », initRowDrag()
@@ -9040,6 +9080,7 @@ function hierarchyChange(mutate, okMsg) {
 }
 
 /**
+ * Met les tâches choisies en retrait, sous la récapitulative qui les précède.
  * Appelle : descendants(), hierarchyChange(), t(), topSelected()
  * Appelée par : l'événement « indent » (table ACTIONS)
  */
@@ -9064,6 +9105,7 @@ action('indent', () => {
 });
 
 /**
+ * Remonte les tâches choisies d'un niveau.
  * Appelle : descendants(), hierarchyChange(), t(), topSelected()
  * Appelée par : l'événement « outdent » (table ACTIONS)
  */
@@ -9086,6 +9128,7 @@ action('outdent', () => {
 });
 
 /**
+ * Regroupe les tâches choisies, de même niveau, sous une nouvelle récapitulative.
  * Appelle : clearSelection(), Dialog.message(), Editor.open(), hierarchyChange(), Model.nextTaskId(), t(),
  *   taskById(), topSelected()
  * Appelée par : l'événement « groupUnder » (table ACTIONS)
@@ -9138,6 +9181,7 @@ function sortedOrder(tasks) {
   return [...tasks].sort((a, b) => rankOf(a) - rankOf(b) || index.get(a.id) - index.get(b.id));
 }
 /**
+ * Trie les tâches du projet, après confirmation.
  * Appelle : announce(), commit(), Dialog.confirm(), sortedOrder(), t()
  * Appelée par : l'événement « sortTasks » (table ACTIONS)
  */
@@ -9149,6 +9193,7 @@ action('sortTasks', async () => {
 
 App.listCollapsed = false;
 /**
+ * Replie ou montre la liste des tâches, à côté du Gantt.
  * Appelle : $(), renderListToggle()
  * Appelée par : l'événement « toggleList » (table ACTIONS)
  */
@@ -9160,6 +9205,7 @@ action('toggleList', () => {
   $('btn-list').focus();
 });
 /**
+ * Met à jour le libellé et l'état du bouton qui replie la liste.
  * Appelle : $(), setText(), t()
  * Appelée par : action « toggleList », renderAll()
  */
@@ -9169,6 +9215,7 @@ function renderListToggle() {
   b.setAttribute('aria-expanded', String(!App.listCollapsed));
 }
 /**
+ * Montre ou cache les étiquettes des tâches.
  * Appelle : render()
  * Appelée par : l'événement « showTags » (table ACTIONS)
  */
@@ -9192,6 +9239,7 @@ function snapshotColWidths() {
   }
 }
 /**
+ * Applique les largeurs de colonnes réglées à la main, bornées, à la liste des tâches.
  * Appelle : $(), applyFreeze(), Columns.effective()
  * Appelée par : action « resetColumns », bindColumnHandles(), renderListHead()
  */
@@ -14220,6 +14268,7 @@ const OFL_TEXT = "Copyright 2019 The Sora Project Authors (https://github.com/so
 
 
 /**
+ * Replie ou déplie une récapitulative dans la liste, puis rend le focus à son bouton.
  * Appelle : render(), taskById()
  * Appelée par : l'événement « toggleCollapse » (table ACTIONS)
  */
@@ -14234,6 +14283,8 @@ action('toggleCollapse', id => {
 });
 
 /**
+ * Ajoute une tâche, un jalon ou une récapitulative au niveau de la sélection (ou dans la récapitulative
+ * choisie). Refus au-delà du nombre ou de la profondeur permis.
  * Appelle : $(), ancestorsOf(), announce(), commit(), Dialog.message(), Editor.open(), Model.nextTaskId(), t(),
  *   taskById()
  * Appelée par : l'événement « addTask » (table ACTIONS)
@@ -14256,6 +14307,8 @@ action('addTask', type => {
 });
 
 /**
+ * Monte (-1) ou descend (+1) l'élément choisi parmi ses frères, avec sa descendance. Sans effet dans une vue
+ * groupée.
  * Appelle : announce(), commit(), t(), taskById()
  * Appelée par : l'événement « moveTask » (table ACTIONS)
  */
@@ -14278,6 +14331,7 @@ action('moveTask', dir => {
 });
 
 /**
+ * Change le début du projet ; une date illisible ou un planning devenu incalculable rétablit l'ancienne date.
  * Appelle : announce(), clone(), commit(), Dates.parse(), Journal.calc(), Schedule.compute(), t()
  * Appelée par : l'événement « setProjectStart » (table ACTIONS)
  */
@@ -14290,17 +14344,20 @@ action('setProjectStart', (arg, el) => {
 });
 
 /**
+ * Annule le dernier changement et l'annonce.
  * Appelle : announce(), t(), undoStep()
  * Appelée par : l'événement « undo » (table ACTIONS)
  */
 action('undo', () => { if (undoStep(App.undo, App.redo)) announce(t('undo.done')); });
 /**
+ * Rétablit le dernier changement annulé et l'annonce.
  * Appelle : announce(), t(), undoStep()
  * Appelée par : l'événement « redo » (table ACTIONS)
  */
 action('redo', () => { if (undoStep(App.redo, App.undo)) announce(t('redo.done')); });
 
 /**
+ * Zoom de l'échelle de temps : un pas de 20 % entre 20 et 400 % ; 0 revient à 100 %.
  * Appelle : announce(), render(), t()
  * Appelée par : l'événement « zoom » (table ACTIONS)
  */
@@ -14312,12 +14369,14 @@ action('zoom', step => {
 });
 
 /**
+ * Montre ou cache la liste des alertes ; à la fermeture, le focus revient à son bouton.
  * Appelle : $(), render()
  * Appelée par : l'événement « toggleAlerts » (table ACTIONS)
  */
 action('toggleAlerts', () => { App.showAlerts = !App.showAlerts; render(); if (!App.showAlerts) $('btn-alerts').focus(); });
 
 /**
+ * Passe au thème suivant (système, clair, sombre) et le retient.
  * Appelle : applyTheme(), render(), Settings.get(), Settings.set()
  * Appelée par : l'événement « toggleTheme » (table ACTIONS)
  */
@@ -14330,6 +14389,7 @@ action('toggleTheme', () => {
 });
 
 /**
+ * Bascule l'interface entre français et anglais ; le focus reste sur le bouton.
  * Appelle : $(), I18n.getLang(), setLanguage()
  * Appelée par : l'événement « toggleLang » (table ACTIONS)
  */
@@ -14339,37 +14399,44 @@ action('toggleLang', () => {
 });
 
 /**
+ * Ouvre la fenêtre du projet.
  * Appelle : editProjectWindow()
  * Appelée par : l'événement « editProject » (table ACTIONS)
  */
 action('editProject', () => editProjectWindow());
 // EF-65 : un lien cliqué s'édite dans le panneau de son successeur.
 /**
+ * Ouvre la fiche du successeur d'un lien, à hauteur de ses prédécesseurs.
  * Appelle : $(), Editor.open(), taskById()
  * Appelée par : l'événement « editLink » (table ACTIONS)
  */
 action('editLink', id => { if (!taskById(id)) return; Editor.open(id); const box = $('deps-box'); if (box) { box.scrollIntoView({ block: 'nearest' }); const sel = box.querySelector('select'); if (sel) sel.focus(); } });
 /**
+ * Ouvre la fenêtre de résolution des conflits.
  * Appelle : resolveWindow()
  * Appelée par : l'événement « openResolve » (table ACTIONS)
  */
 action('openResolve', () => resolveWindow());
 /**
+ * Ouvre la fenêtre des baselines.
  * Appelle : baselinesWindow()
  * Appelée par : l'événement « openBaselines » (table ACTIONS)
  */
 action('openBaselines', () => baselinesWindow());
 /**
+ * Ouvre le tableau de bord.
  * Appelle : dashboardWindow()
  * Appelée par : l'événement « openDashboard » (table ACTIONS)
  */
 action('openDashboard', () => dashboardWindow());
 /**
+ * Montre ou cache les liens entre les barres.
  * Appelle : $(), render()
  * Appelée par : l'événement « toggleLinks » (table ACTIONS)
  */
 action('toggleLinks', () => { App.showLinks = !App.showLinks; render(); $('btn-links').focus(); });
 /**
+ * Change le traitement des surcharges du projet et annonce le nombre de conflits restants.
  * Appelle : announce(), commit(), t()
  * Appelée par : l'événement « setLeveling » (table ACTIONS)
  */
@@ -14380,31 +14447,37 @@ action('setLeveling', (arg, el) => {
   announce(`${t('top.leveling')} : ${t('lvl.' + el.value)}. ${n ? t('top.conflicts', { count: n }) : t('rsv.left0')}`);
 });
 /**
+ * Ouvre la fenêtre des ressources.
  * Appelle : resourcesWindow()
  * Appelée par : l'événement « openResources » (table ACTIONS)
  */
 action('openResources', () => resourcesWindow());
 /**
+ * Ouvre la fenêtre des catégories.
  * Appelle : categoriesWindow()
  * Appelée par : l'événement « openCategories » (table ACTIONS)
  */
 action('openCategories', () => categoriesWindow());
 /**
+ * Demande la création d'un projet.
  * Appelle : newProjectAction()
  * Appelée par : l'événement « newProject » (table ACTIONS)
  */
 action('newProject', () => newProjectAction());
 /**
+ * Ouvre la fenêtre d'export.
  * Appelle : exportWindow()
  * Appelée par : l'événement « exportFile » (table ACTIONS)
  */
 action('exportFile', () => exportWindow());
 /**
+ * Ouvre le sélecteur de fichiers du navigateur.
  * Appelle : $()
  * Appelée par : l'événement « importFile » (table ACTIONS)
  */
 action('importFile', () => $('file-input').click());
 /**
+ * Importe le fichier choisi. Le champ est vidé aussitôt, pour pouvoir choisir deux fois le même fichier.
  * Appelle : importFile()
  * Appelée par : l'événement « fileChosen » (table ACTIONS)
  */
@@ -14415,6 +14488,7 @@ action('fileChosen', async (arg, el) => {
 });
 
 /**
+ * Applique le thème retenu à la page ; « système » laisse décider les préférences de l'appareil.
  * Appelle : Settings.get()
  * Appelée par : action « toggleTheme », init(), openSettings()
  */
@@ -14425,6 +14499,7 @@ function applyTheme() {
 }
 
 /**
+ * Installe les raccourcis clavier de la page (enregistrer, annuler, rétablir…).
  * Appelle : $(), Dialog.canUndo(), Editor.close(), Editor.isOpen(), saveToLibrary()
  * Appelée par : init()
  */
@@ -14453,6 +14528,7 @@ function initKeyboard() {
 }
 
 /**
+ * Démarre l'application : journal d'erreurs, langue, thème, actions, puis affichage. L'ordre compte.
  * Appelle : 29 fonctions
  * Appelée par : (initialisation de 99-main.js)
  */

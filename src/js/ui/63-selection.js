@@ -24,17 +24,20 @@ function topSelected() {
   return [...ids].filter(id => !ancestorsOf(id).some(a => ids.has(a)));
 }
 /**
+ * Identifiants des tâches dans l'ordre affiché, sans doublon (une vue groupée peut répéter une tâche).
  * Appelle : aucune
  * Appelée par : action « selectTask », initListKeys()
  */
 const visibleOrder = () => [...document.querySelectorAll('#task-rows tr[data-id]')].map(tr => tr.dataset.id).filter((v, i, a) => a.indexOf(v) === i);
 /**
+ * La tâche est-elle sélectionnée, seule ou dans une sélection multiple ?
  * Appelle : aucune
  * Appelée par : listRow(), renderGantt()
  */
 const isSelected = id => App.multi.has(id) || App.selected === id;
 
 /**
+ * Vide la sélection multiple ; keepPrimary garde la tâche principale.
  * Appelle : aucune
  * Appelée par : action « clearSelection », action « deleteTask », action « groupUnder », action « verRestore »,
  *   confirmOpen(), initListKeys()
@@ -45,6 +48,7 @@ function clearSelection(keepPrimary = false) {
 }
 
 /**
+ * Sélectionne une tâche ; Ctrl ajoute ou retire, Maj étend depuis la dernière choisie.
  * Appelle : announce(), Editor.close(), Editor.isOpen(), Editor.open(), render(), t(), taskById(), visibleOrder()
  * Appelée par : l'événement « selectTask » (table ACTIONS)
  */
@@ -74,6 +78,7 @@ action('selectTask', (id, el, ev) => {
 });
 
 /**
+ * Affiche la barre d'actions groupées, à partir de deux tâches sélectionnées.
  * Appelle : $(), clear(), h(), t()
  * Appelée par : renderAll()
  */
@@ -94,6 +99,7 @@ function renderSelbar() {
     h('button', { type: 'button', class: 'link-btn', data: { click: 'clearSelection' } }, t('sel.clear')));
 }
 /**
+ * Bouton qui vide la sélection.
  * Appelle : $(), clearSelection(), render()
  * Appelée par : l'événement « clearSelection » (table ACTIONS)
  */
@@ -102,6 +108,7 @@ action('clearSelection', () => { clearSelection(); render(); $('main').focus(); 
 /* ── Suppression (EF-06, EF-63) ─────────────────────────────────────────────────────────── */
 const DELETE_NAMES_SHOWN = 5;
 /**
+ * Supprime les tâches choisies et leur descendance, après confirmation de ce qui sera perdu.
  * Appelle : 13 fonctions
  * Appelée par : l'événement « deleteTask » (table ACTIONS)
  */
@@ -146,12 +153,15 @@ action('deleteTask', async () => {
 
 /* ── Hiérarchie (EF-59, EF-60) ──────────────────────────────────────────────────────────── */
 /**
+ * Aucune tâche ne dépasse-t-elle la profondeur permise ?
  * Appelle : ancestorsOf()
  * Appelée par : hierarchyChange()
  */
 function depthOk(p) { return p.tasks.every(x => ancestorsOf(x.id, p.tasks).length <= Model.LIMITS.depth); }
 
 /**
+ * Essaie un changement de hiérarchie sur une copie du projet et ne l'applique que s'il est valable (profondeur,
+ * boucle, lien avec sa propre récapitulative). mutate renvoie un message pour refuser.
  * Appelle : ancestorsOf(), announce(), clone(), commit(), depthOk(), Dialog.message(), Editor.syncParent(),
  *   Model.findCycle(), normalizeOrder(), t()
  * Appelée par : action « groupUnder », action « indent », action « outdent », initRowDrag()
@@ -176,6 +186,7 @@ function hierarchyChange(mutate, okMsg) {
 }
 
 /**
+ * Met les tâches choisies en retrait, sous la récapitulative qui les précède.
  * Appelle : descendants(), hierarchyChange(), t(), topSelected()
  * Appelée par : l'événement « indent » (table ACTIONS)
  */
@@ -200,6 +211,7 @@ action('indent', () => {
 });
 
 /**
+ * Remonte les tâches choisies d'un niveau.
  * Appelle : descendants(), hierarchyChange(), t(), topSelected()
  * Appelée par : l'événement « outdent » (table ACTIONS)
  */
@@ -222,6 +234,7 @@ action('outdent', () => {
 });
 
 /**
+ * Regroupe les tâches choisies, de même niveau, sous une nouvelle récapitulative.
  * Appelle : clearSelection(), Dialog.message(), Editor.open(), hierarchyChange(), Model.nextTaskId(), t(),
  *   taskById(), topSelected()
  * Appelée par : l'événement « groupUnder » (table ACTIONS)
@@ -274,6 +287,7 @@ function sortedOrder(tasks) {
   return [...tasks].sort((a, b) => rankOf(a) - rankOf(b) || index.get(a.id) - index.get(b.id));
 }
 /**
+ * Trie les tâches du projet, après confirmation.
  * Appelle : announce(), commit(), Dialog.confirm(), sortedOrder(), t()
  * Appelée par : l'événement « sortTasks » (table ACTIONS)
  */
@@ -285,6 +299,7 @@ action('sortTasks', async () => {
 
 App.listCollapsed = false;
 /**
+ * Replie ou montre la liste des tâches, à côté du Gantt.
  * Appelle : $(), renderListToggle()
  * Appelée par : l'événement « toggleList » (table ACTIONS)
  */
@@ -296,6 +311,7 @@ action('toggleList', () => {
   $('btn-list').focus();
 });
 /**
+ * Met à jour le libellé et l'état du bouton qui replie la liste.
  * Appelle : $(), setText(), t()
  * Appelée par : action « toggleList », renderAll()
  */
@@ -305,6 +321,7 @@ function renderListToggle() {
   b.setAttribute('aria-expanded', String(!App.listCollapsed));
 }
 /**
+ * Montre ou cache les étiquettes des tâches.
  * Appelle : render()
  * Appelée par : l'événement « showTags » (table ACTIONS)
  */
@@ -328,6 +345,7 @@ function snapshotColWidths() {
   }
 }
 /**
+ * Applique les largeurs de colonnes réglées à la main, bornées, à la liste des tâches.
  * Appelle : $(), applyFreeze(), Columns.effective()
  * Appelée par : action « resetColumns », bindColumnHandles(), renderListHead()
  */
