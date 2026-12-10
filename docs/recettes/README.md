@@ -39,10 +39,6 @@ Une fiche = un petit paquet à valider (10 étapes et 15 minutes au plus). Une f
 | [fenetres-02-corps-long-clavier.md](fenetres-02-corps-long-clavier.md) | Un long message qui déborde se rejoint avec Tab et défile au clavier (EF-160) | #34 | 6 minutes | à faire |
 | [webkit-01-clic-apres-saisie.md](webkit-01-clic-apres-saisie.md) | Sous Safari, le premier clic sur un bouton compte juste après la saisie de la date « Début projet » | #23 | 5 minutes | faite le 8 décembre 2026 (WebKit Playwright sous Windows) |
 | [webkit-02-erreur-masquee.md](webkit-02-erreur-masquee.md) | Sous Safari, une erreur masquée par le navigateur est tout de même signalée et notée | #24 | 5 minutes | à faire |
-
-## Ordre conseillé
-
-Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neuf, sauf la fiche 15, à faire en dernier. Les fiches Fenêtres 1 et Saisie 1 se font à tout moment.
 | [La légende reste en bas de la fenêtre](ecran-legende-fixee-en-bas.md) | La légende est fixée en bas de la fenêtre, toujours visible ; la liste et le Gantt prennent la hauteur restante. | ergonomie de l'écran (PR #33) | 5 minutes | faite le 8 décembre 2026 |
 | [En plein écran, la légende se replie](ecran-legende-plein-ecran.md) | En plein écran du Gantt, la légende reste en bas et se replie ou se déplie par son titre. | ergonomie de l'écran (PR #33) | 4 minutes | faite le 8 décembre 2026 |
 | [Petits écrans et zoom de 200 %](ecran-petits-ecrans-et-zoom.md) | Sous 901 × 560 px (téléphone, zoom de 200 %), la page garde son défilement ordinaire ; l'impression ne change pas. | ergonomie de l'écran (PR #33) | 10 minutes | faite le 8 décembre 2026 (écarts du jour corrigés : fenêtre ouverte, défilement au doigt en écran étroit) |
@@ -52,9 +48,13 @@ Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neu
 | [Repérer la légende](ecran-legende-reperable.md) | Le titre « Légende » s'affiche aussi hors plein écran, en tête de la légende. | ergonomie de l'écran (PR #33) | 3 minutes | faite le 8 décembre 2026 |
 | [Régler la hauteur de la légende](ecran-hauteur-legende.md) | Une barre entre le planning et la légende règle leur hauteur, à la souris et au clavier ; double-clic pour l'automatique. | ergonomie de l'écran (PR #33) | 8 minutes | faite le 8 décembre 2026 |
 
+## Ordre conseillé
+
+Dans l'ordre des numéros (1 à 15) : chaque fiche part d'un fichier d'essai neuf, sauf la fiche 15, à faire en dernier. Les fiches Fenêtres 1 et Saisie 1 se font à tout moment.
+
 ## Mode d'emploi
 
-1. Ouvrez GanttPro dans votre navigateur, puis importez le fichier indiqué en tête de fiche (« Importer »).
+1. Ouvrez GanttPro dans votre navigateur, puis importez le fichier indiqué en tête de fiche (« Fichier ▾ », puis « Importer »).
 2. Suivez les étapes dans l'ordre et cochez chaque case quand l'attendu est bien ce que vous voyez.
 3. Une seule action par étape ; la valeur après « Attendu » est exacte.
 4. En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.

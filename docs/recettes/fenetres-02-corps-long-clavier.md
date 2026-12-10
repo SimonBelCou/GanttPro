@@ -2,7 +2,7 @@
 
 **Ce qui change** : quand le texte d'une fenêtre est trop long pour l'écran (fort zoom, petit écran), on peut le
 rejoindre avec Tab et le faire défiler au clavier, même s'il ne contient aucun bouton.
-**Fichier à ouvrir** : `tests/fixtures/refus-boucle-longue.json`, par « Importer » (il est refusé : c'est voulu).
+**Fichier à ouvrir** : `tests/fixtures/refus-boucle-longue.json`, par « Fichier ▾ », puis « Importer » (il est refusé : c'est voulu).
 **Durée** : 6 minutes
 
 - [ ] 1. Ouvrez GanttPro, puis zoomez le navigateur à 400 % (Ctrl + « + » plusieurs fois). → Attendu : la page s'affiche en très grand.

@@ -18,7 +18,7 @@ comportement existant.
 1. Ouvrez `GanttPro.html` (double-clic, aucun serveur nécessaire) dans un navigateur récent. Langue : français,
    sauf indication contraire.
 2. Les projets d'essai sont dans `tests/fixtures/`. Ce sont de **faux projets** : aucune donnée réelle. On les ouvre
-   par le bouton **Importer** de la barre du haut. L'aperçu propose de les ouvrir dans un nouvel onglet ou de
+   par **Fichier ▾**, puis **Importer**. L'aperçu propose de les ouvrir dans un nouvel onglet ou de
    **Remplacer le projet ouvert** (avec une confirmation de plus si celui-ci est modifié).
 3. Chaque parcours indique l'état de départ, des actions numérotées et le résultat attendu. Cochez la case quand le
    résultat constaté est conforme. En cas d'écart, notez le numéro de l'étape, ce que vous voyez et le navigateur.

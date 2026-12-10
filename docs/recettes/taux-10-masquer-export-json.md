@@ -1,7 +1,7 @@
 # Taux 10 — Masquer les montants et exporter en JSON
 
 **Ce qui change** : les montants peuvent être masqués, et l'export JSON n'emporte les taux que si vous le demandez.
-**Fichier à ouvrir** : `tests/fixtures/taux-historique.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-historique.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 12 minutes
 
 - [ ] 1. Cliquez **Masquer les montants**, puis ouvrez **Ressources**. → Attendu : les taux du jour sont `••••`.

@@ -1,7 +1,7 @@
 # Taux 6 — Le coût dans la fiche d'une ressource
 
 **Ce qui change** : la fiche d'une ressource affiche son coût, accepte un taux nominatif et arrondit au centime une seule fois.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 12 minutes
 
 - [ ] 1. Ouvrez **Ressources**, cliquez **Fiche** d'Alice. → Attendu : une rubrique « Coût des ressources » avec son profil, son taux du jour et « Coût prévu : 4 000,00 € ».

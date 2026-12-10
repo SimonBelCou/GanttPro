@@ -1,7 +1,7 @@
 # Taux 8 — Révision de taux et prestataire externe
 
 **Ce qui change** : un taux qui change à une date donnée est appliqué jour par jour, et un taux nominatif (prestataire) remplace celui du profil.
-**Fichier à ouvrir** : `tests/fixtures/taux-historique.json`, par « Importer » (A : Alice, 5 j, du lundi 05/01 au vendredi 09/01/2026 ; B : Dave, 2 j).
+**Fichier à ouvrir** : `tests/fixtures/taux-historique.json`, par « Fichier ▾ », puis « Importer » (A : Alice, 5 j, du lundi 05/01 au vendredi 09/01/2026 ; B : Dave, 2 j).
 **Durée** : 6 minutes
 
 - [ ] 1. Ouvrez **Tableau de bord**, onglet **Budget**, section **Coût des ressources**. → Attendu : Alice `2 040,00 €` (3 jours à 400,00 € puis 2 jours à 420,00 €, le taux changeant le 08/01).

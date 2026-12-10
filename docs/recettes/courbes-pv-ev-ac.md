@@ -4,7 +4,7 @@
 **Fichier à ouvrir** : `tests/fixtures/valeur-acquise-courbes.json` (projet fictif), puis `tests/fixtures/valeur-acquise-passe.json` à l'étape 9.
 **Durée** : 10 minutes.
 
-Départ : ouvrez le premier fichier avec **Importer**, puis **Tableau de bord**, onglet **Budget**. Descendez jusqu'à la
+Départ : ouvrez le premier fichier avec **Fichier ▾ → Importer**, puis **Tableau de bord**, onglet **Budget**. Descendez jusqu'à la
 section **Courbes PV / EV / AC**, sous « Valeur acquise ». La date du jour est celle de votre ordinateur.
 
 - [ ] 1. Lisez le haut de la section. → Attendu : « Référence : baseline « Baseline initiale » », puis une légende de trois lignes : « PV, valeur planifiée (trait continu) », « EV, valeur acquise (ronds aux mesures) », « AC, coût réel (carrés aux mesures) ».

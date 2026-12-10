@@ -284,10 +284,10 @@ const Model = (() => {
       // Lissage par défaut : l'utilisateur arbitre lui-même les surcharges (A.3). Un fichier 2.3
       // (sans champ format) garde le nivellement automatique pour retrouver ses dates d'origine.
       leveling: P.oneOf('leveling', ['level', 'smooth', 'off'], has(raw, 'format') ? 'smooth' : 'level'),
-      // Budget (étape A) : champs facultatifs du format 3 ; absents, la devise vaut « € » et la provision 0 (A.8).
+      // Budget (étape A) : champs facultatifs ; absents, la devise vaut « € » et la provision 0 (A.8).
       currency: P.text('currency', { min: 1, max: LIMITS.currency, def: '€', trim: true }) || '€',
       provision: P.amount('provision'),
-      // Étape B : champs facultatifs du format 3, sans changer son numéro (A.8 ligne 8). Seuils en centièmes ; ETC absent = inactif.
+      // Étape B : champs facultatifs (A.8 ligne 8). Seuils en centièmes ; ETC absent = inactif.
       evmGreen: P.int('evmGreen', { min: 1, max: LIMITS.evmMax, def: 100 }),
       evmRed: P.int('evmRed', { min: 1, max: LIMITS.evmMax, def: 90 }),
       etc: P.present('etc') ? P.amount('etc') : null,

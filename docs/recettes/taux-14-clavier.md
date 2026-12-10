@@ -1,7 +1,7 @@
 # Taux 14 — Clavier et lecteur d'écran
 
 **Ce qui change** : les profils et les taux s'utilisent au clavier, avec des champs nommés pour un lecteur d'écran, y compris en thème sombre.
-**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-profils-base.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 10 minutes
 
 - [ ] 1. Au clavier seul, ouvrez **Ressources**, puis **Profils de coût…**. → Attendu : tout s'atteint par Tab et les boutons s'activent par Entrée ou Espace.

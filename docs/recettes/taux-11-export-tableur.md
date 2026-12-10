@@ -1,7 +1,7 @@
 # Taux 11 — Export Excel, CSV et MS Project
 
 **Ce qui change** : les exports Excel et CSV portent le coût des ressources seulement si vous incluez les montants ; MS Project n'en reçoit jamais.
-**Fichier à ouvrir** : `tests/fixtures/taux-historique.json`, par « Importer ».
+**Fichier à ouvrir** : `tests/fixtures/taux-historique.json`, par « Fichier ▾ », puis « Importer ».
 **Durée** : 12 minutes
 
 - [ ] 1. **Exporter** en **Excel** avec « Inclure les montants », ouvrez le fichier, feuille **Tâches**. → Attendu : une dernière colonne « Coût des ressources ».

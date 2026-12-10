@@ -1,7 +1,7 @@
 # Fiche — Montants masqués : un texte « •••• » au lieu d'un champ grisé
 
 **Ce qui change :** quand les montants sont masqués, un champ de montant (budget, coût réel, provision, reste à faire, taux) devient un simple texte `••••`, lu « montant masqué », au lieu d'un champ grisé qui contenait `••••`.
-**Fichier à ouvrir :** `tests/fixtures/taux-historique.json` (bouton **Importer**, puis **Remplacer le projet ouvert**).
+**Fichier à ouvrir :** `tests/fixtures/taux-historique.json` (**Fichier ▾ → Importer**, puis **Remplacer le projet ouvert**).
 **Durée :** 10 minutes (lecteur d'écran conseillé : NVDA sous Windows, VoiceOver sous macOS).
 
 En cas d'écart : notez le numéro de l'étape, ce que vous voyez et le navigateur.

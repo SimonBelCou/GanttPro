@@ -115,7 +115,7 @@ erDiagram
 Lecture du schéma : le parent est une tâche récapitulative (5 niveaux au plus) ; les liens sont de type FD, DD, FF ou DF avec un
 délai ; une affectation porte un taux de 1 à 100 % de la capacité de la ressource.
 
-Champs facultatifs du format 3, ajoutés sans changer son numéro : montants (`budget`, `actual`, provision), `evmGreen`,
+Champs facultatifs du format de fichier (4), absents d'un projet qui ne s'en sert pas : montants (`budget`, `actual`, provision), `evmGreen`,
 `evmRed`, `etc`, `baselineRef`, `statusPoints`, `columns`.
 
 Quatre lieux de conservation, tous contrôlés par `src/js/ui/10-storage.js` (le seul module autorisé à y toucher) :
@@ -206,7 +206,7 @@ pour 1 000 tâches). L'interface n'écrit jamais dans `App.project` autrement.
 | `20-schedule.js` | `Schedule` | Ordonnancement, chemin critique, modes de charge (RG-04 à RG-12, RG-23 à RG-25, RG-33) |
 | `30-metrics.js` | `Metrics` | Statuts, écarts, avancement, courbe en S, occupation (RG-13 à RG-20) |
 | `35-resolve.js` | `Resolve` | Propositions de résolution des conflits, simulées sur une copie (EF-31, RG-34) |
-| `40-model.js` | `Model` | Limites, validation par liste blanche, lecture et écriture du format 3 |
+| `40-model.js` | `Model` | Limites, validation par liste blanche, lecture et écriture du format 4 |
 | `42-budget.js` | `Budget` | Budget, coût réel, provision, BAC, courbe des coûts, entiers de centimes (RG-35 à RG-43) |
 | `43-evm.js` | `Evm` | Valeur acquise : PV, EV, AC, CV, SV, CPI, SPI, EAC, VAC, points de situation, courbes PV / EV / AC dans le temps (`curves`, appelle `Metrics.periods`) |
 | `44-columns.js` | `Columns` | Colonnes affichées et leur ordre (EF-143 à EF-146) |
