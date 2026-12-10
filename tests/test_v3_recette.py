@@ -441,6 +441,8 @@ def main():
         check('EF-155 : 1280 × 720, légende chargée en bas de la fenêtre, page sans défilement', abs(g['bottom'] - g['vh']) <= 1 and g['page'] <= 1, g)
         check('EF-155 / EF-157 : la légende longue défile dans sa zone, atteignable au clavier', g['inner'] and g['tab'] == 0, g)
         check('EF-157 : sans plafond automatique, la légende prend la place libre et le planning garde 200 px', 199 <= g['ph'] <= 202 and g['leg'] > 144, g)
+        haut = p4.evaluate("document.querySelector('header.topbar .tbar').offsetHeight")
+        check('EF-156 : 1280 px, la barre du projet tient sur une ligne malgré le nom OpenPilojet', haut < 50, haut)
         # EF-157 : la barre rend la place au Gantt ; la légende garde une ligne, défile et reste atteignable.
         bx = p4.locator('#legend-splitter').bounding_box(); x = bx['x'] + 300; y = bx['y'] + bx['height'] / 2
         p4.mouse.move(x, y); p4.mouse.down(); p4.mouse.move(x, y + 120, steps=5); p4.mouse.up(); p4.wait_for_timeout(50)

@@ -17,6 +17,8 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
   fichier à ouvrir devient `OpenPilojet.html`.
 - **Rien à refaire** : les projets enregistrés par la 1.0.0 s'ouvrent comme avant. Les réglages, la bibliothèque et la
   sauvegarde automatique gardés par le navigateur sont conservés, car leurs clés (`ganttpro.…`) ne changent pas.
+- Le bouton du nom de projet, en haut, est un peu plus court (13,75 rem au lieu de 18) : avec le nouveau nom, la barre
+  passait sur deux lignes vers 1280 px de large. Test dans `tests/test_v3_recette.py`.
 - Le journal d'erreurs exporté s'appelle `openpilojet_journal_AAAAMMJJ.jsonl`.
 
 ### Ménage
