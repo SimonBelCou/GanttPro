@@ -1,7 +1,7 @@
 # Journal d'erreurs : le conserver sur l'appareil, puis l'effacer
 
 **Ce qui change :** sur demande, le journal d'erreurs peut être gardé sur l'appareil. On peut aussi l'effacer, seul ou avec toutes les données.
-**Fichier à ouvrir :** aucun (on part d'un GanttPro vide).
+**Fichier à ouvrir :** aucun (on part d'un OpenPilojet vide).
 **Durée :** 8 minutes.
 
 Pour provoquer une erreur inattendue, tapez dans la console du navigateur (F12, onglet « Console »). **Tapez la commande au clavier** plutôt que de la coller : le navigateur bloque le premier collage et ce qu'on tape ensuite part comme du code. Commande : `setTimeout(() => { throw new Error('essai') })` puis Entrée (ou « Exécuter » si la console en a un).

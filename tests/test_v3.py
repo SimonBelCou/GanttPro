@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de GanttPro v3 (GanttPro.html) : Chromium, Firefox ou WebKit headless, CSP réellement appliquée.
+"""Tests de bout en bout d’OpenPilojet v3 (OpenPilojet.html) : Chromium, Firefox ou WebKit headless, CSP réellement appliquée.
 
     python3 tools/build.py
     pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit
@@ -20,7 +20,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = Path(os.environ.get('GANTT_HTML', ROOT / 'GanttPro.html'))
+HTML = Path(os.environ.get('GANTT_HTML', ROOT / 'OpenPilojet.html'))
 AXE = Path(os.environ.get('AXE_JS', ROOT / 'node_modules' / 'axe-core' / 'axe.min.js'))
 # Navigateur des tests : « chromium » (défaut), « firefox » ou « webkit ». Les mesures de temps (EX-15, EX-25) restent
 # propres à Chromium (tests/test_v3_recette.py, qui n'est pas lancé sous Firefox ni WebKit : décisions O4 et O6, Specs annexe C).
@@ -49,7 +49,7 @@ def launch(p):
 
 
 def is_webkit_select_css(text):
-    """Vrai pour les deux messages de console propres à WebKit, sans lien avec un défaut de GanttPro :
+    """Vrai pour les deux messages de console propres à WebKit, sans lien avec un défaut d’OpenPilojet :
     la feuille de style interne des <select> (voir is_csp_message) et le chargement refusé de l'image « x »
     des charges XSS d'essai (<img src=x>), que WebKit signale en erreur au lieu de la violation CSP."""
     return BROWSER == 'webkit' and (text.startswith('Refused to apply a stylesheet because')
@@ -62,7 +62,7 @@ def is_csp_message(text):
     Chromium écrit « Content Security Policy » ou « Refused to … », WebKit « Refused to … », Firefox « Content-Security-Policy: … ».
     """
     if is_webkit_select_css(text):
-        # Particularité de WebKit, reproduite sur une page de deux lignes sans GanttPro : sous un style-src strict,
+        # Particularité de WebKit, reproduite sur une page de deux lignes sans OpenPilojet : sous un style-src strict,
         # chaque <select> déclenche ce message pour la feuille de style interne du navigateur. Les violations
         # d'un style ou d'un script de la page (« Refused to apply inline style », « Refused to execute … ») restent comptées.
         return False
@@ -74,7 +74,7 @@ def read_clipboard(pg):
 
     WebKit de Playwright refuse readText() (menu « Coller » réservé à l'utilisateur) et ne colle pas par Ctrl + V :
     new_context() y installe donc un espion de navigator.clipboard.writeText() qui garde le dernier texte écrit
-    par l'application. Ce qui est vérifié reste le texte que GanttPro envoie au presse-papiers.
+    par l'application. Ce qui est vérifié reste le texte qu’OpenPilojet envoie au presse-papiers.
     """
     if BROWSER != 'webkit':
         return pg.evaluate("navigator.clipboard.readText()")

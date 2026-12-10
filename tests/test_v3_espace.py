@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout du lot D de GanttPro v3 : espace de travail.
+"""Tests de bout en bout du lot D d’OpenPilojet v3 : espace de travail.
 
     python3 tools/build.py && python3 tests/test_v3_espace.py
     BROWSER=firefox python3 tests/test_v3_espace.py   # Firefox (voir tests/test_v3.py)
@@ -185,7 +185,7 @@ def main():
         pg.click('#set-clear')
         check("effacement : confirmation qui dit ce qui est supprimé", 'définitivement' in dialog_text())
         btn('Tout effacer')
-        check("effacement : plus aucune donnée GanttPro sur l'appareil", stored() == [], stored())
+        check("effacement : plus aucune donnée OpenPilojet sur l'appareil", stored() == [], stored())
         btn('Fermer')
 
         # ── Aide (EF-57, EF-58) ──────────────────────────────────────────────────────────────
@@ -195,13 +195,13 @@ def main():
         pg.keyboard.press('?')
         pg.wait_for_selector('#help-win')
         help_txt = pg.inner_text('#help-win')
-        check('titre de la page : nom et version (V7)', pg.title() == f'GanttPro {VERSION}', pg.title())
+        check('titre de la page : nom et version (V7)', pg.title() == f'OpenPilojet {VERSION}', pg.title())
         check('« ? » ouvre l\'aide : version, licence, raccourcis, vie privée, accessibilité',
               all(x in help_txt for x in [f'version {VERSION}', 'MIT', 'Ctrl + Z', 'Vie privée', "Déclaration d'accessibilité", 'partiellement conforme']), help_txt[:300])
         axe_check(pg, "fenêtre d'aide")
         pg.keyboard.press('Escape')
         pg.click('button[data-click="openReport"]'); pg.wait_for_selector('#report-preview')
-        check('pied du rapport : version (V7)', f'Rapport établi avec GanttPro {VERSION}.' in pg.inner_text('#report-preview'), pg.inner_text('#report-preview')[-200:])
+        check('pied du rapport : version (V7)', f'Rapport établi avec OpenPilojet {VERSION}.' in pg.inner_text('#report-preview'), pg.inner_text('#report-preview')[-200:])
         pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
 
         # ── Page d'accueil (EF-56, 8.4, A-22) ───────────────────────────────────────────────

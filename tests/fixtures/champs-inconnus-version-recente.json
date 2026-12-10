@@ -3,7 +3,7 @@
   "app": "3.4.0",
   "name": "Projet venu d'une version plus récente",
   "emoji": "🚀",
-  "desc": "Projet fictif : deux champs inconnus de cette version simulent un fichier écrit par une version plus récente de GanttPro.",
+  "desc": "Projet fictif : deux champs inconnus de cette version simulent un fichier écrit par une version plus récente d’OpenPilojet.",
   "projectStart": "2026-01-05",
   "registreRisques": [{ "titre": "Risque fictif", "niveau": 2 }],
   "tasks": [

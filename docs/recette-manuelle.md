@@ -1,4 +1,4 @@
-# Recette manuelle de GanttPro
+# Recette manuelle d'OpenPilojet
 
 Ce document guide, pas à pas, la validation de **tout l'outil** par le propriétaire du produit.
 
@@ -15,7 +15,7 @@ comportement existant.
 
 ## Comment l'utiliser
 
-1. Ouvrez `GanttPro.html` (double-clic, aucun serveur nécessaire) dans un navigateur récent. Langue : français,
+1. Ouvrez `OpenPilojet.html` (double-clic, aucun serveur nécessaire) dans un navigateur récent. Langue : français,
    sauf indication contraire.
 2. Les projets d'essai sont dans `tests/fixtures/`. Ce sont de **faux projets** : aucune donnée réelle. On les ouvre
    par **Fichier ▾**, puis **Importer**. L'aperçu propose de les ouvrir dans un nouvel onglet ou de
@@ -72,7 +72,7 @@ comportement existant.
 
 ### G1 — Premier lancement et nouveau projet (§ 1, § 2)
 
-Départ : ouvrez `GanttPro.html` dans une fenêtre de navigation privée (aucun réglage mémorisé).
+Départ : ouvrez `OpenPilojet.html` dans une fenêtre de navigation privée (aucun réglage mémorisé).
 
 - [ ] 1. *Attendu :* un projet « Nouveau projet » commence à la date du jour, avec une tâche A de 10 jours
   « Renommer cette tâche… », une ressource et une catégorie « Général ». Les zones de l'écran décrites au § 1 sont
@@ -301,9 +301,9 @@ Départ : importez `projet-retard.json`.
 
 Départ : `projet-exemple.json` ouvert.
 
-- [ ] 1. Cliquez **Exporter**, laissez « Projet GanttPro (.json) », cliquez **Exporter** : le navigateur enregistre
+- [ ] 1. Cliquez **Exporter**, laissez « Projet OpenPilojet (.json) », cliquez **Exporter** : le navigateur enregistre
   `<nom>_gantt.json` (dossier Téléchargements, ou la boîte « Enregistrer sous » selon votre navigateur) et un message
-  « Export « Projet GanttPro (.json) » terminé » s'affiche : cherchez le fichier. Puis **Importer** ce fichier :
+  « Export « Projet OpenPilojet (.json) » terminé » s'affiche : cherchez le fichier. Puis **Importer** ce fichier :
   l'aperçu d'import s'ouvre ; choisissez **Remplacer le projet ouvert**. *Attendu :* un projet identique (mêmes
   tâches, liens, dates). Si rien n'apparaît, notez le navigateur et le message affiché.
 - [ ] 2. Exportez en **Excel (.xlsx)** : ouvrez dans un tableur, feuilles Tâches, Ressources, Absences, Calendrier,
@@ -342,7 +342,7 @@ Départ : `projet-exemple.json` ouvert.
   confirmation** (sans ce clic elle reste désactivée) ; un message confirme l'activation et l'indicateur apparaît
   en haut. Modifiez un projet (la sauvegarde ne concerne que les projets **modifiés** depuis leur ouverture ou leur
   dernier export), attendez 5 secondes : « Sauvegardé sur cet appareil à … ». Fermez l'onglet du navigateur puis
-  rouvrez `GanttPro.html` : GanttPro propose de restaurer. Avec plusieurs fenêtres : la proposition apparaît
+  rouvrez `OpenPilojet.html` : OpenPilojet propose de restaurer. Avec plusieurs fenêtres : la proposition apparaît
   dans toute fenêtre ouverte ensuite, car les copies sont gardées par appareil ; une fenêtre ouverte avant la
   modification reste vide. Désactivez l'option et effacez les données depuis les réglages.
 
@@ -376,7 +376,7 @@ Départ : `projet-exemple.json` ouvert.
 - [ ] 5. Ouvrez les outils de développement du navigateur, onglet Réseau, puis utilisez l'application pendant
   quelques minutes : **aucune requête** n'est émise ; la console ne signale aucune violation de politique de
   sécurité ; aucun cookie n'est créé.
-  Le journal ne doit contenir que `GanttPro.html` : l'icône de l'onglet est intégrée à la page (aucune requête `favicon.ico`). Les messages « autoconsent.js » ou « sandbox eval code » viennent de Firefox ou d'une extension, pas de GanttPro ; testez au besoin dans une fenêtre privée sans extension.
+  Le journal ne doit contenir qu'`OpenPilojet.html` : l'icône de l'onglet est intégrée à la page (aucune requête `favicon.ico`). Les messages « autoconsent.js » ou « sandbox eval code » viennent de Firefox ou d'une extension, pas d'OpenPilojet ; testez au besoin dans une fenêtre privée sans extension.
 - [ ] 6. Importez `projet-noms-pieges.json` (un nom de tâche est `<img src=x onerror=alert(1)>`) : le texte
   s'affiche tel quel, aucune alerte ne se déclenche.
 - [ ] 7. Importez `projet-1000-taches.json` (1 000 tâches) : l'affichage reste fluide, les gestes restent utilisables.
@@ -719,7 +719,7 @@ Exigences : EF-152, RG-60 à RG-64. Scénarios : R-102 à R-104. Les parcours so
 - [Conserver le journal sur l'appareil, puis l'effacer](recettes/journal-conserver-et-effacer.md)
 - [Au clavier, au lecteur d'écran, en thème sombre et en anglais](recettes/journal-clavier-lecteur-ecran.md)
 
-## Partie B — Versionnement (version 1.0.0, format 4)
+## Partie B — Versionnement (version 1.0.1, format 4)
 
 Ce parcours est remplacé par des fiches courtes dans [docs/recettes/](recettes/README.md) :
 [version-affichee.md](recettes/version-affichee.md), [fichier-trop-recent.md](recettes/fichier-trop-recent.md),

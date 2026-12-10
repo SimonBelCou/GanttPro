@@ -1,13 +1,15 @@
-# 🔧 GanttPro
+# 🔧 OpenPilojet
 
-GanttPro est un éditeur de diagramme de Gantt complet et autonome, livré en **un seul fichier HTML** : ouvrez
-`GanttPro.html` dans votre navigateur et planifiez, sans installation, sans compte, sans serveur et sans connexion.
+OpenPilojet est un éditeur de diagramme de Gantt complet et autonome, livré en **un seul fichier HTML** : ouvrez
+`OpenPilojet.html` dans votre navigateur et planifiez, sans installation, sans compte, sans serveur et sans connexion.
+
+OpenPilojet s'appelait GanttPro jusqu'à la version 1.0.0.
 
 **Mode d'emploi complet : [docs/guide-utilisateur.md](docs/guide-utilisateur.md).** Faire créer ou modifier un projet par une IA : [docs/guide-ia-json.md](docs/guide-ia-json.md).
 
 **Pour reprendre le projet :** [Specs_fonctionnelles.md](Specs_fonctionnelles.md) (spécifications, source unique) · [Architecture.md](Architecture.md) (structure et schémas) · [PCA.md](PCA.md) (continuité, reprise, codes d'erreur) · [CHANGELOG.md](CHANGELOG.md) (historique) · [docs/veille-securite.md](docs/veille-securite.md) (veille) · [docs/plan-audit-rgaa.md](docs/plan-audit-rgaa.md) (plan d'audit d'accessibilité).
 
-![Écran principal de GanttPro avec un projet d'exemple](docs/img/02-principal.png)
+![Écran principal d'OpenPilojet avec un projet d'exemple](docs/img/02-principal.png)
 
 ## ✨ Fonctionnalités (version 1.0)
 
@@ -45,7 +47,7 @@ GanttPro est un éditeur de diagramme de Gantt complet et autonome, livré en **
 
 ### 💾 Fichiers et projets
 - Export JSON (protection par mot de passe en option), Excel, CSV, MS Project XML, image PNG ; export sans noms de personnes
-- Import de projets GanttPro (y compris 2.3), MS Project, Excel et CSV avec un assistant
+- Import de projets OpenPilojet (y compris 2.3), MS Project, Excel et CSV avec un assistant
 - Dix projets en onglets, bibliothèque locale, modèles, sauvegarde automatique facultative
 
 ### 🌍 Interface
@@ -54,16 +56,16 @@ GanttPro est un éditeur de diagramme de Gantt complet et autonome, livré en **
 ## 📦 Versions et téléchargement
 
 Chaque version publiée (numérotation SemVer : le premier chiffre change quand le format de fichier change) est une
-[release GitHub](https://github.com/SimonBelCou/GanttPro/releases) avec deux fichiers : `GanttPro.html` et son empreinte
-`GanttPro.html.sha256`. Le numéro de version figure dans le titre de l'onglet et dans l'aide (« ? »).
+[release GitHub](https://github.com/SimonBelCou/OpenPilojet/releases) avec deux fichiers : `OpenPilojet.html` et son empreinte
+`OpenPilojet.html.sha256`. Le numéro de version figure dans le titre de l'onglet et dans l'aide (« ? »).
 
 Vérifier qu'un fichier téléchargé n'a pas été altéré (les deux fichiers dans le même dossier) :
 
 ```bash
-sha256sum -c GanttPro.html.sha256
+sha256sum -c OpenPilojet.html.sha256
 ```
 
-Sous Windows (PowerShell), comparer `Get-FileHash GanttPro.html -Algorithm SHA256` à la valeur du fichier `.sha256`.
+Sous Windows (PowerShell), comparer `Get-FileHash OpenPilojet.html -Algorithm SHA256` à la valeur du fichier `.sha256`.
 Un projet enregistré par une version plus récente peut ne pas s'ouvrir dans une version plus ancienne : un format de
 fichier plus récent est refusé avec la version requise.
 
@@ -78,7 +80,7 @@ fichier plus récent est refusé avec la version requise.
 
 ## 🔒 Sécurité
 
-Le principal risque est un fichier de projet malveillant. GanttPro contrôle chaque fichier champ par champ avant de l'ouvrir,
+Le principal risque est un fichier de projet malveillant. OpenPilojet contrôle chaque fichier champ par champ avant de l'ouvrir,
 n'insère jamais de texte comme du code et applique une `Content-Security-Policy` stricte, sans `'unsafe-inline'`, qui
 interdit tout script non prévu et toute requête réseau. Détails et signalement d'une faille : [SECURITY.md](SECURITY.md).
 
@@ -105,17 +107,17 @@ Un défaut d'accessibilité ? Ouvrez une issue.
 ## 📁 Structure du projet
 
 ```text
-GanttPro.html             ← Application livrée (assemblée par tools/build.py, ne pas modifier à la main)
+OpenPilojet.html             ← Application livrée (assemblée par tools/build.py, ne pas modifier à la main)
 src/                      ← Sources : js/core (moteur), js/ui (interface), styles, index.html
-tools/build.py            ← Assemble GanttPro.html, calcule la CSP, refuse les constructions dangereuses
+tools/build.py            ← Assemble OpenPilojet.html, calcule la CSP, refuse les constructions dangereuses
 tools/version.py          ← Concordance VERSION / CHANGELOG, notes de publication, contrôle d'étiquette
 tools/dependances.mjs     ← Dépendances entre fonctions : commentaires « Appelle / Appelée par » et graphe (contrôlé en CI)
 tools/captures.py         ← Refait les captures d'écran de docs/img/ sur un projet fictif
-tools/recette_webkit.py   ← Ouvre GanttPro dans une fenêtre WebKit pour faire la recette « Safari » sans Mac ni iPad
+tools/recette_webkit.py   ← Ouvre OpenPilojet dans une fenêtre WebKit pour faire la recette « Safari » sans Mac ni iPad
 tests/                    ← core/ (node --test, scénarios de recette) et tests de bout en bout (Chromium, Firefox, WebKit)
 docs/                     ← Guide utilisateur, guide « IA » (prompts pour créer ou modifier un projet JSON), recette manuelle, plan d'audit RGAA, veille sécurité, captures d'écran
 .github/workflows/ci.yml  ← CI : build à jour, syntaxe, tests, accessibilité, gitleaks
-CLAUDE.md                 ← Règles de développement (texte générique, puis spécificités de GanttPro au §13)
+CLAUDE.md                 ← Règles de développement (texte générique, puis spécificités d'OpenPilojet au §13)
 .claude/                  ← Règles et agents « numérique responsable » de l'INR (eco-check, accessibilite-check), importés par CLAUDE.md §13.10
 Specs_fonctionnelles.md   ← Spécifications : exigences, règles de gestion, recette R-xx, arbitrages (source unique)
 Architecture.md           ← Contexte, briques, flux, modules (schémas Mermaid)
@@ -128,7 +130,7 @@ THIRD_PARTY_LICENSES.md   ← Licences des polices intégrées (SIL OFL 1.1)
 ## 🧪 Développement
 
 ```bash
-python3 tools/build.py                       # assemble GanttPro.html depuis src/
+python3 tools/build.py                       # assemble OpenPilojet.html depuis src/
 python3 tests/test_build.py                  # fichier assemblé identique sous Windows et Linux
 node --test tests/core/*.test.mjs            # moteur et scénarios chiffrés (sans dépendance)
 pip install -r requirements-dev.txt && python3 -m playwright install chromium firefox webkit

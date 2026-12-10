@@ -11,7 +11,7 @@
  *   act  action métier (liste ACTS)       code clé du catalogue des traductions (préfixes CODE_PREFIXES)
  *   cmp  composant d'origine (liste CMPS) res  'refused' (refus attendu) | 'failed' (échec imprévu)
  *   sid  identifiant de corrélation, tiré au hasard à chaque chargement (8 chiffres hexadécimaux)
- *   ver  version de GanttPro              err  type de l'exception (liste ERRS), facultatif
+ *   ver  version d’OpenPilojet              err  type de l'exception (liste ERRS), facultatif
  *   at   « fonction:ligne » du premier cadre de la pile, facultatif
  * Une ligne relue (stockage) est une donnée NON FIABLE : elle repasse par check() champ par champ.
  *
@@ -180,7 +180,7 @@ const ErrLog = (() => {
    * Appelée par : Journal.exportFile()
    */
   function toJsonl(lines, { ver, lang, now }) {
-    const head = { app: 'GanttPro', ver: VER_RE.test(ver) ? ver : '0.0.0', lang: lang === 'en' ? 'en' : 'fr', exported: new Date(now).toISOString(), lines: lines.length };
+    const head = { app: 'OpenPilojet', ver: VER_RE.test(ver) ? ver : '0.0.0', lang: lang === 'en' ? 'en' : 'fr', exported: new Date(now).toISOString(), lines: lines.length };
     return [head, ...lines].map(l => JSON.stringify(l)).join('\n') + '\n';
   }
 

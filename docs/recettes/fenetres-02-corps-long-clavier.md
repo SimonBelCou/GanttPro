@@ -5,7 +5,7 @@ rejoindre avec Tab et le faire défiler au clavier, même s'il ne contient aucun
 **Fichier à ouvrir** : `tests/fixtures/refus-boucle-longue.json`, par « Fichier ▾ », puis « Importer » (il est refusé : c'est voulu).
 **Durée** : 6 minutes
 
-- [ ] 1. Ouvrez GanttPro, puis zoomez le navigateur à 400 % (Ctrl + « + » plusieurs fois). → Attendu : la page s'affiche en très grand.
+- [ ] 1. Ouvrez OpenPilojet, puis zoomez le navigateur à 400 % (Ctrl + « + » plusieurs fois). → Attendu : la page s'affiche en très grand.
 - [ ] 2. Importez `refus-boucle-longue.json`. → Attendu : une fenêtre de refus s'ouvre ; elle parle d'une « Boucle de dépendances » suivie d'une longue suite « T… → T… », et son texte est coupé par une barre de défilement ; le focus est sur le bouton **Valider**.
 - [ ] 3. Appuyez sur **Maj + Tab**. → Attendu : le focus passe sur le texte du message (contour de focus visible autour du texte).
 - [ ] 4. Appuyez plusieurs fois sur **Flèche bas**, puis sur **Fin**. → Attendu : le texte défile jusqu'à la fin de la suite ; le titre et la croix restent en haut, **Valider** reste en bas.

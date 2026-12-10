@@ -293,7 +293,7 @@ const Exchange = (() => {
       resources: resources.map(r => ({ name: r.name, capacity: r.capacity })),
       categories: [], baselines: [],
     };
-    // Baseline n° 0 → une baseline GanttPro (les suivantes sont ignorées, EF-95).
+    // Baseline n° 0 → une baseline OpenPilojet (les suivantes sont ignorées, EF-95).
     const blTasks = tasks.filter(x => x.baseline);
     if (blTasks.length) {
       raw.baselines.push({ name: t('msp.baseline'), color: '#f0b429', createdAt: Date.now(), projectStart: raw.projectStart, shownOnGantt: true, shownOnScurve: true,

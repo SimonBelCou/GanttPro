@@ -2,7 +2,7 @@
 #
 # Déclenchée par une étiquette « vX.Y.Z » : poussée à la main, ou posée par le workflow etiquette.yml qui appelle ce
 # workflow (une étiquette poussée avec GITHUB_TOKEN ne déclenche pas d'autre workflow, d'où l'appel explicite).
-# Reconstruit GanttPro.html avec tools/build.py, vérifie qu'il est identique au fichier commité, joint GanttPro.html et
+# Reconstruit OpenPilojet.html avec tools/build.py, vérifie qu'il est identique au fichier commité, joint OpenPilojet.html et
 # son empreinte SHA-256, et prend les notes dans la section « ## [X.Y.Z] - AAAA-MM-JJ » de CHANGELOG.md.
 #
 # Sécurité : permissions nulles par défaut, « contents: write » seulement pour le job de publication ; actions épinglées
@@ -58,11 +58,11 @@ jobs:
 
       - name: Empreinte et notes de publication
         run: |
-          sha256sum GanttPro.html > GanttPro.html.sha256
-          cat GanttPro.html.sha256
+          sha256sum OpenPilojet.html > OpenPilojet.html.sha256
+          cat OpenPilojet.html.sha256
           python3 tools/version.py notes "${TAG#v}" > notes.md
 
       - name: Création de la release GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" GanttPro.html GanttPro.html.sha256 --verify-tag --title "GanttPro ${TAG#v}" --notes-file notes.md
+        run: gh release create "$TAG" OpenPilojet.html OpenPilojet.html.sha256 --verify-tag --title "OpenPilojet ${TAG#v}" --notes-file notes.md

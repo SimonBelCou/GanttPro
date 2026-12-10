@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recette complète de GanttPro v3 : scénarios de la section 9 qui se vérifient dans l'interface et
+"""Recette complète d’OpenPilojet v3 : scénarios de la section 9 qui se vérifient dans l'interface et
 qui ne sont pas déjà couverts par test_v3.py / test_v3_espace.py, temps de réponse (EX-15, EX-25),
 petits écrans (EX-04) et corrections issues du contrôle de conformité.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = Path(os.environ.get('GANTT_HTML', ROOT / 'GanttPro.html'))
+HTML = Path(os.environ.get('GANTT_HTML', ROOT / 'OpenPilojet.html'))
 AXE = Path(os.environ.get('AXE_JS', ROOT / 'node_modules' / 'axe-core' / 'axe.min.js'))
 results = []
 # Les objectifs EX-15 / EX-25 valent « sur un ordinateur de bureau courant » ; un serveur d'intégration
@@ -441,6 +441,8 @@ def main():
         check('EF-155 : 1280 × 720, légende chargée en bas de la fenêtre, page sans défilement', abs(g['bottom'] - g['vh']) <= 1 and g['page'] <= 1, g)
         check('EF-155 / EF-157 : la légende longue défile dans sa zone, atteignable au clavier', g['inner'] and g['tab'] == 0, g)
         check('EF-157 : sans plafond automatique, la légende prend la place libre et le planning garde 200 px', 199 <= g['ph'] <= 202 and g['leg'] > 144, g)
+        haut = p4.evaluate("document.querySelector('header.topbar .tbar').offsetHeight")
+        check('EF-156 : 1280 px, la barre du projet tient sur une ligne malgré le nom OpenPilojet', haut < 50, haut)
         # EF-157 : la barre rend la place au Gantt ; la légende garde une ligne, défile et reste atteignable.
         bx = p4.locator('#legend-splitter').bounding_box(); x = bx['x'] + 300; y = bx['y'] + bx['height'] / 2
         p4.mouse.move(x, y); p4.mouse.down(); p4.mouse.move(x, y + 120, steps=5); p4.mouse.up(); p4.wait_for_timeout(50)

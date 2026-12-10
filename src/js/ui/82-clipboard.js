@@ -24,7 +24,7 @@ function clipboardTsv(ids) {
 }
 
 /**
- * Colle des tâches copiées dans GanttPro, avec de nouveaux identifiants.
+ * Colle des tâches copiées dans OpenPilojet, avec de nouveaux identifiants.
  * Appelle : 16 fonctions
  * Appelée par : initClipboard()
  */

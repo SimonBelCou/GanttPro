@@ -1,4 +1,4 @@
-# Outils Python de développement de GanttPro (tests de bout en bout), non livrés dans GanttPro.html.
+# Outils Python de développement d’OpenPilojet (tests de bout en bout), non livrés dans OpenPilojet.html.
 # Versions exactes, dépendance indirecte comprise (Playwright 1.65.3 ne requiert que greenlet) ; contrôlées en CI par
 # « pip-audit -r requirements-dev.txt --strict ».
 # Installer : pip install -r requirements-dev.txt   puis   python3 -m playwright install chromium firefox webkit

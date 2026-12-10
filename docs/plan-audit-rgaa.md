@@ -1,8 +1,8 @@
-# Plan d'audit RGAA 4.1 de GanttPro
+# Plan d'audit RGAA 4.1 d'OpenPilojet
 
 Plan de l'audit d'accessibilité demandé par l'exigence **EX-05** et l'écart **C.2 n° 4** de
 `Specs_fonctionnelles.md`. Ce document **prépare** l'audit : il ne le réalise pas. Aucun critère n'y est évalué, et
-GanttPro **ne peut afficher aucune mention de conformité** tant que l'audit et les essais avec des technologies
+OpenPilojet **ne peut afficher aucune mention de conformité** tant que l'audit et les essais avec des technologies
 d'assistance n'ont pas eu lieu (EX-05).
 
 - **Version du référentiel** : RGAA 4.1 (106 critères, 13 thématiques), qui reprend les WCAG 2.1 niveaux A et AA.
@@ -33,7 +33,7 @@ d'assistance n'ont pas eu lieu (EX-05).
 
 ## 2. Périmètre et échantillon
 
-**Périmètre.** L'application `GanttPro.html` ouverte dans un navigateur, en **français puis en anglais** (la langue
+**Périmètre.** L'application `OpenPilojet.html` ouverte dans un navigateur, en **français puis en anglais** (la langue
 change l'attribut `lang`, EF-103), thèmes **clair et sombre**, avec et sans montants masqués. Hors périmètre :
 les documents `docs/*.md` (le guide utilisateur est un fichier Markdown du dépôt, pas une page de l'application ;
 à auditer séparément s'il est publié sous forme de page web) et les fichiers exportés (tableur, MS Project, JSON ;
@@ -133,7 +133,7 @@ rapport d'état ; exporter en tableur. Recrutement, accord de participation et r
 donnée personnelle des participants n'entre dans le dépôt (CLAUDE.md §3), la restitution se fait par rôle
 (« participant 1, lecteur d'écran »).
 
-## 5. Points de vigilance propres à GanttPro
+## 5. Points de vigilance propres à OpenPilojet
 
 ### 5.1 Le diagramme de Gantt et son équivalent textuel
 
@@ -203,7 +203,7 @@ tableur de même structure. Il commence par l'en-tête de contexte, puis la gril
 | Champ | Valeur |
 | --- | --- |
 | Date de l'audit | `<AAAA-MM-JJ>` |
-| Version de GanttPro et empreinte du fichier | `<3.x.y>` / `<SHA-256 de GanttPro.html>` |
+| Version d'OpenPilojet et empreinte du fichier | `<3.x.y>` / `<SHA-256 d'OpenPilojet.html>` |
 | Référentiel | RGAA 4.1 |
 | Navigateurs et versions | `<Chromium n>`, `<Firefox n>`, `<Safari n si disponible>` |
 | Lecteurs d'écran et versions | `<NVDA n + Firefox n>`, `<NVDA n + Chrome n>`, `<VoiceOver n + Safari n>` |
@@ -230,7 +230,7 @@ La déclaration est déjà annoncée par EF-57 (fenêtre Aide) ; son état actue
 l'audit, elle suit la structure du modèle officiel (obligation des services publics, reprise ici par bonne pratique)
 et vit dans la fenêtre d'aide (FR et EN) et dans `README.md` ; une seule source, l'autre renvoie à elle (CLAUDE.md §8).
 
-1. **Identité** : GanttPro, éditeur de diagramme de Gantt autonome, adresse du dépôt.
+1. **Identité** : OpenPilojet, éditeur de diagramme de Gantt autonome, adresse du dépôt.
 2. **État de conformité** : *totalement*, *partiellement* ou *non conforme* au RGAA 4.1, avec le taux (§6) et la date.
 3. **Résultats des tests** : nombre de critères conformes, non conformes, non applicables ; navigateurs et lecteurs
    d'écran utilisés ; date et rôle de l'auditeur (jamais un nom).

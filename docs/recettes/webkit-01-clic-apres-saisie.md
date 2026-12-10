@@ -2,7 +2,7 @@
 
 **Ce qui change** : sous Safari, le premier clic sur un bouton de la barre d'outils, juste après avoir modifié la date « Début projet », n'était pas pris en compte. Il l'est maintenant.
 **Fichier à ouvrir** : `tests/fixtures/projet-atlas-budget.json`, **dans Safari (Mac ou iPad)**.
-**Sans Safari** : lancez `python tools/recette_webkit.py` depuis le dossier du dépôt. Une fenêtre WebKit (le moteur de Safari, version de test de Playwright) s'ouvre sur GanttPro. Elle n'a pas de sélecteur de fichiers : à l'étape 1, cliquez « Importer » et le script fournit lui-même le fichier d'essai. Notez « WebKit Playwright » dans « Validé par ». Dernier recours : votre navigateur habituel, qui vérifie seulement que rien n'a changé.
+**Sans Safari** : lancez `python tools/recette_webkit.py` depuis le dossier du dépôt. Une fenêtre WebKit (le moteur de Safari, version de test de Playwright) s'ouvre sur OpenPilojet. Elle n'a pas de sélecteur de fichiers : à l'étape 1, cliquez « Importer » et le script fournit lui-même le fichier d'essai. Notez « WebKit Playwright » dans « Validé par ». Dernier recours : votre navigateur habituel, qui vérifie seulement que rien n'a changé.
 **Durée** : 5 minutes
 
 - [ ] 1. Importez le fichier indiqué ci-dessus. → Attendu : « Début projet » affiche le 7 septembre 2026 et un bouton « Thème : clair » est visible. Si le bouton affiche un autre thème, cliquez-le jusqu'à « Thème : clair ».

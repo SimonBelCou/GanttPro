@@ -7,7 +7,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', 'src/', 'GanttPro.html'] },
+  { ignores: ['node_modules/', 'src/', 'OpenPilojet.html'] },
   js.configs.recommended,
   {
     files: ['**/*.mjs'],

@@ -44,9 +44,9 @@ test('versionnement (V3, V5, V6) : formats 3 et 2.3 lus, format 5 refusé avec l
   I18n.setLang('fr');
   // Version majeure requise = majeure de cette version + écart de format (un format de plus = une majeure de plus, EX-42).
   const need = `${Number(Model.APP_VERSION.split('.')[0]) + 5 - Model.FORMAT}.0.0`;
-  assert.ok(I18n.error(e).includes(`format 5 : GanttPro ${need} ou ultérieur`), I18n.error(e));
+  assert.ok(I18n.error(e).includes(`format 5 : OpenPilojet ${need} ou ultérieur`), I18n.error(e));
   I18n.setLang('en');
-  assert.ok(I18n.error(e).includes(`format 5: GanttPro ${need} or later`), I18n.error(e));
+  assert.ok(I18n.error(e).includes(`format 5: OpenPilojet ${need} or later`), I18n.error(e));
   I18n.setLang('fr');
   // « app » est informatif : n'importe quelle valeur est acceptée sans être comptée comme inconnue, puis réécrite.
   const r = imp({ format: 4, app: '<script>99</script>', tasks: [task('A')] });
@@ -258,7 +258,7 @@ test('guide IA : l\'exemple de fichier est accepté sans champ ignoré ni ressou
   assert.doesNotThrow(() => Schedule.compute(r.project));
 });
 
-test('guide IA : le format demandé est celui qu\'écrit GanttPro', () => {
+test('guide IA : le format demandé est celui qu\'écrit OpenPilojet', () => {
   const asked = [...guideIA.matchAll(/"format": (\d+)/g)].map(x => Number(x[1]));
   assert.ok(asked.length >= 2, 'règle et exemple attendus');
   assert.deepEqual(asked, asked.map(() => Model.FORMAT));

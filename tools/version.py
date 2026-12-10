@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Versionnement de GanttPro : concordance VERSION / CHANGELOG, notes de publication, contrôle d'une étiquette.
+"""Versionnement d’OpenPilojet : concordance VERSION / CHANGELOG, notes de publication, contrôle d'une étiquette.
 
 Source unique du numéro : le fichier VERSION à la racine (X.Y.Z, SemVer : majeur = format de fichier incompatible,
 mineur = fonctionnalité, correctif = correction ; décisions V1 à V9 du 3 novembre 2026, Specs_fonctionnelles.md,

@@ -1,4 +1,4 @@
-# Architecture de GanttPro
+# Architecture d'OpenPilojet
 
 Ce document va du général au détaillé : contexte, fabrication, briques, données, flux, puis modules. Il permet de
 reprendre le projet sans l'historique des conversations. Les exigences fonctionnelles sont dans
@@ -11,7 +11,7 @@ commentaire de chaque fonction (section 6, « Dépendances au niveau des fonctio
 
 ## 1. Contexte
 
-GanttPro est **une application locale** : un seul fichier HTML ouvert dans un navigateur. Il n'y a ni serveur, ni
+OpenPilojet est **une application locale** : un seul fichier HTML ouvert dans un navigateur. Il n'y a ni serveur, ni
 compte, ni base de données, ni appel réseau. Les données de l'utilisateur ne quittent le navigateur que par un export
 qu'il déclenche lui-même.
 
@@ -20,7 +20,7 @@ flowchart LR
   user(["Utilisateur"])
   subgraph poste["Poste de l'utilisateur"]
     browser["Navigateur"]
-    app["GanttPro.html : un seul fichier, aucune dépendance"]
+    app["OpenPilojet.html : un seul fichier, aucune dépendance"]
     files[("Fichiers échangés : projet JSON, Excel, CSV, MS Project XML, image PNG, PDF")]
     storage[("Stockage du navigateur : réglages, bibliothèque, récupération")]
     session[("Mémoire de session : contrat de la page d'accueil")]
@@ -56,7 +56,7 @@ flowchart LR
   core["src/js/core/*.js : moteur sans DOM"]
   ui["src/js/ui/*.js : interface"]
   build["tools/build.py : contrôles, concaténation, empreintes SHA-256"]
-  out["GanttPro.html : un script et un style en ligne, CSP par empreinte"]
+  out["OpenPilojet.html : un script et un style en ligne, CSP par empreinte"]
   tests["tests/core (node --test) et tests/*.py (Playwright, axe-core)"]
   ci["CI GitHub Actions : build --check, lint, audits, tests, gitleaks, CodeQL"]
   tpl --> build
@@ -67,7 +67,7 @@ flowchart LR
   build --> out
   out --> tests --> ci
   out --> ci
-  rel["etiquette.yml (à la main) puis release.yml : release GitHub, GanttPro.html et .sha256"]
+  rel["etiquette.yml (à la main) puis release.yml : release GitHub, OpenPilojet.html et .sha256"]
   ci --> rel
 ```
 
@@ -168,7 +168,7 @@ sequenceDiagram
   participant R as 50-render.js
   U->>F: choisit un fichier
   F->>F: refuse au-delà de 20 Mo puis de la taille maximale du format
-  alt projet GanttPro (JSON)
+  alt projet OpenPilojet (JSON)
     F->>M: parseFile(texte)
     opt fichier protégé par mot de passe
       F->>S: decrypt(enveloppe, mot de passe)
@@ -354,7 +354,7 @@ Défense en profondeur : aucune mesure n'est le seul rempart.
 | Couche | Mesure | Où |
 |---|---|---|
 | Construction | Motifs interdits refusés au build | `tools/build.py` |
-| Contenu | CSP par empreinte, `connect-src 'none'` | `GanttPro.html` (généré) |
+| Contenu | CSP par empreinte, `connect-src 'none'` | `OpenPilojet.html` (généré) |
 | Entrée | Liste blanche de champs, types, longueurs, identifiants ; fichier refusé en entier | `Model.sanitize`, `Model.parseFile` |
 | Formats | ZIP et XML bornés, formules neutralisées | `Zip`, `Xml`, `Csv`, `Xlsx` |
 | Affichage | `textContent` seul, jamais `innerHTML`, couleurs filtrées | `00-dom.js` |

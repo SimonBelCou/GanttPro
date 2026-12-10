@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Dépendances entre fonctions de GanttPro (CLAUDE.md §6, annexe C.1 de Specs_fonctionnelles.md).
+/* Dépendances entre fonctions d’OpenPilojet (CLAUDE.md §6, annexe C.1 de Specs_fonctionnelles.md).
  *
  * Rôle : analyser les sources de `src/js/` avec un vrai analyseur JavaScript (acorn), calculer pour chaque fonction
  * ce qu'elle appelle et par qui elle est appelée, puis
@@ -14,7 +14,7 @@
  * Entrées : fichiers `src/js/core/*.js` puis `src/js/ui/*.js` (ordre alphabétique, comme le build : tous les fichiers
  * partagent une seule portée) et `Architecture.md`. Sortie : ces mêmes fichiers, modifiés seulement dans leurs
  * commentaires ; le code n'est jamais touché (vérifié par comparaison des lexèmes lors du rétrofit).
- * Dépendance de développement : acorn (épinglée par package-lock.json, `npm ci`), non livrée dans GanttPro.html.
+ * Dépendance de développement : acorn (épinglée par package-lock.json, `npm ci`), non livrée dans OpenPilojet.html.
  *
  * Ce qui compte comme « appel » : un appel direct, et aussi une fonction transmise en rappel (`liste.map(f)`,
  * `addEventListener('click', f)`) : la dépendance existe dans les deux cas.

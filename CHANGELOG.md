@@ -10,6 +10,17 @@ fonctionnalité, correctif = correction. Le numéro vient du fichier `VERSION` ;
 
 ## Non publié
 
+## [1.0.1] - 2026-12-10
+
+### Nouveau nom : OpenPilojet
+- **GanttPro s'appelle désormais OpenPilojet** : l'ancien nom est celui d'un logiciel commercial du même domaine. Le
+  fichier à ouvrir devient `OpenPilojet.html`.
+- **Rien à refaire** : les projets enregistrés par la 1.0.0 s'ouvrent comme avant. Les réglages, la bibliothèque et la
+  sauvegarde automatique gardés par le navigateur sont conservés, car leurs clés (`ganttpro.…`) ne changent pas.
+- Le bouton du nom de projet, en haut, est un peu plus court (13,75 rem au lieu de 18) : avec le nouveau nom, la barre
+  passait sur deux lignes vers 1280 px de large. Test dans `tests/test_v3_recette.py`.
+- Le journal d'erreurs exporté s'appelle `openpilojet_journal_AAAAMMJJ.jsonl`.
+
 ### Ménage
 - `docs/reprise-budget.md` supprimé : note de reprise d'un chantier terminé ; ses décisions et idées gardées sont dans
   Specs A.8 (ligne 19) et C.1. Sept textes inutilisés retirés de l'interface.

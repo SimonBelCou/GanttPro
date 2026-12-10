@@ -116,7 +116,7 @@ def main():
             pg.locator('dialog[open]').last.locator('button:has-text("Exporter le journal")').click()
         name = dl.value.suggested_filename
         rows = [json.loads(r) for r in Path(dl.value.path()).read_text(encoding='utf-8').splitlines()]
-        check('export : ganttpro_journal_20261103.jsonl', name == 'ganttpro_journal_20261103.jsonl', name)
+        check('export : openpilojet_journal_20261103.jsonl', name == 'openpilojet_journal_20261103.jsonl', name)
         check('export : en-tête version et langue, rien sur le navigateur', set(rows[0]) == {'app', 'ver', 'lang', 'exported', 'lines'} and rows[0]['lang'] == 'fr', rows[0])
         check('export : trois lignes, champs de la liste fermée', len(rows) == 4 and all(set(r) <= {'ts', 'lvl', 'act', 'code', 'cmp', 'res', 'sid', 'ver', 'err', 'at'} for r in rows[1:]), rows)
         check('export : identifiant de corrélation commun à la session', len({r['sid'] for r in rows[1:]}) == 1)

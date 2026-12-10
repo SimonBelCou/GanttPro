@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "v$VERSION_SAISIE" -m "GanttPro $VERSION_SAISIE"
+          git tag -a "v$VERSION_SAISIE" -m "OpenPilojet $VERSION_SAISIE"
           git push origin "refs/tags/v$VERSION_SAISIE"
           echo "tag=v$VERSION_SAISIE" >> "$GITHUB_OUTPUT"
 
