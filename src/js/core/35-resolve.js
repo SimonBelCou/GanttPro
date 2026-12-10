@@ -20,6 +20,7 @@ const Resolve = (() => {
   const SEARCH_DAYS = 520; // environ deux ans ouvrés de recherche pour une date libre
 
   /**
+   * Copie profonde d'un projet (données JSON seulement), pour simuler sans toucher à l'original.
    * Appelle : aucune
    * Appelée par : Resolve.simulate()
    */
@@ -61,6 +62,9 @@ const Resolve = (() => {
   }
 
   /**
+   * Essaie une modification sur une copie du projet et mesure son effet : conflits restants, fin, décalage de la fin
+   * en jours ouvrés (positif = plus tard). Renvoie null si le planning obtenu est impossible à calculer (boucle, par
+   * exemple).
    * Appelle : Resolve.copy(), Schedule.compute()
    * Appelée par : Resolve.suggest()
    */

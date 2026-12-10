@@ -14,6 +14,7 @@ const Budget = (() => {
   const COMPACT_FROM = 100000000; // 1 000 000,00 en centimes (RG-43)
 
   /**
+   * Montant en centimes utilisable dans un calcul : toute valeur absente, négative ou non entière compte pour 0.
    * Appelle : aucune
    * Appelée par : (initialisation de Evm), Budget.amounts(), Budget.baselineBac(), Budget.byCategory(),
    *   Budget.costCurve(), Budget.hasAmounts(), Budget.toInput(), Budget.totals(), Evm
@@ -57,6 +58,7 @@ const Budget = (() => {
   }
 
   /**
+   * Groupe un entier par milliers : espace fine insécable en français, virgule en anglais.
    * Appelle : aucune
    * Appelée par : Budget.format()
    */

@@ -12,17 +12,20 @@
 const Secure = (() => {
   const ITER = 600000, MAX_ITER = 5000000, MIN_PASSWORD = 12;
   /**
+   * Octets → texte base64, par morceaux pour ne pas dépasser le nombre d'arguments permis.
    * Appelle : aucune
    * Appelée par : Secure.encrypt()
    */
   const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
   /**
+   * Texte base64 → octets ; lève une erreur si le texte est invalide.
    * Appelle : aucune
    * Appelée par : Secure.decrypt()
    */
   const unb64 = str => { const s = atob(str); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
 
   /**
+   * Clé AES-GCM de 256 bits dérivée du mot de passe par PBKDF2-SHA-256, limitée à un usage (chiffrer ou déchiffrer).
    * Appelle : aucune
    * Appelée par : Secure.decrypt(), Secure.encrypt()
    */

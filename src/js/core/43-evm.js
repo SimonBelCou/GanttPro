@@ -28,6 +28,8 @@ const Evm = (() => {
    */
   const FAST = 2 ** 52; // en dessous, numérateur et dénominateur sont des entiers exacts, quotient et reste aussi
   /**
+   * a × k ÷ b arrondi à l'entier le plus proche, en calcul exact sur des entiers ; null si le résultat dépasse
+   * l'entier sûr.
    * Appelle : aucune
    * Appelée par : Evm.compute(), Evm.ratio(), Rates.costOf()
    */
@@ -65,11 +67,13 @@ const Evm = (() => {
   }
 
   /**
+   * Indice (CPI ou SPI) non calculable, avec la raison à afficher : jamais remplacé par 0.
    * Appelle : aucune
    * Appelée par : Evm.compute()
    */
   const none = reason => ({ value: null, hundredths: null, light: 'none', reason });
   /**
+   * Indice num ÷ den, aussi en centièmes plafonnés à ratioMax, avec la couleur de son voyant. den doit être positif.
    * Appelle : Evm.divRound(), Evm.lightOf()
    * Appelée par : Evm.compute()
    */
@@ -79,11 +83,13 @@ const Evm = (() => {
     return { value: num / den, hundredths, light: lightOf(hundredths, project), reason: null };
   }
   /**
+   * Estimation à l'achèvement calculable : son montant et son écart au budget (positif = économie).
    * Appelle : aucune
    * Appelée par : Evm.compute()
    */
   const amount = (cents, bac) => ({ cents, vac: bac - cents, reason: null });
   /**
+   * Estimation à l'achèvement non calculable, avec la raison à afficher.
    * Appelle : aucune
    * Appelée par : Evm.compute()
    */

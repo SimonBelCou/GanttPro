@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rQKVHrWUINIDTqzatU/Fepmb/FqfTYi31s5XdLx1SvM='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qhRoWGBTMOVTcUG79314jg1dl+cVhSHH0yDmYfJOcFg='; style-src 'sha256-acpZhgf5D6+1XsrZV6GULXmsRJVwJme0JWE3/uvQY8c='; font-src data:; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f4e79%27/%3E%3Crect x=%274%27 y=%277%27 width=%2712%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%279%27 y=%2714%27 width=%2715%27 height=%275%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2721%27 width=%2714%27 height=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
@@ -846,6 +846,8 @@ const Dates = (() => {
   }
 
   /**
+   * Numéro de jour (jours depuis le 1er janvier 1970, en UTC) d'une date. m va de 1 à 12 ; un mois 13 passe à
+   * l'année suivante.
    * Appelle : aucune
    * Appelée par : (initialisation de Dates), action « calMonth », Calendar.easter(), Calendar.holidaysGB(),
    *   Calendar.holidaysOf(), Calendar.holidaysUS(), Calendar.nthWeekday(), Dates, Dates.monthEnd(),
@@ -854,6 +856,7 @@ const Dates = (() => {
   function fromYMD(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
 
   /**
+   * Numéro de jour → texte « AAAA-MM-JJ », le format des dates dans les fichiers.
    * Appelle : aucune
    * Appelée par : 18 fonctions (usage général)
    */
@@ -891,16 +894,19 @@ const Dates = (() => {
   }
 
   /**
+   * Numéro de jour du lundi de la semaine qui contient dn.
    * Appelle : Dates.weekday()
    * Appelée par : buildPrintGantt(), calPreview(), ganttPng(), gridRange(), Metrics.periods()
    */
   function mondayOf(dn) { return dn - weekday(dn); }
   /**
+   * Numéro de jour du premier jour du mois qui contient dn.
    * Appelle : Dates.fromYMD(), Dates.ymd()
    * Appelée par : action « calAdd », calendarWindow(), Metrics.periods()
    */
   function monthStart(dn) { const { y, m } = ymd(dn); return fromYMD(y, m, 1); }
   /**
+   * Numéro de jour du dernier jour du mois qui contient dn.
    * Appelle : Dates.fromYMD(), Dates.ymd()
    * Appelée par : calPreview(), Metrics.periods()
    */
@@ -1189,16 +1195,19 @@ const Calendar = (() => {
  */
 const Schedule = (() => {
   /**
+   * L'élément est-il un jalon (durée nulle) ?
    * Appelle : aucune
    * Appelée par : Schedule.compute(), Schedule.durOf()
    */
   const isMilestone = t => t.type === 'milestone';
   /**
+   * L'élément est-il une récapitulative (dates déduites de ses enfants) ?
    * Appelle : aucune
    * Appelée par : Schedule.compute(), Schedule.lateStartsWithoutLeveling()
    */
   const isSummary = t => t.type === 'summary';
   /**
+   * Durée en jours ouvrés, 0 pour un jalon quelle que soit la durée enregistrée.
    * Appelle : Schedule.isMilestone()
    * Appelée par : Schedule.compute(), Schedule.spanOf()
    */
@@ -1213,6 +1222,9 @@ const Schedule = (() => {
   const MODES = Object.freeze(['level', 'smooth', 'off']);
 
   /**
+   * Calcule tout le planning d'un projet : dates, marges, chemin critique, surcharges et avertissements. Ne modifie
+   * pas le projet. opts.mode force le traitement des surcharges (« level », « smooth » ou « off ») ; à défaut, celui
+   * du projet.
    * Appelle : Calendar.create(), Dates.parse(), Schedule.durOf(), Schedule.isMilestone(), Schedule.isSummary(),
    *   Schedule.lateStartsWithoutLeveling(), Schedule.spanOf()
    * Appelée par : 14 fonctions (usage général)
@@ -1510,6 +1522,7 @@ const Metrics = (() => {
   }
 
   /**
+   * L'élément compte-t-il dans l'avancement global ? Oui pour une tâche, non pour un jalon ou une récapitulative.
    * Appelle : aucune
    * Appelée par : Metrics.globalProgress(), Metrics.plannedToDate(), Metrics.sCurve()
    */
@@ -1707,6 +1720,7 @@ const Resolve = (() => {
   const SEARCH_DAYS = 520; // environ deux ans ouvrés de recherche pour une date libre
 
   /**
+   * Copie profonde d'un projet (données JSON seulement), pour simuler sans toucher à l'original.
    * Appelle : aucune
    * Appelée par : Resolve.simulate()
    */
@@ -1748,6 +1762,9 @@ const Resolve = (() => {
   }
 
   /**
+   * Essaie une modification sur une copie du projet et mesure son effet : conflits restants, fin, décalage de la fin
+   * en jours ouvrés (positif = plus tard). Renvoie null si le planning obtenu est impossible à calculer (boucle, par
+   * exemple).
    * Appelle : Resolve.copy(), Schedule.compute()
    * Appelée par : Resolve.suggest()
    */
@@ -1883,6 +1900,7 @@ const Model = (() => {
     constructor(key, params = {}) { super(key); this.key = key; this.params = params; }
   }
   /**
+   * Refuse le fichier : lève une erreur Invalid, traduite par I18n.error() à partir de la clé et des paramètres.
    * Appelle : aucune
    * Appelée par : Model.parseFile(), Model.ranges(), Model.rateLines(), Model.reader(), Model.sanitize(),
    *   Model.sanitizeCalendar()
@@ -1890,17 +1908,20 @@ const Model = (() => {
   const fail = (key, params) => { throw new Invalid(key, params); };
 
   /**
+   * Objet simple ? Écarte null et les tableaux, que typeof confond avec les objets.
    * Appelle : aucune
    * Appelée par : Model.parseFile(), Model.ranges(), Model.rateLines(), Model.reader(), Model.sanitize(),
    *   Model.sanitizeCalendar(), Model.stripAmounts()
    */
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   /**
+   * La clé est-elle propre à l'objet ? Sûr même si un fichier redéfinit « hasOwnProperty ».
    * Appelle : aucune
    * Appelée par : Model.reader(), Model.sanitize()
    */
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   /**
+   * Texte en minuscules, pour comparer des noms sans tenir compte de la casse.
    * Appelle : aucune
    * Appelée par : Model.sanitize()
    */
@@ -1997,6 +2018,8 @@ const Model = (() => {
   }
 
   /**
+   * Contrôle une liste de périodes {start, end, label} d'un fichier. Refuse une fin avant le début et, si maxDays
+   * est donné, un total de jours trop grand (déni de service).
    * Appelle : Dates.parse(), Model.fail(), Model.isObj(), Model.reader()
    * Appelée par : Model.sanitize(), Model.sanitizeCalendar()
    */
@@ -2015,6 +2038,8 @@ const Model = (() => {
   }
 
   /**
+   * Contrôle le calendrier d'un fichier ; absent, il vaut lundi à vendredi avec les jours fériés français. Refuse un
+   * calendrier sans aucun jour travaillé.
    * Appelle : Dates.parse(), Dates.toISO(), Model.fail(), Model.isObj(), Model.ranges(), Model.reader()
    * Appelée par : Model.checkCalendar(), Model.sanitize()
    */
@@ -2406,11 +2431,13 @@ const Model = (() => {
   }
 
   /**
+   * Nom d'une ressource à partir de son identifiant, vide si elle n'existe pas.
    * Appelle : aucune
    * Appelée par : Model.serialize()
    */
   const resName = (project, id) => (project.resources.find(r => r.id === id) || { name: '' }).name;
   /**
+   * Nom d'un profil de coût à partir de son identifiant, vide s'il n'existe pas.
    * Appelle : aucune
    * Appelée par : Model.serialize()
    */
@@ -2555,6 +2582,7 @@ const Budget = (() => {
   const COMPACT_FROM = 100000000; // 1 000 000,00 en centimes (RG-43)
 
   /**
+   * Montant en centimes utilisable dans un calcul : toute valeur absente, négative ou non entière compte pour 0.
    * Appelle : aucune
    * Appelée par : (initialisation de Evm), Budget.amounts(), Budget.baselineBac(), Budget.byCategory(),
    *   Budget.costCurve(), Budget.hasAmounts(), Budget.toInput(), Budget.totals(), Evm
@@ -2598,6 +2626,7 @@ const Budget = (() => {
   }
 
   /**
+   * Groupe un entier par milliers : espace fine insécable en français, virgule en anglais.
    * Appelle : aucune
    * Appelée par : Budget.format()
    */
@@ -2799,6 +2828,8 @@ const Evm = (() => {
    */
   const FAST = 2 ** 52; // en dessous, numérateur et dénominateur sont des entiers exacts, quotient et reste aussi
   /**
+   * a × k ÷ b arrondi à l'entier le plus proche, en calcul exact sur des entiers ; null si le résultat dépasse
+   * l'entier sûr.
    * Appelle : aucune
    * Appelée par : Evm.compute(), Evm.ratio(), Rates.costOf()
    */
@@ -2836,11 +2867,13 @@ const Evm = (() => {
   }
 
   /**
+   * Indice (CPI ou SPI) non calculable, avec la raison à afficher : jamais remplacé par 0.
    * Appelle : aucune
    * Appelée par : Evm.compute()
    */
   const none = reason => ({ value: null, hundredths: null, light: 'none', reason });
   /**
+   * Indice num ÷ den, aussi en centièmes plafonnés à ratioMax, avec la couleur de son voyant. den doit être positif.
    * Appelle : Evm.divRound(), Evm.lightOf()
    * Appelée par : Evm.compute()
    */
@@ -2850,11 +2883,13 @@ const Evm = (() => {
     return { value: num / den, hundredths, light: lightOf(hundredths, project), reason: null };
   }
   /**
+   * Estimation à l'achèvement calculable : son montant et son écart au budget (positif = économie).
    * Appelle : aucune
    * Appelée par : Evm.compute()
    */
   const amount = (cents, bac) => ({ cents, vac: bac - cents, reason: null });
   /**
+   * Estimation à l'achèvement non calculable, avec la raison à afficher.
    * Appelle : aucune
    * Appelée par : Evm.compute()
    */
@@ -3090,12 +3125,14 @@ const View = (() => {
    */
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   /**
+   * Mots d'une recherche, en minuscules et sans accents.
    * Appelle : View.fold()
    * Appelée par : View.matches(), View.select()
    */
   const words = q => fold(q).split(/\s+/).filter(Boolean);
 
   /**
+   * Texte où chercher une tâche : identifiant, nom, ressources, catégorie, étiquettes et notes.
    * Appelle : View.fold()
    * Appelée par : View.matches()
    */
@@ -3118,6 +3155,7 @@ const View = (() => {
   }
 
   /**
+   * Au moins un critère de filtre est-il posé ?
    * Appelle : aucune
    * Appelée par : renderViewbar(), View.passes(), View.select(), viewActive()
    */
@@ -3236,6 +3274,7 @@ const View = (() => {
  */
 const Rates = (() => {
   /**
+   * Ordre de tri des lignes de taux par date de début.
    * Appelle : aucune
    * Appelée par : Rates.normalize()
    */
@@ -3321,6 +3360,7 @@ const Rates = (() => {
   }
 
   /**
+   * Total de coût vide, point de départ de add().
    * Appelle : aucune
    * Appelée par : Rates.compute(), Rates.ofTask()
    */
@@ -4500,17 +4540,20 @@ const I18n = (() => {
   };
 
   /**
+   * Choisit la langue de l'interface ; une langue inconnue donne le français.
    * Appelle : aucune
    * Appelée par : init(), setLanguage()
    */
   function setLang(l) { lang = CATALOGS[l] ? l : 'fr'; }
   /**
+   * Langue courante : « fr » ou « en ».
    * Appelle : aucune
    * Appelée par : 17 fonctions (usage général)
    */
   function getLang() { return lang; }
 
   /**
+   * Remplace les {paramètres} d'un message ; un paramètre absent reste écrit tel quel.
    * Appelle : aucune
    * Appelée par : I18n.tIn()
    */
@@ -4582,6 +4625,8 @@ const I18n = (() => {
   /** Date numérique complète : « 07/09/2026 » (fr) / « 09/07/2026 » (en), pour les tableaux imprimés. */
   const numDateCache = new Map(); // un grand projet affiche des milliers de fois les mêmes jours (EX-25)
   /**
+   * Date en chiffres : « 07/09/2026 » en français, « 09/07/2026 » en anglais ; short donne l'année sur deux
+   * chiffres. Résultats gardés en mémoire (au plus 20 000), la liste en affichant beaucoup.
    * Appelle : Dates.ymd()
    * Appelée par : buildPrintGantt(), listRow()
    */
@@ -4623,6 +4668,7 @@ const I18n = (() => {
     return '';
   }
   /**
+   * Mois et année du jour dn, pour l'échelle de temps.
    * Appelle : Dates.ymd()
    * Appelée par : buildPrintGantt(), curveTable(), loadChart(), periodLabel(), renderGantt(), sCurveChart()
    */
@@ -4637,6 +4683,7 @@ const I18n = (() => {
     return n < 0 ? '\u2212' + s : s;
   }
   /**
+   * Nombre avec digits décimales et le séparateur décimal de la langue (virgule ou point).
    * Appelle : aucune
    * Appelée par : cpiSpiDiagram(), fmtPct(), occText(), openLibrary(), openSettings(), paintEvm(), paintLoad(),
    *   paintResourceSheet(), pdText(), ratioText(), renderKpis(), reportSections()
@@ -4647,11 +4694,13 @@ const I18n = (() => {
   }
 
   /**
+   * Nom abrégé d'un jour de la semaine (0 = lundi).
    * Appelle : aucune
    * Appelée par : calPreview(), Exchange.xlsx(), paintCalendar()
    */
   const dayName = i => DAYS[lang][i];
   /**
+   * Nom abrégé d'un mois (1 = janvier).
    * Appelle : aucune
    * Appelée par : calPreview()
    */
@@ -4864,6 +4913,7 @@ const Xml = (() => {
   const ENT = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 
   /**
+   * Décode les entités XML connues ; une entité inconnue reste telle quelle, un code hors Unicode est retiré.
    * Appelle : aucune
    * Appelée par : Xml.parse()
    */
@@ -4937,16 +4987,19 @@ const Xml = (() => {
   }
 
   /**
+   * Premier enfant direct portant ce nom, ou null.
    * Appelle : aucune
    * Appelée par : Exchange.fromMspXml(), Xlsx.read(), Xml.textOf()
    */
   const child = (n, name) => (n && n.children.find(c => c.name === name)) || null;
   /**
+   * Tous les enfants directs portant ce nom (liste vide si le nœud est absent).
    * Appelle : aucune
    * Appelée par : Exchange.fromMspXml(), Xlsx.read()
    */
   const children = (n, name) => (n ? n.children.filter(c => c.name === name) : []);
   /**
+   * Texte, sans espaces autour, du premier enfant portant ce nom ; vide s'il manque.
    * Appelle : Xml.child()
    * Appelée par : Exchange.fromMspXml(), Xlsx.read()
    */
@@ -4974,6 +5027,7 @@ const Zip = (() => {
   const MAX_ENTRIES = 200, MAX_TOTAL = 50 * 1024 * 1024;
   let table = null;
   /**
+   * Somme de contrôle CRC-32 exigée par le format ZIP. Sa table est calculée au premier appel.
    * Appelle : aucune
    * Appelée par : Zip.write()
    */
@@ -5024,6 +5078,8 @@ const Zip = (() => {
   }
 
   /**
+   * Décompresse une entrée ZIP, en s'arrêtant dès que le volume total dépasse budget.left (bombe de décompression).
+   * budget est partagé entre les entrées d'une même archive.
    * Appelle : aucune
    * Appelée par : Zip.read()
    */
@@ -5182,22 +5238,27 @@ const Csv = (() => {
 const Xlsx = (() => {
   const esc = Xml.escape;
   /**
+   * Nom de colonne Excel à partir de son rang (0 → A, 26 → AA).
    * Appelle : aucune
    * Appelée par : sheetWizard(), Xlsx.build(), Xlsx.sheetXml()
    */
   const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   /**
+   * Rang de colonne à partir d'une référence de cellule (« AA3 » → 26).
    * Appelle : aucune
    * Appelée par : Xlsx.read()
    */
   const colIndex = ref => { let n = 0; for (const ch of ref.replace(/[0-9]/g, '')) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
   /**
+   * Nom de feuille accepté par Excel : caractères interdits remplacés, 31 au plus, jamais vide.
    * Appelle : aucune
    * Appelée par : Xlsx.build()
    */
   const sheetName = (n, i) => (String(n).replace(/[[\]:*?/\\]/g, ' ').slice(0, 31).trim() || `Feuille${i + 1}`);
 
   /**
+   * XML d'une feuille : première ligne figée et en gras, textes neutralisés contre l'injection de formules. Une
+   * cellule {n} est un montant, au format 0,00.
    * Appelle : Csv.neutralize(), Xlsx.colName()
    * Appelée par : Xlsx.build()
    */
@@ -5317,6 +5378,7 @@ const Xlsx = (() => {
  */
 const Exchange = (() => {
   /**
+   * Raccourci vers I18n.t().
    * Appelle : I18n.t()
    * Appelée par : Exchange.fromMspXml(), Exchange.mspXml(), Exchange.rowsToTasks(), Exchange.taskRows(),
    *   Exchange.xlsx()
@@ -5348,6 +5410,8 @@ const Exchange = (() => {
   }
 
   /**
+   * Prédécesseurs d'une tâche en une cellule, par exemple « A1; B2 DD+3 » (codes de lien dans la langue de
+   * l'interface).
    * Appelle : I18n.getLang()
    * Appelée par : Exchange.taskRows()
    */
@@ -5395,6 +5459,7 @@ const Exchange = (() => {
   }
 
   /**
+   * Tableau des tâches au format CSV.
    * Appelle : Csv.write(), Exchange.taskRows()
    * Appelée par : doExport()
    */
@@ -5445,6 +5510,7 @@ const Exchange = (() => {
   const X = Xml.escape;
 
   /**
+   * Projet au format XML de MS Project : tâches, liens, ressources, affectations et calendrier.
    * Appelle : Calendar.create(), Dates.toISO(), Exchange.t(), Metrics.pctOf()
    * Appelée par : doExport()
    */
@@ -5619,6 +5685,7 @@ const Exchange = (() => {
     budget: ['budget'], actual: ['cout reel', 'cout reel cumule', 'actual cost', 'actual', 'reel'],
   };
   /**
+   * Intitulé de colonne simplifié (sans accents, casse ni ponctuation) pour l'association automatique.
    * Appelle : View.fold()
    * Appelée par : Exchange.guessMapping(), Exchange.rowsToTasks()
    */
@@ -5654,6 +5721,8 @@ const Exchange = (() => {
   }
 
   /**
+   * Date d'une cellule importée → « AAAA-MM-JJ » : texte ISO, « JJ/MM/AAAA » ou numéro de série Excel. Vide si la
+   * cellule est vide, null si elle est illisible.
    * Appelle : Dates.parse(), Dates.toISO()
    * Appelée par : Exchange.rowsToTasks()
    */
@@ -5790,17 +5859,20 @@ const Exchange = (() => {
 const Secure = (() => {
   const ITER = 600000, MAX_ITER = 5000000, MIN_PASSWORD = 12;
   /**
+   * Octets → texte base64, par morceaux pour ne pas dépasser le nombre d'arguments permis.
    * Appelle : aucune
    * Appelée par : Secure.encrypt()
    */
   const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
   /**
+   * Texte base64 → octets ; lève une erreur si le texte est invalide.
    * Appelle : aucune
    * Appelée par : Secure.decrypt()
    */
   const unb64 = str => { const s = atob(str); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
 
   /**
+   * Clé AES-GCM de 256 bits dérivée du mot de passe par PBKDF2-SHA-256, limitée à un usage (chiffrer ou déchiffrer).
    * Appelle : aucune
    * Appelée par : Secure.decrypt(), Secure.encrypt()
    */

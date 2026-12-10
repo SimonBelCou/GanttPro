@@ -45,6 +45,7 @@ const Model = (() => {
     constructor(key, params = {}) { super(key); this.key = key; this.params = params; }
   }
   /**
+   * Refuse le fichier : lève une erreur Invalid, traduite par I18n.error() à partir de la clé et des paramètres.
    * Appelle : aucune
    * Appelée par : Model.parseFile(), Model.ranges(), Model.rateLines(), Model.reader(), Model.sanitize(),
    *   Model.sanitizeCalendar()
@@ -52,17 +53,20 @@ const Model = (() => {
   const fail = (key, params) => { throw new Invalid(key, params); };
 
   /**
+   * Objet simple ? Écarte null et les tableaux, que typeof confond avec les objets.
    * Appelle : aucune
    * Appelée par : Model.parseFile(), Model.ranges(), Model.rateLines(), Model.reader(), Model.sanitize(),
    *   Model.sanitizeCalendar(), Model.stripAmounts()
    */
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   /**
+   * La clé est-elle propre à l'objet ? Sûr même si un fichier redéfinit « hasOwnProperty ».
    * Appelle : aucune
    * Appelée par : Model.reader(), Model.sanitize()
    */
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   /**
+   * Texte en minuscules, pour comparer des noms sans tenir compte de la casse.
    * Appelle : aucune
    * Appelée par : Model.sanitize()
    */
@@ -159,6 +163,8 @@ const Model = (() => {
   }
 
   /**
+   * Contrôle une liste de périodes {start, end, label} d'un fichier. Refuse une fin avant le début et, si maxDays
+   * est donné, un total de jours trop grand (déni de service).
    * Appelle : Dates.parse(), Model.fail(), Model.isObj(), Model.reader()
    * Appelée par : Model.sanitize(), Model.sanitizeCalendar()
    */
@@ -177,6 +183,8 @@ const Model = (() => {
   }
 
   /**
+   * Contrôle le calendrier d'un fichier ; absent, il vaut lundi à vendredi avec les jours fériés français. Refuse un
+   * calendrier sans aucun jour travaillé.
    * Appelle : Dates.parse(), Dates.toISO(), Model.fail(), Model.isObj(), Model.ranges(), Model.reader()
    * Appelée par : Model.checkCalendar(), Model.sanitize()
    */
@@ -568,11 +576,13 @@ const Model = (() => {
   }
 
   /**
+   * Nom d'une ressource à partir de son identifiant, vide si elle n'existe pas.
    * Appelle : aucune
    * Appelée par : Model.serialize()
    */
   const resName = (project, id) => (project.resources.find(r => r.id === id) || { name: '' }).name;
   /**
+   * Nom d'un profil de coût à partir de son identifiant, vide s'il n'existe pas.
    * Appelle : aucune
    * Appelée par : Model.serialize()
    */
